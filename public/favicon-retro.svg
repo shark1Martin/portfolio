@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Retro-design icon: M_ terminal prompt. Letters are paths (favicons can't load web fonts). -->
+  <rect width="64" height="64" rx="10" fill="#0f1110"/>
+  <path fill="#e8e6df" transform="translate(9 19) scale(1.0909 1.1818)" d="M0 22V0h6l5 11.5L16 0h6v22h-5.5V9l-3.7 8H9.2L5.5 9v13z"/>
+  <rect x="38" y="40" width="17" height="6" fill="#ffb000"/>
+</svg>

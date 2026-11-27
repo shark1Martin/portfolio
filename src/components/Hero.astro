@@ -1,79 +1,79 @@
 ---
-// Fill in your details below
+// ── Hero content (shared by both designs) ─────────────────────────────────
 const name = 'Martin Makaveev';
-const title = 'Software Engineer';
-const tagline = 'Inspired to design, create and build software that is both functional and beautiful, just like the Porsche 911.';
+const school = 'Software engineering at Western University';
+const status = 'Seeking Summer 2027 internships';
+const headline = 'I build data tools, vehicle telemetry and hardware that moves.';
+const tagline = 'Software engineering student at Western, building data tools, vehicle telemetry and hardware that moves.';
+const intro =
+  "I'm Martin, a co-op at the IESO automating power-system test analysis in Python, and assistant lead for data acquisition software at Western Formula Racing.";
 
-// Optional: a few at-a-glance stats or descriptor tags shown below the tagline
-const descriptors = [
-  'Builder',
-  'Designer',
-  'Engineer',
+// Shown as a row of facts (light) and as a log panel (retro)
+const facts = [
+  { label: 'Now', key: 'ROLE', value: 'Systems Design co-op, IESO' },
+  { label: 'Team', key: 'TEAM', value: 'Assistant lead, DAQ software, Western Formula Racing' },
+  { label: 'Building', key: 'BUILDING', value: 'Active Desk Wing, a 1:5 GT3 RS wing with working DRS' },
 ];
+
+const github = 'https://github.com/shark1Martin';
+const linkedin = 'https://linkedin.com/in/mmakaveev';
+// ────────────────────────────────────────────────────────────────────────────
 ---
 
-<section
-  id="hero"
-  class="relative min-h-screen flex flex-col justify-center px-6 pt-14 overflow-hidden"
->
-  <!-- Subtle background grid -->
-  <div
-    class="absolute inset-0 pointer-events-none opacity-[0.03]"
-    style="background-image: linear-gradient(#f5f5f5 1px, transparent 1px), linear-gradient(90deg, #f5f5f5 1px, transparent 1px); background-size: 40px 40px;"
-  ></div>
-
-  <!-- Red vertical accent line (far left) -->
-  <div class="absolute left-0 top-0 bottom-0 w-[3px] bg-red-guards opacity-60"></div>
-
-  <div class="max-w-6xl mx-auto w-full relative z-10">
-    <!-- Status indicator -->
-    <p class="section-label mb-8 flex items-center gap-3">
-      <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-guards animate-pulse"></span>
-      Available for opportunities
+<section id="hero" class="pt-16">
+  <!-- Light design -->
+  <div class="light-only max-w-6xl mx-auto px-6 sm:px-8 pt-24 pb-24 flex flex-col gap-10">
+    <p class="flex items-center gap-2.5 text-[0.9375rem] text-text-secondary m-0">
+      <span aria-hidden="true" class="w-2 h-2 rounded-full bg-accent shrink-0"></span>
+      {school} · {status}
     </p>
-
-    <!-- Name -->
-    <h1
-      class="text-5xl sm:text-7xl lg:text-8xl font-semibold tracking-tight text-text-primary leading-none mb-4"
-    >
-      {name}
+    <h1 class="m-0 max-w-[56rem] font-display font-semibold tracking-[-0.035em] leading-[1.02] text-[clamp(2.75rem,6.4vw,5rem)]">
+      {headline}
     </h1>
-
-    <!-- Title -->
-    <p
-      class="text-xl sm:text-2xl font-light text-text-secondary tracking-wide mb-8"
-    >
-      {title}
-    </p>
-
-    <!-- Divider -->
-    <div class="flex items-center gap-4 mb-8">
-      <div class="h-px w-16 bg-red-guards"></div>
-      <div class="h-px flex-1 max-w-xs bg-border"></div>
+    <p class="m-0 max-w-[39rem] text-[1.1875rem] leading-relaxed text-text-secondary">{intro}</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="#projects" class="btn btn-primary">See my work</a>
+      <a href="/resume" class="btn btn-secondary">Resume</a>
+      <a href={github} class="btn btn-secondary">GitHub</a>
+      <a href={linkedin} class="btn btn-secondary">LinkedIn</a>
     </div>
-
-    <!-- Tagline -->
-    <p
-      class="text-base sm:text-lg text-text-secondary max-w-xl leading-relaxed mb-12"
-    >
-      {tagline}
-    </p>
-
-    <!-- Descriptor tags -->
-    <ul class="flex flex-wrap gap-3">
-      {descriptors.map((d) => (
-        <li>
-          <span class="font-mono text-2xs tracking-widest uppercase px-3 py-1.5 border border-text-muted text-text-secondary">
-            {d}
-          </span>
-        </li>
+    <dl class="m-0 mt-6 grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-x-10 border-t border-border">
+      {facts.map((fact) => (
+        <div class="py-5 border-b border-border flex flex-col gap-1">
+          <dt class="text-[0.8125rem] text-text-muted">{fact.label}</dt>
+          <dd class="m-0 text-base font-medium">{fact.value}</dd>
+        </div>
       ))}
-    </ul>
+    </dl>
   </div>
 
-  <!-- Scroll hint -->
-  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
-    <span class="font-mono text-2xs tracking-widest uppercase text-text-secondary">Scroll</span>
-    <div class="w-px h-8 bg-text-secondary"></div>
+  <!-- Retro design -->
+  <div class="retro-only max-w-6xl mx-auto px-6 sm:px-8 pt-24 pb-24 flex flex-col gap-8">
+    <p class="m-0 font-mono text-sm text-text-muted"><span class="text-accent-text">&gt;</span> whoami</p>
+    <h1 class="m-0 font-mono font-semibold tracking-[-0.02em] leading-none uppercase text-[clamp(2.75rem,7vw,5.75rem)]">
+      {name.split(' ')[0]}<br />{name.split(' ')[1]}<span class="text-accent-text">.</span>
+    </h1>
+    <p class="m-0 max-w-[42rem] text-xl leading-relaxed text-text-secondary">{tagline}</p>
+
+    <div class="max-w-[47.5rem] border border-border bg-surface font-mono">
+      <div class="px-4 py-2.5 border-b border-border text-xs tracking-[0.12em] text-text-muted">CURRENT.LOG</div>
+      <dl class="m-0 grid grid-cols-[minmax(7rem,auto)_minmax(0,1fr)] text-sm leading-normal">
+        {facts.map((fact) => (
+          <>
+            <dt class="px-4 py-3 text-accent-text border-b border-dashed border-border">{fact.key}</dt>
+            <dd class="m-0 px-4 py-3 border-b border-dashed border-border">{fact.value}</dd>
+          </>
+        ))}
+        <dt class="px-4 py-3 text-accent-text">STATUS</dt>
+        <dd class="m-0 px-4 py-3">{status}</dd>
+      </dl>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="#projects" class="btn btn-primary">View projects</a>
+      <a href="/resume" class="btn btn-secondary">resume</a>
+      <a href={github} class="btn btn-ghost">GitHub</a>
+      <a href={linkedin} class="btn btn-ghost">LinkedIn</a>
+    </div>
   </div>
 </section>

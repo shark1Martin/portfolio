@@ -6,32 +6,76 @@ import ProjectModal from './ProjectModal.astro';
 const projects = await getCollection('projects');
 const visibleProjects = projects.filter((p) => p.data.visible);
 
-// Show featured first, then by filename order
+// Featured first, then by filename order
 const sorted = [
   ...visibleProjects.filter((p) => p.data.featured),
   ...visibleProjects.filter((p) => !p.data.featured),
 ];
+
+// The big card: the first featured project that has a showcase image
+const featured = sorted.find((p) => p.data.featured && p.data.showcase?.some((s) => s.image));
+const featuredShowcase = featured?.data.showcase?.find((s) => s.image);
+const rest = sorted.filter((p) => p !== featured);
+
+const lightStatus = (s: string) => s.charAt(0) + s.slice(1).toLowerCase(); // "In Progress" → "In progress"
+const retroStatus = (s: string) => `STATUS: ${s.toUpperCase().replace(/ /g, '_')}`;
 ---
 
-<section id="projects" class="py-24 px-6">
-  <div class="max-w-6xl mx-auto">
-    <!-- Section header -->
-    <div class="mb-14">
-      <p class="section-label mb-4">01 — Projects</p>
-      <h2 class="section-heading text-3xl sm:text-4xl font-semibold tracking-tight text-text-primary">
-        Selected Work
+<section id="projects" class="bg-band border-t border-border">
+  <div class="max-w-6xl mx-auto px-6 sm:px-8 py-24 flex flex-col gap-10">
+    <div class="section-head">
+      <span class="section-index">01</span>
+      <h2 class="section-title">
+        <span class="light-only">Selected work</span>
+        <span class="retro-only">Projects</span>
       </h2>
+      <span class="section-rule" aria-hidden="true"></span>
     </div>
 
-    <!-- Project grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {sorted.map((project) => (
+    {featured && featuredShowcase && (
+      <article class="card">
+        <div class="card-strip retro-only">
+          <span>PROJECT_01{featured.data.year && ` · ${featured.data.year}`}</span>
+          <span class="status" data-status={featured.data.status}>{retroStatus(featured.data.status)}</span>
+        </div>
+        <div class="featured-body flex flex-wrap">
+          <img
+            src={featuredShowcase.image}
+            alt={`${featured.data.name}: ${featuredShowcase.title}`}
+            width="1600"
+            height="900"
+            loading="lazy"
+            decoding="async"
+            class="flex-[1_1_27.5rem] min-w-0 w-full aspect-[16/10] object-cover block bg-surface-2"
+          />
+          <div class="flex-[1_1_23.75rem] min-w-0 p-8 sm:p-9 flex flex-col gap-4">
+            <p class="light-only m-0 text-[0.8125rem] text-text-muted">
+              {featured.data.year && `${featured.data.year} · `}<span class="status" data-status={featured.data.status}>{lightStatus(featured.data.status)}</span>
+            </p>
+            <h3 class="card-title text-[1.75rem]">{featured.data.name}</h3>
+            <p class="m-0 text-base leading-relaxed text-text-secondary">{featured.data.description}</p>
+            <p class="stack-line">
+              <span class="retro-only">STACK </span><span class="stack-items"><span class="light-only">{featured.data.stack.join(' · ')}</span><span class="retro-only">{featured.data.stack.join(' / ')}</span></span>
+            </p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mt-auto pt-2">
+              <a href={featuredShowcase.href} class="btn btn-secondary">Open the 3D model</a>
+              <a href={`/projects/${featured.id}`} class="link-accent inline-flex items-center min-h-11 text-[0.9375rem] font-medium">Read the case study</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    )}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {rest.map((project, i) => (
         <ProjectCard
           id={project.id}
+          index={featured ? i + 2 : i + 1}
           name={project.data.name}
           description={project.data.description}
           stack={project.data.stack}
           status={project.data.status}
+          year={project.data.year}
         />
       ))}
     </div>
@@ -39,9 +83,16 @@ const sorted = [
 </section>
 
 <!-- Modals rendered at section level (outside the grid) -->
-{sorted.map((project) => (
+{rest.map((project) => (
   <ProjectModal project={project} />
 ))}
+
+<style>
+  /* Light design: text on the left, image on the right */
+  :global([data-theme='light']) .featured-body {
+    flex-direction: row-reverse;
+  }
+</style>
 
 <script>
   // Open modal when clicking anywhere on a card

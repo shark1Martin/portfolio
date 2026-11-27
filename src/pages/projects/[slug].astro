@@ -17,57 +17,50 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const { name, description, stack, status, github, demo, year, showcase } = project.data;
 
-const statusConfig = {
-  Shipped: { color: 'text-emerald-400 border-emerald-400/30 bg-emerald-400/5' },
-  'In Progress': { color: 'text-amber-400 border-amber-400/30 bg-amber-400/5' },
-  Concept: { color: 'text-text-muted border-border bg-transparent' },
-};
-
-const { color } = statusConfig[status];
+const lightStatus = status.charAt(0) + status.slice(1).toLowerCase(); // "In Progress" → "In progress"
+const retroStatus = `STATUS: ${status.toUpperCase().replace(/ /g, '_')}`;
 ---
 
-<Layout title={`${name} — Project`} description={description}>
+<Layout title={`${name} — Martin Makaveev`} description={description}>
   <Nav />
 
-  <main class="min-h-screen pt-14">
+  <main class="min-h-screen pt-16">
     <article class="max-w-3xl mx-auto px-6 py-20">
 
       <!-- Back link -->
       <a
         href="/#projects"
-        class="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase text-text-muted hover:text-text-primary transition-colors mb-12 group"
+        class="inline-flex items-center gap-2 min-h-11 text-sm text-text-muted hover:text-text-primary transition-colors mb-10 group"
       >
         <svg
+          aria-hidden="true"
           class="group-hover:-translate-x-1 transition-transform"
           xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
           fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
         >
           <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
         </svg>
-        All Projects
+        <span class="light-only">All projects</span>
+        <span class="retro-only font-mono">cd ../projects</span>
       </a>
 
       <!-- Project header -->
-      <header class="mb-12">
-        <div class="flex flex-wrap items-center gap-3 mb-4">
-          <span class={`font-mono text-2xs tracking-widest uppercase px-2 py-1 border ${color}`}>
-            {status}
-          </span>
-          {year && (
-            <span class="font-mono text-2xs tracking-wide text-text-muted">{year}</span>
-          )}
-        </div>
+      <header class="mb-12 flex flex-col gap-6">
+        <p class="m-0 text-[0.8125rem] text-text-muted">
+          <span class="light-only">{year && `${year} · `}<span class="status" data-status={status}>{lightStatus}</span></span>
+          <span class="retro-only font-mono tracking-[0.12em]">{year && `${year} · `}<span class="status" data-status={status}>{retroStatus}</span></span>
+        </p>
 
-        <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight text-text-primary mb-6">
+        <h1 class="m-0 font-display font-semibold tracking-tight text-text-primary text-4xl sm:text-5xl">
           {name}
         </h1>
 
-        <p class="text-lg text-text-secondary leading-relaxed mb-8">
+        <p class="m-0 text-lg text-text-secondary leading-relaxed">
           {description}
         </p>
 
         <!-- Stack -->
-        <ul class="flex flex-wrap gap-2 mb-8">
+        <ul class="flex flex-wrap gap-2 m-0 p-0 list-none">
           {stack.map((tech) => (
             <li>
               <StackBadge tech={tech} variant="page" />
@@ -77,54 +70,29 @@ const { color } = statusConfig[status];
 
         <!-- Links -->
         {(github || demo) && (
-          <div class="flex items-center gap-6">
-            {github && (
-              <a
-                href={github}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase text-text-secondary hover:text-text-primary transition-colors border border-border px-4 py-2 hover:border-text-muted"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
-                  <path d="M9 18c-4.51 2-5-2-7-2"/>
-                </svg>
-                GitHub
-              </a>
-            )}
+          <div class="flex flex-wrap items-center gap-3">
             {demo && (
-              <a
-                href={demo}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase bg-red-guards text-white px-4 py-2 hover:bg-red-guards-glow transition-colors"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                </svg>
-                Live Demo
-              </a>
+              <a href={demo} target="_blank" rel="noopener noreferrer" class="btn btn-primary">Live demo</a>
+            )}
+            {github && (
+              <a href={github} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">GitHub</a>
             )}
           </div>
         )}
       </header>
 
-      <!-- Red divider -->
-      <div class="flex items-center gap-4 mb-12">
-        <div class="h-px w-16 bg-red-guards"></div>
-        <div class="h-px flex-1 bg-border"></div>
-      </div>
+      <div class="h-px bg-border mb-12"></div>
 
       <!-- Interactive pages (frontmatter `showcase`) -->
       {showcase && showcase.length > 0 && (
-        <section class="mb-16">
-          <p class="section-label mb-6">Interactive pages</p>
+        <section class="mb-16 flex flex-col gap-6">
+          <p class="eyebrow m-0">Interactive pages</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {showcase.map((item, i) => (
               <a
                 href={item.href}
                 class:list={[
-                  'group bg-surface border border-border flex flex-col overflow-hidden hover:border-text-muted/40 transition-colors duration-300',
+                  'card group flex flex-col hover:border-border-strong transition-colors duration-300',
                   i === 0 && 'sm:col-span-2',
                 ]}
               >
@@ -141,12 +109,13 @@ const { color } = statusConfig[status];
                 )}
                 <span class="p-6 flex flex-col gap-3">
                   {item.label && (
-                    <span class="font-mono text-2xs tracking-widest uppercase text-text-muted">{item.label}</span>
+                    <span class="eyebrow">{item.label}</span>
                   )}
                   <span class="flex items-center justify-between gap-4">
-                    <span class="text-base font-semibold text-text-primary">{item.title}</span>
+                    <span class="card-title text-base">{item.title}</span>
                     <svg
-                      class="shrink-0 text-text-muted group-hover:text-red-guards group-hover:translate-x-1 transition"
+                      aria-hidden="true"
+                      class="shrink-0 text-text-muted group-hover:text-accent-text group-hover:translate-x-1 transition"
                       xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                       fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
                     >
@@ -166,39 +135,21 @@ const { color } = statusConfig[status];
         <Content />
       </div>
 
-      <!-- ── Media section ──────────────────────────────────────────────────
-           Replace the placeholder below with your actual images/videos.
-           Example image: <img src="/projects/my-app/screenshot.png" alt="..." />
-           Example video: <video src="/projects/my-app/demo.mp4" controls />
-      ─────────────────────────────────────────────────────────────────────── -->
-      {!showcase?.length && (
-      <section class="mb-16">
-        <p class="section-label mb-6">Media</p>
-        <div class="border border-dashed border-border rounded-sm p-12 flex flex-col items-center justify-center gap-3 text-center">
-          <svg class="text-text-muted" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
-            <circle cx="9" cy="9" r="2"/>
-            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
-          </svg>
-          <p class="font-mono text-2xs tracking-widest uppercase text-text-muted">Photos &amp; videos coming soon</p>
-        </div>
-      </section>
-      )}
-
       <!-- Bottom nav -->
       <div class="border-t border-border pt-8">
         <a
           href="/#projects"
-          class="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase text-text-muted hover:text-text-primary transition-colors group"
+          class="inline-flex items-center gap-2 min-h-11 text-sm text-text-muted hover:text-text-primary transition-colors group"
         >
           <svg
+            aria-hidden="true"
             class="group-hover:-translate-x-1 transition-transform"
             xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
           >
             <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
           </svg>
-          Back to All Projects
+          Back to all projects
         </a>
       </div>
 

@@ -1,0 +1,240 @@
+---
+/*
+  Layout adapted from the "Traditional" resume in Letter by riceball-tw
+  (https://github.com/riceball-tw/letter), MIT License. See LETTER-LICENSE.txt.
+*/
+import { resume } from '../../data/resume';
+import ResumeIcon from './ResumeIcon.astro';
+
+const updated = new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+
+<div class="resume-paper traditional">
+  <!-- Header -->
+  <header class="t-header">
+    <h1 class="t-name">{resume.name}</h1>
+    <div class="t-contacts">
+      {resume.links.map((link, i) => (
+        <div class="flex items-center gap-1">
+          {i > 0 && <span class="t-dot" aria-hidden="true">•</span>}
+          <ResumeIcon name={link.icon} size={12} />
+          <a href={link.url} title={link.name}>{link.label}</a>
+        </div>
+      ))}
+    </div>
+  </header>
+
+  <!-- Summary -->
+  <section class="t-section">
+    <p class="t-serif m-0">{resume.summary}</p>
+  </section>
+
+  <!-- Experience -->
+  <section class="t-section">
+    <h2 class="t-heading">Experience</h2>
+    <div class="flex flex-col gap-4">
+      {resume.experience.map((job) => (
+        <div>
+          <div class="t-line">
+            <div>
+              <span class="font-bold">{job.title}</span>
+              <span class="t-sep">-</span>
+              <span class="font-semibold">{job.orgLink ? <a href={job.orgLink}>{job.org}</a> : job.org}</span>
+            </div>
+            <span class="t-time">{job.time}</span>
+          </div>
+          <ul class="t-bullets">
+            {job.bullets.map((b) => <li>{b}</li>)}
+          </ul>
+          {job.techs && (
+            <p class="t-tech"><span class="font-semibold">Tech:</span> {job.techs.join(', ')}</p>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section class="t-section">
+    <h2 class="t-heading">Projects</h2>
+    <div class="flex flex-col gap-3">
+      {resume.projects.map((project) => (
+        <div>
+          <div class="t-line">
+            <div>
+              <span class="font-bold">{project.title}</span>
+              <span class="t-sep">|</span>
+              <span class="italic">{project.stack}</span>
+            </div>
+            <span class="t-time">{project.time}</span>
+          </div>
+          <ul class="t-bullets">
+            {project.bullets.map((b) => <li>{b}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Education -->
+  <section class="t-section">
+    <h2 class="t-heading">Education</h2>
+    {resume.education.map((edu) => (
+      <div>
+        <div class="t-line">
+          <h3 class="m-0 text-sm font-bold">{edu.org}</h3>
+          <span class="t-time">{edu.time}</span>
+        </div>
+        <p class="t-serif m-0">{edu.title}</p>
+        <p class="t-serif m-0">{edu.detail}</p>
+      </div>
+    ))}
+  </section>
+
+  <!-- Skills -->
+  <section class="t-section">
+    <h2 class="t-heading">Skills</h2>
+    <ul class="t-bullets t-sans">
+      {resume.skills.map((skill) => (
+        <li><span class="font-semibold">{skill.label}:</span> {skill.items}</li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Footer -->
+  <div class="t-foot">
+    <p class="m-0">{resume.name} · Resume</p>
+    <p class="m-0">Updated {updated}</p>
+  </div>
+</div>
+
+<style>
+  .traditional {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #111827;
+  }
+
+  .traditional a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .traditional a:hover {
+    text-decoration: underline;
+  }
+
+  .t-header {
+    text-align: center;
+    border-bottom: 2px solid currentColor;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .t-name {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .t-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    color: #374151;
+  }
+
+  .t-dot {
+    margin-right: 0.5rem;
+    color: #9ca3af;
+  }
+
+  .t-section {
+    margin-bottom: 1.25rem;
+  }
+
+  .t-heading {
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid currentColor;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .t-line {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .t-sep {
+    margin: 0 0.25rem;
+    color: #6b7280;
+  }
+
+  .t-time {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #4b5563;
+    white-space: nowrap;
+  }
+
+  .t-serif,
+  .t-bullets {
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
+    color: #1f2937;
+  }
+
+  .t-sans {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  .t-bullets {
+    margin: 0 0 0 1.25rem;
+    padding: 0;
+    list-style: disc outside;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .t-tech {
+    margin: 0.375rem 0 0;
+    font-size: 0.75rem;
+    color: #4b5563;
+  }
+
+  .t-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e5e7eb;
+    font-size: 0.75rem;
+    color: #6b7280;
+  }
+
+  @media (min-width: 40rem), print {
+    .t-line {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+  }
+
+  @media print {
+    .t-foot {
+      display: none;
+    }
+  }
+</style>

@@ -1,21 +1,44 @@
 @import "tailwindcss";
 
+/*
+  Design tokens.
+
+  The values in @theme are the original dark design. Pages that don't opt in to
+  the monthly theme (/method, /mythos) keep it. Pages that do get
+  data-theme="light" or data-theme="retro" on <html> (set in Layout.astro), and
+  the blocks further down override the same variables, so every Tailwind
+  utility (bg-background, text-text-primary, border-border, ...) follows the
+  active design.
+*/
 @theme {
   /* Colors */
   --color-background: #0d0f12;
   --color-surface: #161a21;
   --color-surface-2: #1f2530;
+  --color-band: #0d0f12;
   --color-border: #313948;
+  --color-border-strong: #4a5363;
   --color-text-primary: #f7f9fc;
   --color-text-secondary: #c2c9d4;
   --color-text-muted: #8c95a3;
+  --color-accent: #d10b0b;
+  --color-accent-text: #ff5c5c;
+  --color-accent-ink: #ffffff;
+  --color-button: #d10b0b;
+  --color-button-ink: #ffffff;
   --color-red-guards: #d10b0b;
   --color-red-guards-dim: #8f0505;
   --color-red-guards-glow: #ff2a2a;
 
   /* Fonts */
   --font-sans: 'Inter', 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Inter', 'DM Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  --font-serif: Georgia, 'Times New Roman', ui-serif, serif;
+
+  /* Radii */
+  --radius-card: 0px;
+  --radius-btn: 0px;
 
   /* Custom text size */
   --text-2xs: 0.65rem;
@@ -36,22 +59,308 @@
   }
 }
 
+/* ── Monthly designs ───────────────────────────────────────────────────────── */
+
+[data-theme='light'] {
+  color-scheme: light;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f3f6;
+  --color-band: #f6f7f9;
+  --color-border: #e6e8ec;
+  --color-border-strong: #d5d9e0;
+  --color-text-primary: #111318;
+  --color-text-secondary: #4a5160;
+  --color-text-muted: #5f6673;
+  --color-accent: #c1121f;
+  --color-accent-text: #c1121f;
+  --color-accent-ink: #ffffff;
+  --color-button: #111318;
+  --color-button-ink: #ffffff;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, monospace;
+  --radius-card: 16px;
+  --radius-btn: 999px;
+  --modal-backdrop: rgba(17, 19, 24, 0.55);
+  --status-shipped: #15803d;
+  --status-progress: #b45309;
+  --status-completed: #1d4ed8;
+}
+
+[data-theme='retro'] {
+  color-scheme: dark;
+  --color-background: #0f1110;
+  --color-surface: #151816;
+  --color-surface-2: #1c201d;
+  --color-band: #0f1110;
+  --color-border: #2c322e;
+  --color-border-strong: #4a524c;
+  --color-text-primary: #e8e6df;
+  --color-text-secondary: #b0b4ab;
+  --color-text-muted: #8a8f86;
+  --color-accent: #ffb000;
+  --color-accent-text: #ffb000;
+  --color-accent-ink: #0f1110;
+  --color-button: #ffb000;
+  --color-button-ink: #0f1110;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'IBM Plex Mono', Consolas, monospace;
+  --font-mono: 'IBM Plex Mono', Consolas, monospace;
+  --radius-card: 0px;
+  --radius-btn: 0px;
+  --modal-backdrop: rgba(0, 0, 0, 0.8);
+  --status-shipped: #39d98a;
+  --status-progress: #ffb000;
+  --status-completed: #5ad1e6;
+}
+
+/* Markup that only one design uses */
+[data-theme='light'] .retro-only,
+[data-theme='retro'] .light-only {
+  display: none !important;
+}
+
+/* ── Shared building blocks (styled per design) ───────────────────────────── */
+
+@layer components {
+  /* Small label above a heading */
+  .eyebrow {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+  [data-theme='retro'] .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Section heading row: index · title · rule */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .section-index,
+  .section-rule {
+    display: none;
+  }
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--color-text-primary);
+  }
+  [data-theme='retro'] .section-index {
+    display: inline;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--color-accent-text);
+  }
+  [data-theme='retro'] .section-rule {
+    display: block;
+    flex: 1;
+    height: 1px;
+    align-self: center;
+    background: var(--color-border);
+  }
+  [data-theme='retro'] .section-title {
+    font-size: clamp(1.625rem, 3vw, 2rem);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: var(--radius-btn);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+  }
+  .btn-primary {
+    background: var(--color-button);
+    color: var(--color-button-ink);
+  }
+  .btn-primary:hover {
+    opacity: 0.88;
+  }
+  .btn-secondary {
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text-primary);
+  }
+  .btn-secondary:hover {
+    border-color: var(--color-text-muted);
+  }
+  .btn-ghost {
+    padding: 0 0.875rem;
+    color: var(--color-text-secondary);
+  }
+  .btn-ghost:hover {
+    color: var(--color-text-primary);
+  }
+  [data-theme='retro'] .btn {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+  }
+  [data-theme='retro'] .btn-primary {
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  [data-theme='retro'] .btn-primary::before {
+    content: '[\00a0';
+  }
+  [data-theme='retro'] .btn-primary::after {
+    content: '\00a0]';
+  }
+  [data-theme='retro'] .btn-ghost {
+    text-transform: lowercase;
+  }
+
+  /* Text link with an accent underline (light) / accent colour (retro) */
+  .link-accent {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  [data-theme='retro'] .link-accent {
+    font-family: var(--font-mono);
+    color: var(--color-accent-text);
+    text-decoration: none;
+  }
+  [data-theme='retro'] .link-accent:hover {
+    text-decoration: underline;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .card-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.125rem;
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--color-text-muted);
+  }
+  .card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--color-text-primary);
+  }
+  [data-theme='retro'] .card-title {
+    letter-spacing: 0;
+  }
+
+  /* "Python · FastAPI" (light) / "STACK python / fastapi" (retro) */
+  .stack-line {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+  [data-theme='retro'] .stack-line {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  [data-theme='retro'] .stack-line .stack-items {
+    color: var(--color-text-primary);
+    text-transform: lowercase;
+  }
+
+  /* Project status */
+  .status {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+  .status[data-status='Shipped'] { color: var(--status-shipped, inherit); }
+  .status[data-status='In Progress'] { color: var(--status-progress, inherit); }
+  .status[data-status='Completed'] { color: var(--status-completed, inherit); }
+  [data-theme='retro'] .status {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Bulleted lists in experience entries */
+  .bullets {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .bullets li {
+    position: relative;
+    padding-left: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+  }
+  .bullets li::before {
+    content: '';
+    position: absolute;
+    left: 0.25rem;
+    top: 0.7em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  [data-theme='retro'] .bullets li::before {
+    content: '>';
+    top: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    background: none;
+    font-family: var(--font-mono);
+    color: var(--color-accent-text);
+  }
+}
+
+/* ── Page basics ───────────────────────────────────────────────────────────── */
+
 /* Thin scrollbar */
 ::-webkit-scrollbar {
   width: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: #0d0f12;
+  background: var(--color-background);
 }
 ::-webkit-scrollbar-thumb {
-  background: #313948;
+  background: var(--color-border-strong);
   border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d10b0b;
+  background: var(--color-accent);
 }
 
-/* Section label shared utility */
+/* Section label shared utility (original design; still used by /method) */
 .section-label {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.75rem;
@@ -61,7 +370,7 @@
   color: #d10b0b;
 }
 
-/* Red left-border section heading */
+/* Red left-border section heading (original design) */
 .section-heading {
   border-left: 3px solid #d10b0b;
   padding-left: 1rem;
@@ -83,7 +392,7 @@ dialog.modal-dialog {
   max-height: 100%;
   margin: 0;
   padding: 1.5rem;
-  background: rgba(0, 0, 0, 0.82);
+  background: var(--modal-backdrop, rgba(0, 0, 0, 0.82));
   backdrop-filter: blur(2px);
   border: none;
   outline: none;
@@ -113,27 +422,33 @@ dialog.modal-dialog[open] {
 
 /* ── Prose (markdown content) ──────────────────────────────────────────────── */
 .prose {
-  color: #c2c9d4;
+  color: var(--color-text-secondary);
   font-size: 1rem;
   line-height: 1.7;
 }
 
 .prose h2 {
-  font-size: 1.125rem;
-  font-weight: 650;
-  color: #f7f9fc;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  padding-left: 0.75rem;
-  border-left: 2px solid #d10b0b;
 }
 
 .prose h3 {
-  font-size: 0.9375rem;
-  font-weight: 650;
-  color: #f7f9fc;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
+}
+
+[data-theme='retro'] .prose h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 1.0625rem;
 }
 
 .prose p {
@@ -162,7 +477,7 @@ dialog.modal-dialog[open] {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #d10b0b;
+  background: var(--color-accent);
   margin-top: 0.6rem;
   flex-shrink: 0;
 }
@@ -173,26 +488,26 @@ dialog.modal-dialog[open] {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  color: #c2c9d4;
+  color: var(--color-text-secondary);
 }
 
 .prose strong {
-  color: #f7f9fc;
+  color: var(--color-text-primary);
   font-weight: 600;
 }
 
 .prose code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
-  background: #161a21;
-  border: 1px solid #313948;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
   padding: 0.1em 0.4em;
-  color: #f7f9fc;
+  color: var(--color-text-primary);
 }
 
 .prose pre {
-  background: #161a21;
-  border: 1px solid #313948;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
   padding: 1rem 1.25rem;
   overflow-x: auto;
   margin-bottom: 1rem;
@@ -205,18 +520,18 @@ dialog.modal-dialog[open] {
 }
 
 .prose a {
-  color: #d10b0b;
+  color: var(--color-accent-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .prose a:hover {
-  color: #ff2a2a;
+  opacity: 0.8;
 }
 
 .prose blockquote {
-  border-left: 2px solid #313948;
+  border-left: 2px solid var(--color-border);
   padding-left: 1rem;
-  color: #8c95a3;
+  color: var(--color-text-muted);
   margin: 1.25rem 0;
 }

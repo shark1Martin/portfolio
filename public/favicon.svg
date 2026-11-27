@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Default / light-design icon: MM monogram. Letters are paths (favicons can't load web fonts). -->
+  <rect width="64" height="64" rx="14" fill="#111318"/>
+  <g fill="#ffffff">
+    <path transform="translate(8 21)" d="M0 22V0h6l5 11.5L16 0h6v22h-5.5V9l-3.7 8H9.2L5.5 9v13z"/>
+    <path transform="translate(34 21)" d="M0 22V0h6l5 11.5L16 0h6v22h-5.5V9l-3.7 8H9.2L5.5 9v13z"/>
+  </g>
+</svg>

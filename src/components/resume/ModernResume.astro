@@ -1,0 +1,295 @@
+---
+/*
+  Layout adapted from the "Modern" resume in Letter by riceball-tw
+  (https://github.com/riceball-tw/letter), MIT License. See LETTER-LICENSE.txt.
+*/
+import { resume } from '../../data/resume';
+import ResumeIcon from './ResumeIcon.astro';
+
+const updated = new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+
+<div class="resume-paper modern">
+  <!-- Intro -->
+  <div class="m-row m-intro">
+    <div class="flex flex-col gap-3">
+      <div>
+        <h1 class="m-name">{resume.name}</h1>
+        <p class="m-0 font-medium">{resume.role}</p>
+      </div>
+      <ul class="flex -ml-2 m-0 p-0 list-none">
+        {resume.links.map((link) => (
+          <li>
+            <a class="m-icon-link" href={link.url} title={link.name} aria-label={link.name}>
+              <ResumeIcon name={link.icon} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="m-body relative">
+      <blockquote class="m-quote">{resume.summary}</blockquote>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- Experience -->
+  <div class="m-row">
+    <h2 class="m-cat">Experience</h2>
+    <div class="m-body flex flex-col gap-6">
+      {resume.experience.map((job) => (
+        <div class="flex flex-col gap-2">
+          <div>
+            <h3 class="m-item">{job.title}</h3>
+            <ul class="m-tags">
+              <li><time>{job.time}</time></li>
+              <li>{job.orgLink ? <a href={job.orgLink}>{job.org}</a> : job.org}</li>
+              {job.location && <li>{job.location}</li>}
+            </ul>
+          </div>
+          <ul class="m-bullets">
+            {job.bullets.map((b) => <li>{b}</li>)}
+          </ul>
+          {job.techs && (
+            <ul class="m-chips">
+              {job.techs.map((t) => <li>{t}</li>)}
+            </ul>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- Projects -->
+  <div class="m-row">
+    <h2 class="m-cat">Projects</h2>
+    <div class="m-body flex flex-col gap-5">
+      {resume.projects.map((project) => (
+        <div class="flex flex-col gap-2">
+          <div>
+            <h3 class="m-item">{project.title}</h3>
+            <ul class="m-tags">
+              <li><time>{project.time}</time></li>
+              <li>{project.stack}</li>
+            </ul>
+          </div>
+          <ul class="m-bullets">
+            {project.bullets.map((b) => <li>{b}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- Education -->
+  <div class="m-row">
+    <h2 class="m-cat">Education</h2>
+    <div class="m-body flex flex-col gap-4">
+      {resume.education.map((edu) => (
+        <div>
+          <h3 class="m-item">{edu.org}</h3>
+          <ul class="m-tags">
+            <li><time>{edu.time}</time></li>
+            <li>{edu.location}</li>
+          </ul>
+          <p class="m-serif m-0 mt-2">{edu.title}. {edu.detail}.</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- Skills -->
+  <div class="m-row">
+    <h2 class="m-cat">Skills</h2>
+    <ul class="m-body m-bullets">
+      {resume.skills.map((skill) => (
+        <li><span class="font-medium m-sans">{skill.label}:</span> {skill.items}</li>
+      ))}
+    </ul>
+  </div>
+
+  <hr />
+
+  <!-- Links -->
+  <div class="m-row">
+    <h2 class="m-cat">Links</h2>
+    <ul class="m-body m-bullets">
+      {resume.links.map((link) => (
+        <li>{link.name}: <a href={link.url}>{link.label}</a></li>
+      ))}
+    </ul>
+  </div>
+
+  <hr />
+
+  <div class="m-foot">
+    <p class="m-0">{resume.name} · Resume</p>
+    <p class="m-0 font-mono">Updated {updated}</p>
+  </div>
+</div>
+
+<style>
+  .modern {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .modern hr {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid #e7e5e4;
+  }
+
+  .modern a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .m-name {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .m-icon-link {
+    display: inline-flex;
+    padding: 0.5rem;
+    border-radius: 2px;
+    text-decoration: none !important;
+  }
+  .m-icon-link:hover {
+    background: #f5f5f4;
+  }
+
+  .m-quote {
+    position: relative;
+    margin: 0;
+    padding-left: 3ch;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: #78716c;
+  }
+  .m-quote::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.2em;
+    width: 16px;
+    height: 16px;
+    opacity: 0.4;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='currentColor' d='M3.691 6.292C5.094 4.771 7.217 4 10 4h1v2.819l-.804.161c-1.37.274-2.323.813-2.833 1.604A2.902 2.902 0 0 0 6.925 10H10a1 1 0 0 1 1 1v7c0 1.103-.897 2-2 2H3a1 1 0 0 1-1-1v-5l.003-2.919c-.009-.111-.199-2.741 1.688-4.789M20 20h-6a1 1 0 0 1-1-1v-5l.003-2.919c-.009-.111-.199-2.741 1.688-4.789C16.094 4.771 18.217 4 21 4h1v2.819l-.804.161c-1.37.274-2.323.813-2.833 1.604A2.902 2.902 0 0 0 17.925 10H21a1 1 0 0 1 1 1v7c0 1.103-.897 2-2 2'/%3E%3C/svg%3E");
+  }
+
+  .m-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
+
+  .m-cat {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 500;
+  }
+
+  .m-item {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .m-tags {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    color: #57534e;
+  }
+  .m-tags time {
+    font-family: var(--font-mono);
+  }
+
+  .m-serif,
+  .m-bullets {
+    font-family: var(--font-serif);
+    line-height: 1.5;
+  }
+
+  .m-sans {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  .m-bullets {
+    margin: 0;
+    padding: 0;
+    list-style: disc inside;
+  }
+
+  .m-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.75rem;
+  }
+  .m-chips li {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid #f5f5f4;
+    border-radius: 6px;
+    background: #fafaf9;
+    color: #292524;
+    white-space: nowrap;
+  }
+
+  .m-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: #57534e;
+  }
+
+  .m-intro {
+    row-gap: 1rem;
+  }
+
+  /* Four columns (labels on the left) on wide screens and on paper */
+  @media (min-width: 48rem), print {
+    .m-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .m-body {
+      grid-column: 2 / span 3;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .m-item {
+      font-size: 1.25rem;
+    }
+  }
+
+  @media print {
+    .modern {
+      gap: 0.8rem;
+    }
+  }
+</style>

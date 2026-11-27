@@ -1,0 +1,278 @@
+---
+/*
+  Resume page. The Modern/Traditional layouts and the tab switcher are adapted
+  from Letter by riceball-tw (https://github.com/riceball-tw/letter), MIT License.
+  See src/components/resume/LETTER-LICENSE.txt. Content lives in src/data/resume.ts.
+*/
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import ModernResume from '../components/resume/ModernResume.astro';
+import TraditionalResume from '../components/resume/TraditionalResume.astro';
+import PrintResume from '../components/resume/PrintResume.astro';
+
+const tabs = [
+  { id: 'modern', label: 'Modern', panelId: 'resume-modern' },
+  { id: 'traditional', label: 'Traditional', panelId: 'resume-traditional' },
+];
+---
+
+<Layout title="Resume — Martin Makaveev" description="Resume of Martin Makaveev, software engineering student at Western University.">
+  <Nav />
+
+  <main class="resume-main min-h-screen bg-band pt-16 pb-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 flex flex-col gap-8 md:gap-10">
+
+      <div class="resume-tabs sticky top-20 z-10 flex justify-center print:hidden">
+        <div class="tabs-track relative flex gap-1 p-1" role="tablist" aria-label="Resume layout" data-resume-tabs>
+          <span class="tab-indicator" aria-hidden="true"></span>
+          {tabs.map((tab, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              class="tab-btn"
+              aria-controls={tab.panelId}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              data-tab-id={tab.id}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div id="resume-modern" role="tabpanel" aria-labelledby="tab-modern" class="resume-panel">
+          <ModernResume />
+        </div>
+        <div id="resume-traditional" role="tabpanel" aria-labelledby="tab-traditional" class="resume-panel" hidden>
+          <TraditionalResume />
+        </div>
+        <!-- One-page application version: hidden on screen, the only thing printed -->
+        <div class="print-resume">
+          <PrintResume />
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center gap-2 print:hidden">
+        <button type="button" id="print-resume" class="btn btn-primary cursor-pointer">
+          Save as PDF
+        </button>
+        <p class="m-0 text-[0.8125rem] text-text-muted text-center">
+          Saves a one-page version for job applications. In the print window, choose "Save as PDF".
+        </p>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style is:global>
+  /* The paper itself looks the same in both monthly designs */
+  .resume-paper {
+    width: 100%;
+    max-width: 8.5in;
+    margin: 0 auto;
+    padding: 0.6in;
+    box-sizing: border-box;
+    background: #ffffff;
+    color: #1c1917;
+    font-family: 'Inter', system-ui, sans-serif;
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  }
+  [data-theme='retro'] .resume-paper {
+    box-shadow: 0 0 0 1px var(--color-border), 0 24px 48px rgb(0 0 0 / 0.5);
+  }
+  @media (max-width: 40rem) {
+    .resume-paper {
+      padding: 1.5rem;
+    }
+  }
+
+  /* Modern / Traditional switch */
+  .tabs-track {
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+  }
+  .tab-btn {
+    position: relative;
+    z-index: 1;
+    min-height: 2.75rem;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .tab-btn:hover,
+  .tab-btn[aria-selected='true'] {
+    color: var(--color-text-primary);
+  }
+  .tab-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 999px;
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  [data-theme='retro'] .tabs-track,
+  [data-theme='retro'] .tab-btn,
+  [data-theme='retro'] .tab-indicator {
+    border-radius: 0;
+  }
+  [data-theme='retro'] .tabs-track {
+    background: var(--color-background);
+  }
+  [data-theme='retro'] .tab-btn {
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  [data-theme='retro'] .tab-btn[aria-selected='true'] {
+    color: var(--color-accent-ink);
+  }
+  [data-theme='retro'] .tab-indicator {
+    background: var(--color-accent);
+    box-shadow: none;
+  }
+
+  .resume-panel:not([hidden]) {
+    animation: resumeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .resume-panel:not([hidden]) {
+      animation: none;
+    }
+    .tab-indicator {
+      transition: none;
+    }
+  }
+  @keyframes resumeIn {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Printing (Save as PDF) swaps the on-screen layouts for the one-page version */
+  .print-resume {
+    display: none;
+  }
+  @media print {
+    @page {
+      size: letter;
+      /* No page margin leaves no room for the browser's date/URL header and footer;
+         the resume's own padding provides the margins. */
+      margin: 0;
+    }
+    html,
+    body,
+    .resume-main {
+      background: #ffffff !important;
+    }
+    .resume-main {
+      min-height: 0 !important;
+      padding: 0 !important;
+    }
+    .resume-main > div {
+      display: block !important;
+      max-width: none !important;
+      padding: 0 !important;
+    }
+    .resume-panel {
+      display: none !important;
+    }
+    .print-resume {
+      display: block;
+      padding: 0.55in 0.7in;
+    }
+  }
+</style>
+
+<script>
+  const track = document.querySelector<HTMLElement>('[data-resume-tabs]');
+  const indicator = track?.querySelector<HTMLElement>('.tab-indicator');
+  const buttons = [...(track?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+  const storageKey = 'resume-layout';
+
+  function moveIndicator(btn: HTMLElement) {
+    if (!indicator) return;
+    indicator.style.width = `${btn.offsetWidth}px`;
+    indicator.style.height = `${btn.offsetHeight}px`;
+    indicator.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+  }
+
+  function select(id: string, save = true) {
+    let active: HTMLButtonElement | undefined;
+    buttons.forEach((btn) => {
+      const on = btn.dataset.tabId === id;
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+      if (panel) panel.hidden = !on;
+      if (on) active = btn;
+    });
+    if (active) moveIndicator(active);
+    if (save) {
+      try {
+        localStorage.setItem(storageKey, id);
+      } catch {
+        /* storage unavailable: the choice just isn't remembered */
+      }
+    }
+  }
+
+  // Pick the layout: ?layout=traditional in the link wins, then the last one used.
+  // The indicator jumps into place without animating.
+  const isTab = (id: string | null): id is string => !!id && buttons.some((b) => b.dataset.tabId === id);
+  let initial = 'modern';
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (isTab(saved)) initial = saved;
+  } catch {
+    /* ignore */
+  }
+  const asked = new URLSearchParams(location.search).get('layout');
+  if (isTab(asked)) initial = asked;
+  if (indicator) indicator.style.transition = 'none';
+  select(initial, false);
+  requestAnimationFrame(() => requestAnimationFrame(() => indicator && (indicator.style.transition = '')));
+
+  buttons.forEach((btn, i) => {
+    btn.addEventListener('click', () => select(btn.dataset.tabId!));
+    // Arrow keys move between tabs
+    btn.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const next = buttons[(i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+      select(next.dataset.tabId!);
+      next.focus();
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    const active = buttons.find((b) => b.getAttribute('aria-selected') === 'true');
+    if (active) moveIndicator(active);
+  });
+
+  // Fonts can change the button widths after first paint
+  document.fonts?.ready.then(() => {
+    const active = buttons.find((b) => b.getAttribute('aria-selected') === 'true');
+    if (active) moveIndicator(active);
+  });
+
+  document.getElementById('print-resume')?.addEventListener('click', () => window.print());
+
+  // The page title becomes the suggested PDF file name
+  const pageTitle = document.title;
+  window.addEventListener('beforeprint', () => (document.title = 'Resume_Martin_Makaveev'));
+  window.addEventListener('afterprint', () => (document.title = pageTitle));
+</script>
