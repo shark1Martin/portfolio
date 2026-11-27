@@ -1,0 +1,2105 @@
+<title>Active Desk Wing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #E7EAED;
+    --surface: #F6F7F8;
+    --ink: #15181C;
+    --muted: #59616B;
+    --line: #CBD1D7;
+    --accent: #CF241A;
+    --dim: #1F5FC4;
+    --scene: #DCE0E4;
+    --chip: #E2E6EA;
+    --focus: #1F6FEB;
+    --ok: #1E8A4C;
+    --warn: #B26A00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #101215;
+      --surface: #181B1F;
+      --ink: #E6E9EC;
+      --muted: #97A0AA;
+      --line: #2A2F35;
+      --accent: #FF4B3E;
+      --dim: #6FA8FF;
+      --scene: #15181B;
+      --chip: #22262B;
+      --focus: #5B9BFF;
+      --ok: #3CCB7A;
+      --warn: #F0A83A;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #101215;
+    --surface: #181B1F;
+    --ink: #E6E9EC;
+    --muted: #97A0AA;
+    --line: #2A2F35;
+    --accent: #FF4B3E;
+    --dim: #6FA8FF;
+    --scene: #15181B;
+    --chip: #22262B;
+    --focus: #5B9BFF;
+    --ok: #3CCB7A;
+    --warn: #F0A83A;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 15px/1.55 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-inline: 20px;
+    padding-block: 28px 48px;
+    display: grid;
+    gap: 28px;
+  }
+  header { display: grid; gap: 4px; }
+  .eyebrow, .label, th {
+    font: 500 11.5px/1.2 "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1, h2 {
+    margin: 0;
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .01em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(34px, 5vw, 52px); }
+  h2 { font-size: 28px; }
+  header p, .sec p { margin: 0; color: var(--muted); max-width: 72ch; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+  .stage {
+    position: relative;
+    background: var(--scene);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    max-height: 78vh;
+    width: 100%;
+    max-width: 100%;
+  }
+  .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .labels { position: absolute; inset: 0; pointer-events: none; }
+  .hint { position: absolute; left: 12px; right: 12px; bottom: 10px; font: 400 12px/1.4 "IBM Plex Mono", ui-monospace, Consolas, monospace; color: var(--muted); pointer-events: none; }
+  .readout { position: absolute; top: 12px; left: 14px; display: grid; gap: 3px; pointer-events: none; }
+  .readout .deg { font: 700 44px/1 "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+  .readout .mode { font: 500 12px/1 "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .readout .mode.brake { color: var(--accent); }
+  .readout .sub { font: 400 12px/1.3 "IBM Plex Mono", ui-monospace, Consolas, monospace; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* 3D labels */
+  .lbl { font: 500 11px/1.25 "IBM Plex Mono", ui-monospace, Consolas, monospace; white-space: nowrap; padding: 2px 5px; border-radius: 3px; visibility: hidden; }
+  .lbl.dim { color: #fff; background: var(--dim); }
+  .lbl.part { color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
+  .labels.show-dims .lbl.dim { visibility: visible; }
+  .labels.show-parts .lbl.part { visibility: visible; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 18px; }
+  .group { display: grid; gap: 8px; }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .seg.three { grid-template-columns: repeat(3, 1fr); }
+  .seg button {
+    appearance: none; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--ink);
+    padding: 8px 4px; font: 600 14px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer;
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .check { display: flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer; }
+  .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+  .toggles { display: grid; gap: 6px; }
+  .tbtn {
+    appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+    border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 4px; padding: 8px 11px;
+    font: 500 14px/1.2 "IBM Plex Sans", system-ui, sans-serif; text-align: left; cursor: pointer;
+  }
+  .tbtn .state { font: 500 11px/1 "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .08em; color: var(--muted); }
+  .tbtn[aria-pressed="true"] { border-color: var(--accent); }
+  .tbtn[aria-pressed="true"] .state { color: var(--accent); }
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); min-width: 0; }
+  .slider-row output { font: 500 13px/1 "IBM Plex Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; width: 4ch; text-align: right; }
+  dl.kv { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; }
+  dl.kv dt { color: var(--muted); }
+  dl.kv dd { margin: 0; text-align: right; font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+  .legend { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 12.5px; }
+  .legend li { display: grid; grid-template-columns: 38px 1fr; gap: 9px; align-items: center; }
+  .dots { display: flex; gap: 2px; padding: 3px; background: #1b1d20; border-radius: 2px; }
+  .dots i { flex: 1; height: 6px; border-radius: 1px; background: #33373c; }
+  .dots i.r { background: #ff3b2f; } .dots i.g { background: #2fe06a; } .dots i.b { background: #3d7dff; }
+  .dots i.w { background: #e8ecff; } .dots i.a { background: #ffa21a; } .dots i.v { background: #b04dff; } .dots i.c { background: #19e3ff; }
+
+  .sec { display: grid; gap: 12px; }
+  .sechead { display: grid; gap: 6px; border-top: 2px solid var(--ink); padding-top: 12px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .drawing { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; padding: 6px; }
+  .drawing svg { display: block; width: 100%; height: auto; min-width: 640px; }
+  figure { margin: 0; display: grid; gap: 8px; }
+  figcaption { color: var(--muted); font-size: 13.5px; max-width: 80ch; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill { display: inline-block; font: 500 11px/1 "IBM Plex Mono", ui-monospace, Consolas, monospace; padding: 3px 6px; border-radius: 3px; white-space: nowrap; }
+  .pill.ok { color: var(--ok); border: 1px solid var(--ok); }
+  .pill.bad { color: var(--accent); border: 1px solid var(--accent); }
+  .pill.warn { color: var(--warn); border: 1px solid var(--warn); }
+  .src { color: var(--muted); font-size: 12.5px; }
+  .foot { font-size: 12.5px; color: var(--muted); margin: 0; max-width: 100ch; }
+
+  /* section drawing strokes (outside the SVG so both themes apply) */
+  .d-ink { stroke: var(--ink); fill: none; stroke-width: .3; }
+  .d-fill { fill: var(--chip); stroke: var(--ink); stroke-width: .3; }
+  .d-flap { fill: var(--chip); stroke: var(--ink); stroke-width: .35; }
+  .d-ghost { fill: none; stroke: var(--muted); stroke-width: .22; stroke-dasharray: 1 .8; }
+  .d-pod { fill: none; stroke: var(--muted); stroke-width: .3; stroke-dasharray: 2 1; }
+  .d-act { fill: #3a3d42; stroke: var(--ink); stroke-width: .25; }
+  .d-rod { stroke: #9aa2ab; stroke-width: 4; stroke-linecap: butt; }
+  .d-ram { stroke: #aab2bb; stroke-width: 3; stroke-linecap: butt; }
+  .d-plate { fill: var(--chip); stroke: var(--muted); stroke-width: .25; }
+  .d-servo { fill: #26306e; stroke: var(--ink); stroke-width: .2; }
+  .d-white { fill: #e4e6e2; stroke: #6b7178; stroke-width: .15; }
+  .check[hidden] { display: none; }
+  .d-dim { stroke: var(--dim); stroke-width: .22; fill: none; }
+  .d-dimfill { fill: var(--dim); }
+  .d-acc { stroke: var(--accent); stroke-width: .3; fill: none; }
+  .d-hole { fill: var(--surface); stroke: var(--ink); stroke-width: .2; }
+  .d-t { fill: var(--ink); font: 500 2.6px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .d-tm { fill: var(--muted); font: 400 2.4px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .d-td { fill: var(--dim); font: 600 2.6px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .d-ta { fill: var(--accent); font: 600 2.8px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+
+  .plan-note { font-size: 12.5px; color: var(--muted); margin: 0; }
+  .seg.two { grid-template-columns: repeat(2, 1fr); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+  .stat.on { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--accent); }
+  .stat h3 { margin: 0; font: 700 19px/1.1 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  .stat dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; font-size: 13px; }
+  .stat dt { color: var(--muted); }
+  .stat dd { margin: 0; text-align: right; font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .ask { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; max-width: 92ch; }
+  .ask ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 14px; }
+  .inline-select { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13.5px; }
+  .inline-select select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); }
+  tr.grp td { background: var(--chip); font: 600 11.5px "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  td.val { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; }
+
+  button:focus-visible, input:focus-visible, select:focus-visible, .check:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+  .superseded { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px; padding: 10px 14px; max-width: 80ch; }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Active aero · desk wing · GT3 RS · mockup v3 · two build plans</span>
+    <h1>Active Desk Wing</h1>
+    <p>GT3 RS wing with a centre DRS pod. The actuator body is hidden in the pod and only the piston rod shows. Every size, angle and actuator length on this page comes from one set of numbers, and those same numbers will go into Fusion. Two build plans share the same outside: <b>A</b> for a printer with no time limit, <b>B</b> for the library’s 2-hour slots. Units are millimetres.</p>
+    <p class="superseded"><b>Superseded on 20 Oct 2026.</b> The design is now v2.0, the 1:5 replica of the real GT3 RS wing with a servo in each neck: see the <a href="https://claude.ai/artifact/F3FTqeFdtPcq6eaqP1cxjg">GT3 RS replica page</a>. This page stays as the record of v1.5.</p>
+  </header>
+
+  <div class="layout">
+    <div class="stage" id="stage">
+      <div class="readout" aria-live="polite">
+        <span class="deg" id="deg">8°</span>
+        <span class="mode" id="mode">DRS open · low drag</span>
+        <span class="sub" id="sub">flap 14° to horizontal · actuator +11.4 mm</span>
+      </div>
+      <div class="hint">Drag to orbit · scroll to zoom · click the power button (right side), the red switch or the knob</div>
+    </div>
+
+    <aside class="panel" aria-label="Controls">
+      <div class="group">
+        <span class="label" id="lbl-plan">Build plan</span>
+        <div class="seg two" role="group" aria-labelledby="lbl-plan">
+          <button type="button" id="plan-a" data-plan="A" aria-pressed="false">A · One-piece base</button>
+          <button type="button" id="plan-b" data-plan="B" aria-pressed="true">B · Library 2 h</button>
+        </div>
+        <p class="plan-note" id="plan-note"></p>
+      </div>
+      <div class="group">
+        <span class="label" id="lbl-neck">Neck style</span>
+        <div class="seg two" role="group" aria-labelledby="lbl-neck">
+          <button type="button" id="neck-plate" data-neck="plate" aria-pressed="true">Plate</button>
+          <button type="button" id="neck-swan" data-neck="swan" aria-pressed="false">Swan (backup)</button>
+        </div>
+        <p class="plan-note" id="neck-note"></p>
+      </div>
+      <div class="group">
+        <span class="label" id="lbl-drive">Flap drive</span>
+        <div class="seg two" role="group" aria-labelledby="lbl-drive">
+          <button type="button" id="drive-pod" data-drive="pod" aria-pressed="true">Centre pod</button>
+          <button type="button" id="drive-neck" data-drive="neck" aria-pressed="false">Neck rods (demo)</button>
+        </div>
+        <p class="plan-note" id="drive-note"></p>
+        <label class="check" id="see-wrap" hidden><input type="checkbox" id="opt-see"> See inside the actuator housings</label>
+      </div>
+      <div class="group">
+        <span class="label" id="lbl-view">Camera</span>
+        <div class="seg" role="group" aria-labelledby="lbl-view">
+          <button type="button" id="cam-34" data-cam="34" aria-pressed="true">3/4</button>
+          <button type="button" id="cam-side" data-cam="side" aria-pressed="false">Side</button>
+          <button type="button" id="cam-top" data-cam="top" aria-pressed="false">Top</button>
+          <button type="button" id="cam-pod" data-cam="pod" aria-pressed="false">Pod</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="label" id="lbl-asm">Assembly</span>
+        <div class="seg three" role="group" aria-labelledby="lbl-asm">
+          <button type="button" id="asm-a" data-asm="assembled" aria-pressed="true">Built</button>
+          <button type="button" id="asm-e" data-asm="exploded" aria-pressed="false">Exploded</button>
+          <button type="button" id="asm-b" data-asm="base" aria-pressed="false">Base only</button>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="opt-dims"> Dimensions</label>
+          <label class="check"><input type="checkbox" id="opt-xray"> X-ray</label>
+          <label class="check"><input type="checkbox" id="opt-cut"> Cut at centre</label>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="label">Inputs</span>
+        <div class="toggles">
+          <button type="button" class="tbtn" id="btn-power" aria-pressed="true">Power button <span class="state">ON</span></button>
+          <button type="button" class="tbtn" id="btn-switch" aria-pressed="false">Guarded toggle switch <span class="state">OFF</span></button>
+          <button type="button" class="tbtn" id="btn-demo" aria-pressed="false">Demo loop <span class="state">OFF</span></button>
+        </div>
+        <label class="label" for="knob" style="display:block;margin-top:12px">Knob · left = DRS 8°, right = airbrake 43°</label>
+        <div class="slider-row">
+          <input type="range" id="knob" min="0" max="100" step="1" value="0">
+          <output id="knob-out" for="knob">0%</output>
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="label" for="angle">Flap angle, relative to main plane</label>
+        <div class="slider-row">
+          <input type="range" id="angle" min="8" max="43" step="0.5" value="8">
+          <output id="angle-out" for="angle">8°</output>
+        </div>
+        <dl class="kv">
+          <dt>Flap to horizontal</dt><dd id="kv-horiz">14.0°</dd>
+          <dt id="kd-len">Actuator hole-to-hole</dt><dd id="kv-len">—</dd>
+          <dt id="kd-ext">Rod extension (of 20)</dt><dd id="kv-ext">—</dd>
+          <dt id="kd-pulse">Signal pulse</dt><dd id="kv-pulse">—</dd>
+          <dt id="kd-trans">Transmission angle</dt><dd id="kv-trans">—</dd>
+        </dl>
+      </div>
+
+      <div class="group">
+        <details>
+          <summary>Status LEDs and low-battery simulation</summary>
+          <ul class="legend">
+            <li><span class="dots"><i class="r"></i><i class="g"></i><i class="b"></i><i class="r"></i><i class="g"></i></span>Power-on self-test</li>
+            <li><span class="dots"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i></i></span>Battery level, 2 s</li>
+            <li><span class="dots"><i></i><i></i><i class="w"></i><i></i><i></i></span>Idle heartbeat</li>
+            <li><span class="dots"><i class="v"></i><i class="v"></i><i class="v"></i><i></i><i></i></span>Flap angle: violet knob, red switch</li>
+            <li><span class="dots"><i></i><i class="c"></i><i></i><i></i><i></i></span>Demo loop</li>
+            <li><span class="dots"><i class="a"></i><i></i><i></i><i></i><i></i></span>Low battery</li>
+            <li><span class="dots"><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i></i></span>Motor resting (20% duty limit)</li>
+          </ul>
+        </details>
+        <div class="toggles">
+          <button type="button" class="tbtn" id="btn-lowbat" aria-pressed="false">Simulate low battery <span class="state">OFF</span></button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="sec" aria-labelledby="h-dims">
+    <div class="sechead"><span class="label">Locked v1.5 · 14 Oct 2026 · changes go through a version bump</span><h2 id="h-dims">Master dimensions</h2></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Item</th><th>Value (mm, degrees)</th><th>Notes</th></tr></thead>
+        <tbody id="dims-table"></tbody>
+      </table>
+    </div>
+    <p>Everything above the base is identical in both plans, and the base has the same outside in both; only its construction differs. These are the parameter table in Fusion (WingParameters script). Later changes are welcome: each one gets a new version number and the model follows the parameters.</p>
+    <p><b>v1.1, same day:</b> while writing the Fusion scripts, a collision check showed the v1.0 hinge sat outside the upside-down flap and let the flap hit the main plane past 15°. The hinge moved to 12.5 % chord at the flap’s mid-thickness, the hinge rod became Ø2, the flap rose 1.5 mm and the actuator pin moved 4 mm forward. The pod’s rear face moved 1.5 mm forward and its roof rose slightly, so the rod end clears it at the airbrake and a printed wall fits over the actuator. The look is unchanged.</p>
+    <p><b>v1.2, 13 Oct:</b> the hand sensor is replaced by a knob in the same spot on the front face, through a 7 mm hole for the potentiometer’s bushing. The flap follows the knob anywhere from 8° to 43°, and the guarded switch still forces the airbrake. Nothing in the wing, necks or connector changes.</p>
+    <p><b>v1.3, 14 Oct:</b> building the wing module in Fusion showed two clashes. The neck-mount pins sat 8 mm in front of and behind the mount, which would break into the spar hole and the cable channel; the connector pocket and pins now sit in a row along the span instead (pins ±10 mm). The pod also grows from 25 to 26 mm wide, so the 21.5 mm actuator has 0.65 mm each side inside 1.6 mm walls.</p>
+    <p><b>v1.4, 14 Oct:</b> the end plates get a GT3 RS-style turning vane. Above the main plane, the front part of each plate sweeps smoothly 8 mm inward to a 3 mm slit just ahead of the flap, so air from outside the plate is turned in over the wing onto the flap. The vanes print as their own small parts. Same day: the slit became a closed slot. A 4 mm band runs unbroken along the top of each plate, and the vane’s sweep fades out smoothly into it, like a pressed-in louvre.</p>
+    <p><b>v1.5, 14 Oct:</b> the necks become flat plates, after a photo of a GT3 RS wing: a leg with a trapezoid and a triangle window, and a slotted arm along the wing top on three tabs. Two M2 screws per side now hold the wing (before, the left side relied on its magnets). Necks become swappable like wing tops: each foot bolts onto a dock on the lid with two M3 screws beside the neck, and the left dock has a second magnetic connector. The swan neck stays as a backup on the same docks; the two-legged demo is gone. The end-plate louvre becomes a U: it starts a little above the main plane, rises to the flap’s height at the slot, and comes back into the plate at its top and bottom edges.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-sec">
+    <div class="sechead"><span class="label">Drawing · follows the slider</span><h2 id="h-sec">Section through the pod</h2></div>
+    <div class="two">
+      <figure>
+        <div class="drawing" id="drawing"></div>
+        <figcaption id="sec-cap">Cross-section at the centre of the wing, drawn with the main-plane chord horizontal. The whole wing is then tilted 6° nose-down in the model. The dashed outlines are the flap at 8° (DRS open) and 43° (airbrake). Pulling the rod in raises the flap.</figcaption>
+      </figure>
+      <div class="tablewrap">
+        <table>
+          <thead id="kin-head"><tr><th>Flap</th><th>To horiz.</th><th>Hole-to-hole</th><th>Extension</th><th>Pulse</th><th>Trans.</th></tr></thead>
+          <tbody id="kin-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <p id="sec-note">Pulse widths assume the PQ12-R datasheet mapping: 2.0 ms is fully retracted and 1.0 ms fully extended. The linkage uses about 6 mm of the 20 mm stroke, around the middle, so neither end stop is ever reached. That keeps a margin for print tolerances. The transmission angle is the angle between the rod and the lever. 90° is ideal and anything above 40° is fine.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-parts">
+    <div class="sechead"><span class="label">Printing · plan A and plan B side by side</span><h2 id="h-parts">Printed parts and print plan</h2></div>
+    <div class="stats" id="plan-stats"></div>
+    <div class="inline-select">
+      <label for="printer">Library printer</label>
+      <select id="printer">
+        <option value="12">Prusa MK3S, about 12 g per hour</option>
+        <option value="20">Prusa MK4, about 20 g per hour</option>
+      </select>
+      <span class="plan-note">Every time and job count below follows this choice.</span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Part (selected plan)</th><th>Qty</th><th>Size (mm)</th><th>Est. mass each</th><th>Est. time each</th><th>Bed 250×210</th><th>One 2 h slot</th></tr></thead>
+        <tbody id="parts-table"></tbody>
+      </table>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Job</th><th>On the bed together (selected plan)</th><th>Mass</th><th>Est. time</th></tr></thead>
+        <tbody id="jobs-table"></tbody>
+      </table>
+    </div>
+    <div class="ask">
+      <span class="label">Ask the branch: these decide which plan is quicker</span>
+      <ol>
+        <li>Which printer model is it: Prusa MK3S, MK3S+ or MK4?</li>
+        <li>What is the longest job the long-print printer allows? Plan A’s longest print is about <b id="ask-longest">10 h</b>.</li>
+        <li>How many 2-hour bookings can one library card hold per week?</li>
+        <li>Is PETG available, or PLA only? Which colours?</li>
+      </ol>
+    </div>
+    <p>Mass comes from each part’s volume in this model, as PLA at 1.24 g/cm³ with typical infill. Times are rough, and PrusaSlicer gives the real number. A 2-hour slot includes setup, so a library job is capped at 1 h 45 of printing. Small parts share a bed when they fit.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-elec">
+    <div class="sechead"><span class="label">Inside the base</span><h2 id="h-elec">Electronics layout</h2></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Component</th><th>Size (mm)</th><th>Position: x from centre · height above floor · depth from front wall</th><th>Size source</th></tr></thead>
+        <tbody id="elec-table"></tbody>
+      </table>
+    </div>
+    <p>To see this in 3D, pick <b>Base only</b> and the <b>Top</b> camera, or turn on X-ray. Sizes from datasheets are reliable. Sizes from shop listings vary by up to about 1 mm between sellers, so measure each part with calipers when it arrives before the base is modelled.</p>
+  </section>
+
+  <p class="foot">Mockup v3. The wing profile is the Selig S1223 from the UIUC database. PQ12 dimensions and signal mapping are from the Actuonix PQ12 datasheet, Rev D. Printed parts are simplified shapes for proportion and fit; the Fusion model adds wall thicknesses, tolerances and screw bosses. Wires are drawn at 26 AWG silicone thickness.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  if (!window.THREE || !THREE.OrbitControls || !THREE.CSS2DRenderer) {
+    const f = document.createElement('div');
+    f.className = 'fallback';
+    f.textContent = 'The 3D viewer could not load. Try refreshing the page.';
+    stage.appendChild(f);
+    return;
+  }
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+
+  // ================= DESIGN NUMBERS (mm, degrees) =================
+  // Selig S1223, UIUC airfoil database: x/c, y/c, upper TE→LE then lower LE→TE
+  const S1223 = [[1,0],[0.99838,0.00126],[0.99417,0.00494],[0.98825,0.01037],[0.98075,0.01646],[0.97111,0.0225],[0.95884,0.02853],[0.94389,0.03476],[0.92639,0.04116],[0.90641,0.04768],[0.88406,0.05427],[0.85947,0.06089],[0.83277,0.06749],[0.80412,0.07402],[0.77369,0.08044],[0.74166,0.08671],[0.70823,0.09277],[0.6736,0.09859],[0.63798,0.10412],[0.60158,0.10935],[0.56465,0.11425],[0.52744,0.11881],[0.49025,0.12303],[0.4534,0.12683],[0.41721,0.13011],[0.38193,0.13271],[0.34777,0.13447],[0.31488,0.13526],[0.28347,0.13505],[0.2537,0.13346],[0.22541,0.13037],[0.19846,0.12594],[0.17286,0.12026],[0.14863,0.11355],[0.12591,0.10598],[0.10482,0.0977],[0.08545,0.08879],[0.06789,0.0794],[0.05223,0.06965],[0.03855,0.05968],[0.02694,0.04966],[0.01755,0.03961],[0.01028,0.02954],[0.00495,0.01969],[0.00155,0.01033],[5e-05,0.00178],[0.00044,-0.00561],[0.00264,-0.0112],[0.00789,-0.01427],[0.01718,-0.0155],[0.03006,-0.01584],[0.04627,-0.01532],[0.06561,-0.01404],[0.08787,-0.01202],[0.11282,-0.00925],[0.1402,-0.00563],[0.17006,-0.00075],[0.20278,0.00535],[0.2384,0.01213],[0.27673,0.01928],[0.3175,0.02652],[0.36044,0.03358],[0.40519,0.04021],[0.45139,0.04618],[0.4986,0.05129],[0.54639,0.05534],[0.59428,0.0582],[0.64176,0.05976],[0.68832,0.05994],[0.73344,0.05872],[0.7766,0.05612],[0.81729,0.05219],[0.855,0.04706],[0.88928,0.04088],[0.91966,0.03387],[0.94573,0.02624],[0.96693,0.01822],[0.98255,0.0106],[0.99268,0.00468],[0.99825,0.00115]];
+
+  const P = {
+    span: 340, segments: 4,
+    main: 80, flap: 40, aoa: 6,            // chords; whole wing tilt (trailing edge up)
+    flapLE: [74, 6.5],                      // flap leading edge in main-plane section coords (x aft of main LE, y up); v1.1: 5 → 6.5
+    flapPivot: 5,                           // hinge 5 mm aft of the flap LE (12.5 % chord), at mid-thickness; v1.1
+    drs: 8, brake: 43,                      // flap angle relative to main chord
+    mountAt: 0.35,                          // neck heads land on the main plane top at 35 % chord
+    mountWorld: { y: 198, z: -30 },
+    neckX: 80, neckT: 6,
+    hornR: 10, actA: [24, 6],              // lever length; actuator rear pin in section coords; v1.1: x 28 → 24
+    rodX: -6.5,                             // PQ12 rod sits 6.5 mm off the body centre line
+    act: { closed: 42, stroke: 20, len: 36.5, w: 21.5, t: 15, tab: 3, rodD: 4, eyeD: 5.8 },
+    spar: { d: 4, len: 300, xc: 0.28 },
+    hinge: { d: 2, len: 346 },                // v1.1: Ø3 → Ø2 so the walls stay ~1.2
+    chan: { d: 3.5, xs: 35 },
+    base: { w: 200, d: 130, h: 35, cz: -40, wall: 2.5, floor: 2.5, lid: 3, r: 14 },
+    podWidth: 26                            // v1.3: 25 → 26 so the 21.5 mm actuator has 0.65 mm each side inside 1.6 mm walls
+  };
+  // hinge centre: mid-thickness of the inverted flap at the hinge station (the chord line runs above the flap there)
+  const midAt = f => {
+    const ip = a => { for (let i = 1; i < a.length; i++) { const [x0, y0] = a[i - 1], [x1, y1] = a[i]; if (f >= x0 && f <= x1) return y0 + (y1 - y0) * (f - x0) / (x1 - x0); } return 0; };
+    return (ip(S1223.slice(0, 46).slice().reverse()) + ip(S1223.slice(45))) / 2;
+  };
+  const PIV = [P.flapLE[0] + P.flapPivot, P.flapLE[1] - midAt(P.flapPivot / P.flap) * P.flap];   // (79.0, 4.5)
+  const FLAP_DZ = P.flapLE[1] - PIV[1];                     // flap chord line sits this far above the hinge
+  // Two build plans with the same outside. A: printer with no time limit. B: every job fits a 2-hour library slot.
+  const PLANS = {
+    A: { name: 'Plan A · one-piece base', segs: 2, wall: 2.5, floor: 2.5, lid: 3.0,
+         note: 'For a printer with no time limit: one-piece tray and lid, wing in two 170 mm halves, one-piece necks. The tray alone is about a 10-hour print.' },
+    B: { name: 'Plan B · library, 2 h jobs', segs: 4, wall: 2.0, floor: 1.2, lid: 1.2,
+         note: 'Every job fits a 2-hour library slot: the base splits into 13 thin printed pieces, the wing into quarters, and each neck into two clamshell halves around its wire channel.' }
+  };
+  const PILLAR = { w: 20, d: 20, z: -22, t: 1.6 };   // the neck dock: under each foot, carries the wing load to the floor (v1.5: 16 → 20 wide)
+  const BTN_Z = -42;                                  // power button: 67 mm behind the front face
+  const BASE_FRONT = P.base.cz + P.base.d / 2;              // +25
+  const BASE_BACK = P.base.cz - P.base.d / 2;               // -105
+  const IN = { x: P.base.w / 2 - P.base.wall, front: BASE_FRONT - P.base.wall, back: BASE_BACK + P.base.wall, floor: P.base.floor, top: P.base.h - P.base.lid };
+
+  // ---------- aerofoil helpers ----------
+  const UPPER = S1223.slice(0, 46).slice().reverse();   // LE → TE
+  const LOWER = S1223.slice(46);
+  function interp(arr, xc) {
+    for (let i = 1; i < arr.length; i++) {
+      const [x0, y0] = arr[i - 1], [x1, y1] = arr[i];
+      if (xc >= x0 && xc <= x1) return y0 + (y1 - y0) * (xc - x0) / (x1 - x0);
+    }
+    return xc <= arr[0][0] ? arr[0][1] : arr[arr.length - 1][1];
+  }
+  // section coords of the inverted main plane (chord 80): top = flipped original lower surface
+  const topY = xs => -interp(LOWER, xs / P.main) * P.main;
+  const botY = xs => -interp(UPPER, xs / P.main) * P.main;
+  function polyArea(pts) {
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; }
+    return Math.abs(a) / 2;
+  }
+  const FOIL_AREA = polyArea(S1223);                       // per unit chord²
+
+  // ---------- linkage kinematics (section coords) ----------
+  function kin(th) {
+    const t = rad(th);
+    const H = [PIV[0] - P.hornR * Math.sin(t), PIV[1] + P.hornR * Math.cos(t)];
+    const dx = H[0] - P.actA[0], dy = H[1] - P.actA[1];
+    const L = Math.hypot(dx, dy);
+    const ext = L - P.act.closed;
+    const pulse = 2000 - ext / P.act.stroke * 1000;
+    const hx = -Math.sin(t), hy = Math.cos(t);
+    const trans = deg(Math.acos(Math.min(1, Math.abs(hx * dx / L + hy * dy / L))));
+    return { H, L, ext, pulse, trans, ang: Math.atan2(dy, dx) };
+  }
+
+  // ================= RENDERER / SCENE =================
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+
+  const labelRenderer = new THREE.CSS2DRenderer();
+  labelRenderer.domElement.className = 'labels';
+  stage.insertBefore(labelRenderer.domElement, renderer.domElement.nextSibling);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 4 / 3, 2, 6000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = !reduceMotion;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 60;
+  controls.maxDistance = 1800;
+
+  // soft studio reflections (a neutral room, prefiltered), so metal, chrome and the carbon's clear coat read as real
+  // materials; the lights below then only add shape and shadows. Without the add-on the scene keeps plain lighting.
+  const studio = !!THREE.RoomEnvironment;
+  if (studio) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+  }
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f46, studio ? 0.3 : 0.65));
+  const key = new THREE.DirectionalLight(0xffffff, studio ? 0.85 : 1.0);
+  key.position.set(260, 520, 320);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -320, right: 320, top: 320, bottom: -320, near: 50, far: 1400 });
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xdfe8ff, 0.45);
+  rim.position.set(-300, 260, -420);
+  scene.add(rim);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  function syncTheme() {
+    const c = getComputedStyle(document.documentElement).getPropertyValue('--scene').trim() || '#DCE0E4';
+    scene.background = new THREE.Color(c);
+    ground.material.opacity = new THREE.Color(c).getHSL({}).l < 0.3 ? 0.45 : 0.22;
+  }
+  syncTheme();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+  new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ================= MATERIALS =================
+  const ALLMATS = [];
+  const mat = p => { const m = new THREE.MeshStandardMaterial(p); ALLMATS.push(m); return m; };
+  function carbonTexture() {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const g = cv.getContext('2d'), n = 4, s = 16;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const horiz = ((i + j) % 4) < 2;
+      const gr = horiz ? g.createLinearGradient(0, j * s, 0, j * s + s) : g.createLinearGradient(i * s, 0, i * s + s, 0);
+      gr.addColorStop(0, '#17191c'); gr.addColorStop(0.5, '#34383e'); gr.addColorStop(1, '#17191c');
+      g.fillStyle = gr; g.fillRect(i * s, j * s, s, s);
+    }
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.15, 0.15); t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  }
+  function perfTexture() {                     // 27 × 19 holes at 2.54 mm on a 70 × 50 board
+    const cv = document.createElement('canvas'); cv.width = 700; cv.height = 500;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#2f6b3d'; g.fillRect(0, 0, 700, 500);
+    for (let i = 0; i < 27; i++) for (let j = 0; j < 19; j++) {
+      const x = 350 + (i - 13) * 25.4, y = 250 + (j - 9) * 25.4;
+      g.fillStyle = '#c9b27a'; g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#20252a'; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
+    }
+    const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
+    return t;
+  }
+  const carbonMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: carbonTexture(), roughness: 0.42, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.12 });
+  ALLMATS.push(carbonMat);
+  const M = {
+    carbon: carbonMat,
+    neck: mat({ color: 0x2b2e33, roughness: 0.32, metalness: 0.65 }),
+    pod: mat({ color: 0x1f2226, roughness: 0.45, metalness: 0.35 }),
+    base: mat({ color: 0x7d848c, roughness: 0.78 }),
+    lid: mat({ color: 0x747b83, roughness: 0.78 }),
+    dark: mat({ color: 0x1a1c1f, roughness: 0.5 }),
+    steel: mat({ color: 0xc9ced4, roughness: 0.22, metalness: 0.9 }),
+    chrome: mat({ color: 0xe8ecf0, roughness: 0.08, metalness: 1.0 }),
+    actBody: mat({ color: 0x3b3f45, roughness: 0.55, metalness: 0.3 }),
+    red: mat({ color: 0xcf241a, roughness: 0.35, transparent: true, opacity: 0.92 }),
+    lens: mat({ color: 0x0c0d10, roughness: 0.1, metalness: 0.2, emissive: 0x6a2cff, emissiveIntensity: 0 }),
+    pcb: mat({ color: 0x1c2733, roughness: 0.6 }),
+    pcbPurple: mat({ color: 0x4b2a78, roughness: 0.6 }),
+    pcbBlue: mat({ color: 0x1d4e9e, roughness: 0.6 }),
+    perf: mat({ color: 0xffffff, map: perfTexture(), roughness: 0.7 }),
+    chip: mat({ color: 0x111316, roughness: 0.4 }),
+    gold: mat({ color: 0xd4a43a, roughness: 0.3, metalness: 0.9 }),
+    header: mat({ color: 0x141517, roughness: 0.6 }),
+    cell: mat({ color: 0x2c8a57, roughness: 0.45, metalness: 0.1 }),
+    cap: mat({ color: 0x1c2a4a, roughness: 0.45 }),
+    pot: mat({ color: 0x2c63d6, roughness: 0.5 }),
+    stripe: mat({ color: 0xf2f2ee, roughness: 0.6 }),
+    beige: mat({ color: 0xd9c8a0, roughness: 0.6 }),
+    ring: mat({ color: 0x9fc4ff, roughness: 0.3, emissive: 0x3d8bff, emissiveIntensity: 1.2 }),
+    hand: mat({ color: 0xc9a384, roughness: 0.7, transparent: true, opacity: 0 }),
+    servoBlue: mat({ color: 0x2f5fb3, roughness: 0.5 }),
+    servoPcb: mat({ color: 0x1b2466, roughness: 0.55 }),                 // the micro servo's navy board
+    servoCase: mat({ color: 0xe4e6e2, roughness: 0.45 }),                // its white nylon frame and slider track
+    brass: mat({ color: 0xc8a24a, roughness: 0.3, metalness: 0.85 }),
+    ghost: mat({ color: 0x8d96a1, roughness: 0.4, metalness: 0.2, transparent: true, opacity: 0.16, depthWrite: false })
+  };
+  const W = {
+    red: mat({ color: 0xd8342a, roughness: 0.5 }), black: mat({ color: 0x222428, roughness: 0.5 }),
+    orange: mat({ color: 0xf08a1c, roughness: 0.5 }), white: mat({ color: 0xe9ebee, roughness: 0.5 }),
+    yellow: mat({ color: 0xf1c21b, roughness: 0.5 }), blue: mat({ color: 0x2a6fe0, roughness: 0.5 }),
+    green: mat({ color: 0x2aa15a, roughness: 0.5 }), purple: mat({ color: 0x8a4fd6, roughness: 0.5 }),
+    grey: mat({ color: 0x8c939b, roughness: 0.5 })
+  };
+  const XRAY = [M.base, M.lid, M.neck, M.pod, M.carbon];
+  const sh = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+  const mesh = (geo, m, x, y, z) => { const o = sh(new THREE.Mesh(geo, m)); if (x !== undefined) o.position.set(x, y, z); return o; };
+  const box = (w, h, d, m, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z);
+  function cylX(r, len, m, x, y, z, seg) { const g = new THREE.CylinderGeometry(r, r, len, seg || 20); g.rotateZ(Math.PI / 2); return mesh(g, m, x, y, z); }
+  function cylZ(r, len, m, x, y, z, seg) { const g = new THREE.CylinderGeometry(r, r, len, seg || 20); g.rotateX(Math.PI / 2); return mesh(g, m, x, y, z); }
+  function cylY(r, len, m, x, y, z, seg) { return mesh(new THREE.CylinderGeometry(r, r, len, seg || 20), m, x, y, z); }
+
+  // ---------- geometry helpers ----------
+  // Section shapes are drawn with x = aft, y = up, then extruded along the span; after rotateY(90°) span runs along world X and aft runs along -Z.
+  function spanExtrude(shape, len, bevel) {
+    const g = new THREE.ExtrudeGeometry(shape, Object.assign({ depth: len, bevelEnabled: false, curveSegments: 12 }, bevel || {}));
+    g.rotateY(Math.PI / 2);
+    return g;
+  }
+  function foilShape(chord) {
+    const s = new THREE.Shape();
+    S1223.forEach(([x, y], i) => i ? s.lineTo(x * chord, -y * chord) : s.moveTo(x * chord, -y * chord));
+    s.closePath();
+    return s;
+  }
+  function roundedRect(w, d, r) {
+    const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+    s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  }
+  const sec = (xs, ys, x) => new THREE.Vector3(x || 0, ys, -xs);   // section coords → wing-frame coords
+
+  // labels
+  const LABELS = [];
+  function label(text, cls, parent, pos, opts) {
+    const el = document.createElement('div');
+    el.className = 'lbl ' + cls;
+    el.textContent = text;
+    const o = new THREE.CSS2DObject(el);
+    o.position.copy(pos);
+    parent.add(o);
+    let top = false;
+    for (let q = parent; q; q = q.parent) if (q === topGroup) top = true;
+    LABELS.push({ el, kind: cls, top, opts: opts || {} });
+    return el;
+  }
+  const dimMat = new THREE.LineBasicMaterial({ color: 0x1f5fc4 });
+  function dimLine(parent, a, b, off, text) {
+    const g = new THREE.Group();
+    const a2 = a.clone().add(off), b2 = b.clone().add(off);
+    const ext = off.clone().normalize().multiplyScalar(3);
+    const pts = [a, a2.clone().add(ext), b, b2.clone().add(ext), a2, b2];
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    g.add(new THREE.LineSegments(geo, dimMat));
+    const dir = b2.clone().sub(a2).normalize();
+    [[a2, dir.clone().negate()], [b2, dir]].forEach(([p, d]) => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.4, 5, 10), new THREE.MeshBasicMaterial({ color: 0x1f5fc4 }));
+      cone.position.copy(p).addScaledVector(d, -2.5);
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
+      g.add(cone);
+    });
+    parent.add(g);
+    label(text, 'dim', g, a2.clone().add(b2).multiplyScalar(0.5));
+    DIMS.push(g);
+    return g;
+  }
+  const DIMS = [];
+
+  // ================= GROUPS =================
+  const trayGroup = new THREE.Group(); scene.add(trayGroup);     // base tray + everything inside it
+  const topGroup = new THREE.Group(); scene.add(topGroup);       // lid, necks, neck heads, wing (lifts when exploded)
+  const wingGroup = new THREE.Group(); topGroup.add(wingGroup);   // lifts a little more than the necks
+  const assembly = new THREE.Group();                              // wing frame origin = neck mount point, tilted by AoA
+  assembly.position.set(0, P.mountWorld.y, P.mountWorld.z);
+  assembly.rotation.x = rad(P.aoa);
+  wingGroup.add(assembly);
+  const frame = new THREE.Group();                                 // section coords (x aft → -z), LE at z = 0
+  frame.position.set(0, interp(LOWER, P.mountAt) * P.main, P.mountAt * P.main);
+  assembly.add(frame);
+
+  // ================= WING =================
+  // Plan A prints the wing in two 170 mm halves, plan B in four 85 mm quarters. Both sets are built; one is shown.
+  const SEGS = { A: [], B: [] }, FSEGS = { A: [], B: [] };
+  ['A', 'B'].forEach(pk => {
+    const n = PLANS[pk].segs, len = P.span / n;
+    for (let i = 0; i < n; i++) {
+      const m = mesh(spanExtrude(foilShape(P.main), len - 0.4), M.carbon);
+      m.position.x = -P.span / 2 + i * len + 0.2;
+      frame.add(m);
+      SEGS[pk].push(m);
+    }
+  });
+  // flap on its hinge
+  const flapPivot = new THREE.Group();
+  flapPivot.position.copy(sec(PIV[0], PIV[1]));
+  frame.add(flapPivot);
+  ['A', 'B'].forEach(pk => {
+    const n = PLANS[pk].segs, len = P.span / n;
+    for (let i = 0; i < n; i++) {
+      const m = mesh(spanExtrude(foilShape(P.flap), len - 0.4), M.carbon);
+      m.position.set(-P.span / 2 + i * len + 0.2, FLAP_DZ, P.flapPivot);
+      flapPivot.add(m);
+      FSEGS[pk].push(m);
+    }
+  });
+  // Gurney lip on the flap trailing edge (2 mm tall, 1 mm thick so it prints)
+  flapPivot.add(box(P.span - 0.4, 2, 1, M.carbon, 0, FLAP_DZ + 1, P.flapPivot - P.flap + 0.5));
+  // hinge rod (2 mm carbon) through the flap, rotates with it
+  const hingeRod = cylX(P.hinge.d / 2, P.hinge.len, M.dark, 0, 0, 0, 12);
+  hingeRod.visible = false;
+  flapPivot.add(hingeRod);
+  // spar (4 mm carbon, 300 mm) inside the main plane
+  const sparY = -(interp(UPPER, P.spar.xc) + interp(LOWER, P.spar.xc)) / 2 * P.main;
+  const spar = cylX(P.spar.d / 2, P.spar.len, M.dark, 0, sparY, -P.spar.xc * P.main, 12);
+  spar.visible = false;
+  frame.add(spar);
+
+  // end plates (v1.5): a flat plate with the hinge hole and, above the main plane, a U-shaped louvre pressed into it that
+  // deepens toward a slot just ahead of the flap, turning air from outside the plate in over the wing onto the flap.
+  // Same numbers and shapes as WingBuild (window_bottom, u_section).
+  const PLATE_BOT = [[-6, -14], [40, -16], [122, -7]], PLATE_TOP = [[124, 34], [70, 30], [-6, 6]];
+  const PLATE = PLATE_BOT.concat(PLATE_TOP);
+  const EP = { y0: 8, slit: 70, slitW: 3, vaneIn: 8, bandH: 4, winGap: 3, slitZ: P.flapLE[1], rimR: 4, cornerR: 1.5 };
+  const edgeZ = y => {
+    for (let i = 1; i < PLATE_TOP.length; i++) { const [y1, z1] = PLATE_TOP[i - 1], [y0, z0] = PLATE_TOP[i]; if (y >= y0 && y <= y1) return z0 + (z1 - z0) * (y - y0) / (y1 - y0); }
+    return y < PLATE_TOP[PLATE_TOP.length - 1][0] ? PLATE_TOP[PLATE_TOP.length - 1][1] : PLATE_TOP[0][1];
+  };
+  const vaneYs = (() => {
+    const set = new Set([EP.slit]);
+    for (let y = EP.y0; y < EP.slit - 0.5; y += 2) set.add(y);
+    PLATE_TOP.forEach(q => { if (q[0] > EP.y0 && q[0] < EP.slit) set.add(q[0]); });
+    return [...set].sort((a, b) => a - b);
+  })();
+  const slitBack = EP.slit + EP.slitW;
+  const winTop = y => edgeZ(y) - EP.bandH;
+  const winBottom = y => { const z0 = topY(EP.y0) + EP.winGap; return z0 + (EP.slitZ - z0) * (y - EP.y0) / (EP.slit - EP.y0); };
+  const winYs = vaneYs.concat([slitBack]);
+  const WINDOW = winYs.map(y => [y, winBottom(y)]).concat(winYs.slice().reverse().map(y => [y, winTop(y)]));
+  const vaneR = ((EP.slit - EP.y0) ** 2 + EP.vaneIn ** 2) / (2 * EP.vaneIn);
+  const vaneInset = y => { const u = Math.min(Math.max(y - EP.y0, 0), EP.slit - EP.y0); return vaneR - Math.sqrt(vaneR * vaneR - u * u); };
+  // the louvre's cross-section at one chord station: [d in from the outside face, s down from the window top], outside
+  // face then inside face (3 mm along its normal), n + 1 points each. A U on its side: rim, wall, corner, flat bottom.
+  function uSection(depth, height, rimR, cornerR, t, n) {
+    const R = rimR + cornerR;
+    let alpha = 0, wall = 0;
+    if (depth > 1e-9) { if (depth >= R) { alpha = Math.PI / 2; wall = depth - R; } else alpha = Math.acos(1 - depth / R); }
+    if (2 * (R * Math.sin(alpha) + wall * Math.cos(alpha)) > height - 0.2) { alpha = Math.asin(Math.min(1, (height - 0.2) / (2 * R))); wall = 0; }
+    const half = [];
+    for (let k = 0; k <= 12; k++) half.push([rimR * (1 - Math.cos(alpha * k / 12)), rimR * Math.sin(alpha * k / 12)]);
+    const e2 = [half[12][0] + wall * Math.sin(alpha), half[12][1] + wall * Math.cos(alpha)];
+    const c = [e2[0] - cornerR * Math.cos(alpha), e2[1] + cornerR * Math.sin(alpha)];
+    half.push(e2);
+    for (let k = 1; k <= 12; k++) { const a = alpha * (k / 12 - 1); half.push([c[0] + cornerR * Math.cos(a), c[1] + cornerR * Math.sin(a)]); }
+    const dense = half.concat(half.slice().reverse().map(([d, z]) => [d, height - z]));
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < dense.length; i++) {
+      const a = dense[i - 1], b = dense[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L > 1e-9) { segs.push([total, L, a, b]); total += L; }
+    }
+    const outer = [], inner = [];
+    for (let k = 0; k <= n; k++) {
+      const target = total * k / n, [s0, L, a, b] = segs.find(q => q[0] + q[1] >= target - 1e-12) || segs[segs.length - 1];
+      const f = Math.min(Math.max((target - s0) / L, 0), 1), d = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f;
+      const mid = k > 0 && k < n, nd = mid ? (b[1] - a[1]) / L : 1, nz = mid ? -(b[0] - a[0]) / L : 0;
+      outer.push([d, z]);
+      inner.push([d + t * nd, z + t * nz]);
+    }
+    return [outer, inner];
+  }
+  const VANE_N = 24;
+  const VANE_SECS = vaneYs.map(y => ({ y, zt: winTop(y), sec: uSection(vaneInset(y), winTop(y) - winBottom(y), EP.rimR, EP.cornerR, 3, VANE_N) }));
+  const vaneVol = VANE_SECS.slice(1).reduce((v, q, i) => {
+    const area = r => polyArea(r.sec[0].concat(r.sec[1].slice().reverse()));
+    return v + (area(q) + area(VANE_SECS[i])) / 2 * (q.y - VANE_SECS[i].y);
+  }, 0);
+  function vaneGeometry(sx) {                         // the louvre as a mesh through its sections
+    const pos = [], uv = [], idx = [], K = VANE_N + 1, n = VANE_SECS.length;
+    VANE_SECS.forEach(({ y, zt, sec: [outer, inner] }) => {
+      outer.concat(inner).forEach(([d, s]) => { pos.push(sx * (P.span / 2 + 3 - d), zt - s, -y); uv.push(y / 20, (zt - s) / 20); });
+    });
+    const O = (i, k) => i * 2 * K + k, I = (i, k) => i * 2 * K + K + k, q = (a, b, c, d) => idx.push(a, b, c, a, c, d);
+    for (let i = 0; i < n - 1; i++) {
+      for (let k = 0; k < K - 1; k++) {
+        q(O(i, k), O(i + 1, k), O(i + 1, k + 1), O(i, k + 1));                     // outside face
+        q(I(i, k), I(i, k + 1), I(i + 1, k + 1), I(i + 1, k));                     // inside face
+      }
+      q(O(i, 0), I(i, 0), I(i + 1, 0), O(i + 1, 0));                               // top edge, against the band
+      q(O(i, K - 1), O(i + 1, K - 1), I(i + 1, K - 1), I(i, K - 1));               // bottom edge, against the plate below
+    }
+    [0, n - 1].forEach(i => {                                                        // front end and the end at the slot
+      const ring = VANE_SECS[i].sec[0].concat(VANE_SECS[i].sec[1].slice().reverse());
+      const ids = VANE_SECS[i].sec[0].map((_, k) => O(i, k)).concat(VANE_SECS[i].sec[1].map((_, k) => I(i, k)).reverse());
+      THREE.ShapeUtils.triangulateShape(ring.map(([d, z]) => new THREE.Vector2(d, z)), []).forEach(t => idx.push(ids[t[0]], ids[t[1]], ids[t[2]]));
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }
+  const vaneMat = M.carbon.clone(); vaneMat.side = THREE.DoubleSide;
+  [-1, 1].forEach(sx => frame.add(mesh(vaneGeometry(sx), vaneMat)));
+  const plateShape = new THREE.Shape(PLATE.map(p => new THREE.Vector2(p[0], p[1])));
+  plateShape.holes.push(new THREE.Path(WINDOW.map(p => new THREE.Vector2(p[0], p[1]))));
+  const hole = new THREE.Path(); hole.absarc(PIV[0], PIV[1], P.hinge.d / 2 + 0.2, 0, Math.PI * 2, true);
+  plateShape.holes.push(hole);
+  const plateGeo = spanExtrude(plateShape, 3, { bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.5, bevelSegments: 1 });
+  [-P.span / 2 - 3, P.span / 2].forEach(x => { const m = mesh(plateGeo, M.carbon); m.position.x = x; frame.add(m); });
+
+  // ---------- centre DRS pod (hides the PQ12 body) ----------
+  const CENTRE_DRIVE = [], frame0 = frame.children.length;         // everything of the centre drive, hidden in the neck-rod demo
+  const podShape = new THREE.Shape();
+  // v1.1 outline, checked against the PQ12 at both flap angles: >= 3.5 mm over the body for wall + gap,
+  // and the rear face (x 68) stays 1.3 mm in front of the rod-end eye at the airbrake
+  podShape.moveTo(13, topY(13) - 1);
+  podShape.splineThru([new THREE.Vector2(17, 8), new THREE.Vector2(22, 14.8), new THREE.Vector2(28, 18.4), new THREE.Vector2(36, 20.2), new THREE.Vector2(46, 21.7), new THREE.Vector2(56, 23.2), new THREE.Vector2(62.5, 24), new THREE.Vector2(66.5, 22.5)]);
+  podShape.lineTo(68, 13);
+  podShape.lineTo(68, topY(68) - 1);
+  [64, 56, 48, 40, 32, 24, 18].forEach(x => podShape.lineTo(x, topY(x) - 1));
+  podShape.lineTo(13, topY(13) - 1);
+  // bevelOffset -1.2 keeps the outer surface on the outline (the bevel rounds inward, so the pod is exactly podShape)
+  const podGeo = spanExtrude(podShape, P.podWidth - 2.4, { bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1.2, bevelOffset: -1.2, bevelSegments: 3, curveSegments: 24 });
+  podGeo.translate(-(P.podWidth - 2.4) / 2, 0, 0);
+  const pod = mesh(podGeo, M.pod);
+  frame.add(pod);
+  // two M2 screw heads on the pod top cover
+  [[34, 19.5, -10], [58, 23.2, -10]].forEach(([xs, ys, tilt]) => { const s = cylY(1.9, 0.9, M.steel, 0, ys + 0.6, -xs, 14); s.rotation.x = rad(tilt); frame.add(s); });
+  const podPts = podShape.getPoints(24).map(v => [v.x, v.y]);
+
+  // rear bracket (fixed to the pod floor)
+  const Ay = P.actA[1], Ax = P.actA[0];
+  frame.add(box(8.6, 1.2, 7.2, M.steel, P.rodX, topY(Ax) + 0.2, -Ax));
+  [-3.7, 3.7].forEach(dx => frame.add(box(1.2, Ay - topY(Ax) + 2.5, 5, M.steel, P.rodX + dx, (Ay + topY(Ax)) / 2 + 1.2, -Ax)));
+  frame.add(cylX(1.5, 9, M.chrome, P.rodX, Ay, -Ax, 12));
+
+  // PQ12-R: body + tab + rod + eye, swinging about the rear pin
+  const act = new THREE.Group();
+  act.position.copy(sec(Ax, Ay, P.rodX));
+  frame.add(act);
+  const bodyShape = roundedRect(P.act.w, P.act.t, 2);
+  const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, { depth: P.act.len, bevelEnabled: false, curveSegments: 6 });
+  bodyGeo.translate(-P.rodX, 0, -P.act.len - P.act.tab);           // body centred 6.5 mm off the rod line, rear face 3 mm past the pin
+  const actBody = mesh(bodyGeo, M.actBody);
+  act.add(actBody);
+  act.add(box(5, 3, 6, M.actBody, 0, 0, 0));                       // mounting ear around the rear pin
+  const rod = mesh(new THREE.CylinderGeometry(P.act.rodD / 2, P.act.rodD / 2, 1, 16).rotateX(Math.PI / 2), M.chrome);
+  act.add(rod);
+  const eye = cylX(P.act.eyeD / 2, 3, M.chrome, 0, 0, 0, 16);
+  act.add(eye);
+
+  CENTRE_DRIVE.push(...frame.children.slice(frame0));               // pod, its screws, the rear bracket and the PQ12
+  const lever0 = flapPivot.children.length;
+  // lever (horn) on the flap: twin lugs + pin, 10 mm above the hinge line
+  [-2.4, 2.4].forEach(dx => {
+    flapPivot.add(box(1.6, P.hornR + 1, 7, M.neck, P.rodX + dx, P.hornR / 2 - 0.5, 0));
+    flapPivot.add(cylX(3, 1.6, M.neck, P.rodX + dx, P.hornR, 0, 16));
+  });
+  flapPivot.add(cylX(1.5, 7.6, M.chrome, P.rodX, P.hornR, 0, 12));
+  CENTRE_DRIVE.push(...flapPivot.children.slice(lever0));
+
+  // wing cable: from the actuator, down into the main plane, along the channel to the left neck socket
+  const chanY = -(interp(UPPER, P.chan.xs / P.main) + interp(LOWER, P.chan.xs / P.main)) / 2 * P.main;
+  const cablePts = [sec(Ax + 5, Ay - 3, 4), sec(P.chan.xs, topY(P.chan.xs) - 1, 0), sec(P.chan.xs, chanY, -6), sec(P.chan.xs, chanY, -P.neckX + 6), sec(P.mountAt * P.main + 2, chanY + 2, -P.neckX), sec(P.mountAt * P.main, topY(P.mountAt * P.main) - 1.5, -P.neckX)];
+  const wingCable = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cablePts), 80, 1.3, 8, false), W.orange);
+  wingCable.visible = false;
+  frame.add(wingCable);
+  // magnetic connector socket (pads) in the wing top at the left mount, locating holes both sides
+  const mX = P.mountAt * P.main, mY = topY(mX);
+  // v1.3: connector pocket and pins in a row along the span, so they clear the spar hole and the cable channel
+  const sock0 = frame.children.length;
+  frame.add(box(14, 1.6, 6, M.dark, -P.neckX, mY - 0.6, -(mX + 2)));
+  [-3.81, -1.27, 1.27, 3.81].forEach(dx => frame.add(box(1.6, 0.4, 1.6, M.gold, -P.neckX + dx, mY + 0.25, -(mX + 2))));
+  CENTRE_DRIVE.push(...frame.children.slice(sock0));                 // the wing's connector socket: no wing electronics with neck rods
+
+  // ================= NECKS, HEADS, LID =================
+  const NECK = [[-22, 30], [2, 92], [17, 158], [20, 198], [8, 222], [-14, 223], [-28, 206], [-30, 197]];
+  const neckCurve = (pts = NECK) => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(-p[0], p[1], 0)));
+  function neckGeometry(depth, bevel, src = NECK, w0 = 17, w1 = 9) {
+    const curve = neckCurve(src), N = 80, L = [], R = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, p = curve.getPointAt(u), t = curve.getTangentAt(u), w = (w0 + (w1 - w0) * u) / 2;
+      L.push(new THREE.Vector2(p.x - t.y * w, p.y + t.x * w));
+      R.push(new THREE.Vector2(p.x + t.y * w, p.y - t.x * w));
+    }
+    const pts = L.concat(R.reverse());
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: 0.8, bevelSegments: 2, curveSegments: 1 });
+    g.rotateY(Math.PI / 2);
+    g.translate(-depth / 2, 0, 0);
+    return { geo: g, area: polyArea(pts.map(v => [v.x, v.y])) };
+  }
+  // Plan A: one-piece neck, 6 mm including its rounded edges. Plan B: two 2.9 mm clamshell halves around the wire channel.
+  const neckInfo = neckGeometry(P.neckT - 2, 1);
+  const NECKS = { A: [], B: [] };
+  [-P.neckX, P.neckX].forEach(x => { const n = mesh(neckInfo.geo, M.neck); n.position.x = x; topGroup.add(n); NECKS.A.push(n); });
+  const halfNeckGeo = neckGeometry(P.neckT / 2 - 1.0, 0.45).geo;
+  [-P.neckX, P.neckX].forEach(x => [-1, 1].forEach(sg => {
+    const n = mesh(halfNeckGeo, M.neck);
+    n.userData.x0 = x; n.userData.side = sg;
+    n.position.x = x + sg * (P.neckT / 4 + 0.05);
+    topGroup.add(n);
+    NECKS.B.push(n);
+  }));
+  // docks (v1.5): every neck style bolts on the same way, so necks swap like wing tops. Two M3 screws, one each side of the
+  // neck, go through its foot into inserts in the dock pillar; the left dock has a magnetic connector flush in the lid.
+  const DOCK = { z: PILLAR.z, dx: 6.5, footT: 4, footW: 20 };
+  const dockScrews = (grp, x) => [-DOCK.dx, DOCK.dx].forEach(dx => grp.add(cylY(2.8, 1.6, M.steel, x + dx, P.base.h + DOCK.footT + 0.8, DOCK.z, 14)));
+  const dockConn = new THREE.Group(); topGroup.add(dockConn);
+  dockConn.add(box(6, 3, 14, M.dark, -P.neckX, P.base.h - 1.4, DOCK.z));
+  [-3.81, -1.27, 1.27, 3.81].forEach(dz => dockConn.add(box(1.6, 0.4, 1.6, M.gold, -P.neckX, P.base.h + 0.15, DOCK.z + dz)));
+  // swan necks (the backup): foot 20 × 26 on the dock
+  const swanFeet = new THREE.Group(); topGroup.add(swanFeet);
+  [-P.neckX, P.neckX].forEach(x => {
+    swanFeet.add(box(DOCK.footW, DOCK.footT, 26, M.neck, x, P.base.h + DOCK.footT / 2, DOCK.z));
+    dockScrews(swanFeet, x);
+  });
+  // neck heads: pad on the wing, 2 locating pins each; pogo block + magnets on the left
+  const head = new THREE.Group();
+  head.position.copy(assembly.position);
+  head.rotation.x = rad(P.aoa);
+  topGroup.add(head);
+  [-P.neckX, P.neckX].forEach(x => {
+    head.add(box(26, 3, 12, M.neck, x, 1.5, -1.5));                  // v1.3: pad along the span, 12 long, centred 1.5 aft so it covers the connector
+    [-10, 10].forEach(dx => head.add(cylY(1.5, 5, M.steel, x + dx, -2.3, 0, 12)));
+  });
+  const head0 = head.children.length;
+  head.add(box(12, 3.2, 5, M.dark, -P.neckX, -0.2, -2));
+  [-3.81, -1.27, 1.27, 3.81].forEach(dx => head.add(cylY(0.6, 1.6, M.gold, -P.neckX + dx, -2.2, -2, 8)));
+  CENTRE_DRIVE.push(...head.children.slice(head0));
+
+  // plate necks (v1.5, after the user's photo of a GT3 RS wing; the same numbers and steps as NeckBuild): one flat 6 mm plate
+  // per side, printed as two 3 mm halves. A tapered leg with a trapezoid and a triangle window rises in front of the leading
+  // edge; a slotted arm runs back along the wing top, 8 mm above it, on three tabs: a front and a rear tab (an M2 screw each)
+  // and the head pad between them. Worked in Fusion's side view [Y back, Z up] so the numbers match NeckBuild.
+  const PL = { gap: 8, arm: 15, rail: 6, web: 5, front: 3, back: 61, lean: 5, frontTop: 220, armTopAt: [-14, 4, 16, 28, 40],
+               end: 48, straightBefore: 4, legTopAt: -9, slot: [-1, 36, 6, 10], drop: 8, webAt: [118, 82], winTop: 176,
+               winBottom: 5, tabs: [10, 42], headC: P.mountAt * P.main + 1.5, headT: 3, footT: DOCK.footT,
+               r: { foot: 2, topFront: 24, topBack: 10, dropFoot: 1, dropRoot: 2.5, legRoot: 7, window: 4, slot: 2 } };
+  const FRONT_Y = -P.base.d / 2, toScene = ([Y, Z]) => [-Y - 40, Z];   // Fusion world Y → this scene's z (as in NECK)
+  const wingW = (s, h) => {                          // h above the wing top at chord station s, carried on straight ahead of the wing
+    const a = rad(P.aoa), m = P.mountAt * P.main, dy = s - m, dz = topY(Math.max(s, PL.straightBefore)) + h - topY(m);
+    return [-P.mountWorld.z - 40 + Math.cos(a) * dy - Math.sin(a) * dz, P.mountWorld.y + Math.sin(a) * dy + Math.cos(a) * dz];
+  };
+  const meet = (a, b, c, d) => {                     // where line a-b crosses line c-d
+    const r = [b[0] - a[0], b[1] - a[1]], q = [d[0] - c[0], d[1] - c[1]];
+    const t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / (r[0] * q[1] - r[1] * q[0]);
+    return [a[0] + t * r[0], a[1] + t * r[1]];
+  };
+  const slide = (a, b, d, toward) => {               // line a-b moved d along its normal, toward a point
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    let n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
+    if ((toward[0] - a[0]) * n[0] + (toward[1] - a[1]) * n[1] < 0) n = [-n[0], -n[1]];
+    return [[a[0] + n[0] * d, a[1] + n[1] * d], [b[0] + n[0] * d, b[1] + n[1] * d]];
+  };
+  const level = z => [[0, z], [1, z]];
+  function roundCorners(pts) {                       // pts: [y, z, r]; each corner with r > 0 becomes a tangent arc
+    const out = [], n = pts.length;
+    pts.forEach((p, i) => {
+      const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], r = p[2] || 0;
+      const lu = Math.hypot(a[0] - p[0], a[1] - p[1]), lv = Math.hypot(b[0] - p[0], b[1] - p[1]);
+      const u = [(a[0] - p[0]) / lu, (a[1] - p[1]) / lu], v = [(b[0] - p[0]) / lv, (b[1] - p[1]) / lv];
+      const th = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1])));
+      if (!r || th < 1e-6 || th > Math.PI - 1e-6) { out.push([p[0], p[1]]); return; }
+      const t = Math.min(r / Math.tan(th / 2), lu / 2, lv / 2), rr = t * Math.tan(th / 2);
+      const bx = u[0] + v[0], by = u[1] + v[1], lb = Math.hypot(bx, by), dc = rr / Math.sin(th / 2);
+      const c = [p[0] + bx / lb * dc, p[1] + by / lb * dc];
+      const a1 = Math.atan2(p[1] + u[1] * t - c[1], p[0] + u[0] * t - c[0]);
+      let da = Math.atan2(p[1] + v[1] * t - c[1], p[0] + v[0] * t - c[0]) - a1;
+      while (da > Math.PI) da -= 2 * Math.PI;
+      while (da < -Math.PI) da += 2 * Math.PI;
+      const m = Math.max(2, Math.ceil(Math.abs(da) / rad(6)));
+      for (let k = 0; k <= m; k++) out.push([c[0] + rr * Math.cos(a1 + da * k / m), c[1] + rr * Math.sin(a1 + da * k / m)]);
+    });
+    return out.filter((q, i) => { const o = out[(i + out.length - 1) % out.length]; return Math.hypot(q[0] - o[0], q[1] - o[1]) > 1e-3; });
+  }
+  function plateShapes(o) {                          // = NeckBuild.plate_shapes: [Y, Z, r] corners; o overrides PL
+    const Q = Object.assign({}, PL, o || {});
+    const W = wingW, r = Q.r, base = P.base.h;
+    const fb = [FRONT_Y + Q.front, base], ft = [FRONT_Y + Q.front + Q.lean, Q.frontTop];
+    const rb = [FRONT_Y + Q.back, base], rt = W(Q.legTopAt, Q.gap);
+    const armTop = Q.armTopAt.map(s => W(s, Q.gap + Q.arm));
+    const drops = [Q.tabs[0], Q.headC, Q.tabs[1]].map(c => [c - Q.drop / 2, c + Q.drop / 2]).sort((p, q) => q[0] - p[0]);
+    const out = [[...fb, r.foot], [...meet(fb, ft, armTop[0], armTop[1]), r.topFront]]
+      .concat(armTop.slice(1).map(q => [...q, 0]), Q.endFace                       // endFace: a square arm end (the neck-rod housing)
+        ? [[...W(Q.end, Q.gap + Q.arm), 3], [...W(Q.end, Q.gap), 3]] : [[...W(Q.end, Q.gap + Q.arm), r.topBack]]);
+    drops.forEach(([a, b], i) => {                   // the tabs, back to front along the underside
+      if (i || Q.endFace) out.push([...W(b, Q.gap), r.dropRoot]);
+      out.push([...W(b, Q.headT - 0.5), r.dropFoot], [...W(a, Q.headT - 0.5), r.dropFoot], [...W(a, Q.gap), r.dropRoot]);
+    });
+    out.push([...rt, r.legRoot], [...rb, r.foot]);
+    const inside = [FRONT_Y + 30, 100];
+    const legF = slide(fb, ft, Q.rail, inside), legR = slide(rb, rt, Q.rail, inside);
+    const legB = level(base + Q.footT + Q.winBottom), legT = level(Q.winTop);
+    const wa = meet(fb, ft, ...level(Q.webAt[0])), wb = meet(rb, rt, ...level(Q.webAt[1]));
+    const webLo = slide(wa, wb, Q.web / 2, [FRONT_Y + 30, base + 15]), webHi = slide(wa, wb, Q.web / 2, [FRONT_Y + 15, 160]);
+    const winLo = [meet(...legB, ...legR), meet(...legB, ...legF), meet(...legF, ...webLo), meet(...webLo, ...legR)].map(q => [...q, r.window]);
+    const winHi = [meet(...webHi, ...legF), meet(...legF, ...legT), meet(...legT, ...legR), meet(...legR, ...webHi)].map(q => [...q, r.window]);
+    const [s0, s1, h0, h1] = Q.slot, ss = [0, 1, 2, 3, 4, 5, 6].map(k => s0 + (s1 - s0) * k / 6), end = k => (k === 0 || k === 6 ? r.slot : 0);
+    const slot = ss.map((s, k) => [...W(s, Q.gap + h0), end(k)]).concat(ss.slice().reverse().map((s, k) => [...W(s, Q.gap + h1), end(k)]));
+    return { outline: out, slot, win_lo: winLo, win_hi: winHi, rearRail: slide(rb, rt, Q.rail / 2, inside) };
+  }
+  const PLATE_SHP = plateShapes();
+  const plateGroup = new THREE.Group(); topGroup.add(plateGroup);
+  const toShape = pts => roundCorners(pts).map(([Y, Z]) => new THREE.Vector2(Y + 40, Z));
+  const neckPlateShape = new THREE.Shape(toShape(PLATE_SHP.outline));
+  ['slot', 'win_lo', 'win_hi'].forEach(k => neckPlateShape.holes.push(new THREE.Path(toShape(PLATE_SHP[k]))));
+  const neckPlateGeo = new THREE.ExtrudeGeometry(neckPlateShape, { depth: P.neckT - 2, bevelEnabled: true, bevelThickness: 1, bevelSize: 0.8, bevelOffset: -0.8, bevelSegments: 2, curveSegments: 1 });
+  neckPlateGeo.rotateY(Math.PI / 2);
+  neckPlateGeo.translate(-(P.neckT - 2) / 2, 0, 0);
+  const plateArea = polyArea(roundCorners(PLATE_SHP.outline)) - ['slot', 'win_lo', 'win_hi'].reduce((sum, k) => sum + polyArea(roundCorners(PLATE_SHP[k])), 0);
+  const plateFootL = PL.back - PL.front + 4;
+  const plateVol = plateArea * P.neckT + DOCK.footW * DOCK.footT * plateFootL + 26 * 12 * 3 + 2 * 20 * 10 * 3;   // plate, foot, head pad, 2 tab pads
+  const plateGrams = Math.round(plateVol / 1000 * 1.24 * 0.8);                                                   // PLA, 80 % fill
+  const plateBB = (() => { const o = roundCorners(PLATE_SHP.outline); return [Math.max(...o.map(q => q[0])) - Math.min(...o.map(q => q[0])), Math.max(...o.map(q => q[1])) - Math.min(...o.map(q => q[1]))]; })();
+  // ---------- neck-rod drive (demo of the user's idea) ----------
+  // A 1.5 g micro linear servo (AFRC D1015 class: board 21.4 × 15.2 with ears, 6 thick, 9 mm stroke, 0.9–2.1 ms) sits in a
+  // housing at the back of each plate's arm. Its output arm sticks out of its flat face, so the housing is 11.5 wide while
+  // the plate stays 6. A Ø3 ram runs beside the servo and straight out of the housing's end. On its end, a fork with two
+  // slots open at the top takes a Ø2 pin on a horn on the flap: putting the wing on drops the pin in, lifting it off takes
+  // it out. The horn (14.7) makes the flap's 35° use 8 of the 9 mm stroke, so the servo never reaches its end stops.
+  // Section coords. Parts on the neck live in neckFrame, which moves with the necks; the horn and pin ride on the flap.
+  const ND = { R: 14.7, c: 44, arm: 19, hw: 5.75, end: 58, endR: 1.5, plateEnd: 56, taper: [22, 34], ramR: 1.5, ramDX: 3.1,
+               slotW: 2.1, cheek: 2.2, gapW: 3.4, finT: 3, pinR: 1, bridge: [2.8, 4.8], aft: 3.2 };
+  const armMid = s => topY(s) + PL.gap + ND.arm / 2;                     // the drive arm is 19 deep (v1.5 plate: 15)
+  const pinAt = th => [PIV[0] - ND.R * Math.sin(rad(th)), PIV[1] + ND.R * Math.cos(rad(th))];
+  const LINK = (pinAt(P.drs)[0] + pinAt(P.brake)[0]) / 2 - ND.c;        // horn pin to servo slider, along the chord
+  ND.y = armMid(ND.c) + 3.0;                                            // ram axis = the servo's slider line, 3 above its middle
+  const PIN_Y = [pinAt(P.brake)[1], pinAt(P.drs)[1]];
+  const FORK = { slot: PIN_Y[0] - ND.pinR - 0.3, top: PIN_Y[1] + ND.pinR + 2.2 };
+  FORK.bot = FORK.slot - 2.5;
+  const sliderU = th => pinAt(th)[0] - LINK - ND.c;                       // slider from the middle of its stroke (±4.5)
+  const forkFront = th => pinAt(th)[0] - ND.bridge[1];
+  const ramOut = th => forkFront(th) - ND.end;                          // ram showing behind the housing
+  const servoPulse = (th, side) => 1500 + side * sliderU(th) * 1200 / 9;   // side +1 left, −1 right (turned round)
+
+  // the plate itself stays 6 mm; its arm is 19 deep and ends square inside the housing, and its slot stops short of it
+  const PLATE_SHP_DRIVE = plateShapes({ arm: ND.arm, end: ND.plateEnd, endFace: true, slot: [-1, 22, 6, 10] });
+  const drivePlateShape = new THREE.Shape(toShape(PLATE_SHP_DRIVE.outline));
+  ['slot', 'win_lo', 'win_hi'].forEach(k => drivePlateShape.holes.push(new THREE.Path(toShape(PLATE_SHP_DRIVE[k]))));
+  const neckPlateGeoDrive = new THREE.ExtrudeGeometry(drivePlateShape, { depth: P.neckT - 2, bevelEnabled: true, bevelThickness: 1, bevelSize: 0.8, bevelOffset: -0.8, bevelSegments: 2, curveSegments: 1 });
+  neckPlateGeoDrive.rotateY(Math.PI / 2);
+  neckPlateGeoDrive.translate(-(P.neckT - 2) / 2, 0, 0);
+  const plateMeshes = [];
+  [-P.neckX, P.neckX].forEach(x => {
+    const n = mesh(neckPlateGeo, M.neck); n.position.x = x; plateGroup.add(n); plateMeshes.push(n);
+    plateGroup.add(box(DOCK.footW, DOCK.footT, plateFootL, M.neck, x, P.base.h + DOCK.footT / 2, toScene([FRONT_Y + (PL.front + PL.back) / 2, 0])[0]));
+    dockScrews(plateGroup, x);
+  });
+  const neckAsm = new THREE.Group(); neckAsm.position.copy(assembly.position); neckAsm.rotation.x = rad(P.aoa); topGroup.add(neckAsm);
+  const neckFrame = new THREE.Group(); neckFrame.position.copy(frame.position); neckAsm.add(neckFrame);
+  const driveGroup = new THREE.Group(); neckFrame.add(driveGroup);
+  const driveHorns = new THREE.Group(); flapPivot.add(driveHorns);
+
+  // the housing: rounded-rectangle sections swept along the arm, growing out of the 6 mm plate over 6 mm and ending in a
+  // flat, round-edged end cap where the ram comes out
+  const HOUSING_ST = (() => {
+    const st = [];
+    for (let s = ND.taper[0]; s < ND.end - ND.endR - 0.01; s += 1) st.push([s, 0]);
+    for (let k = 0; k <= 6; k++) { const f = k / 6 * Math.PI / 2; st.push([ND.end - ND.endR + ND.endR * Math.sin(f), ND.endR * (1 - Math.cos(f))]); }
+    return st.map(([s, d]) => {
+      const u = Math.min(1, Math.max(0, (s - ND.taper[0]) / (ND.taper[1] - ND.taper[0]))), t = u * u * (3 - 2 * u);
+      return { s, a: 2.6 + (ND.hw - 2.6) * t - d, b: ND.arm / 2 - 0.6 + 0.75 * t - d };
+    });
+  })();
+  function rrect(a, b, r, K) {                       // rounded rectangle, counter-clockwise, 4 (K + 1) points
+    const pts = [];
+    [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sy], q) => {
+      for (let k = 0; k <= K; k++) { const t = (q + k / K) * Math.PI / 2; pts.push([sx * (a - r) + r * Math.cos(t), sy * (b - r) + r * Math.sin(t)]); }
+    });
+    return pts;
+  }
+  function housingGeometry(x0) {
+    const rings = HOUSING_ST.map(q => rrect(q.a, q.b, Math.min(2.5, q.a - 0.05, q.b), 6)), n = rings[0].length, pos = [], idx = [];
+    rings.forEach((rg, i) => rg.forEach(([u, v]) => pos.push(x0 + u, armMid(HOUSING_ST[i].s) + v, -HOUSING_ST[i].s)));
+    for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < n; k++) {
+      const a = i * n + k, b = (i + 1) * n + k, c = (i + 1) * n + (k + 1) % n, d = i * n + (k + 1) % n;
+      idx.push(a, b, c, a, c, d);
+    }
+    const last = HOUSING_ST[HOUSING_ST.length - 1], c0 = pos.length / 3;   // end cap: its own vertices, so it stays flat
+    pos.push(x0, armMid(last.s), -last.s);
+    rings[rings.length - 1].forEach(([u, v]) => pos.push(x0 + u, armMid(last.s) + v, -last.s));
+    for (let k = 0; k < n; k++) idx.push(c0, c0 + 1 + (k + 1) % n, c0 + 1 + k);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }
+  // the servo, after the AFRC D1015 drawing: navy board with four ears, white frame, slider on a lead screw in the upper
+  // half, coreless motor in the lower half, gears at one end, wires out of the other. Local: x across (+ = output side,
+  // body face at +3), y up, z along the chord (+ = wire end). The slider group moves along z.
+  function microServo() {
+    const g = new THREE.Group(), slider = new THREE.Group();
+    g.add(box(0.65, 11.86, 18.4, M.servoPcb, -2.675, 0, 0));
+    [-1, 1].forEach(sy => [-1, 1].forEach(sz => {
+      g.add(box(0.65, 1.67, 3.0, M.servoPcb, -2.675, sy * 6.765, sz * 7.7));
+      g.add(cylX(0.6, 0.7, M.dark, -2.675, sy * 6.75, sz * 7.7, 10));
+    }));
+    g.add(box(1.4, 11.86, 15.4, M.servoCase, -1.65, 0, -0.6));                    // frame on the board
+    [-2.1, 2.1].forEach(dy => g.add(box(3.6, 0.9, 15.4, M.servoCase, 0.95, 3.0 + dy, -0.6)));   // slider track
+    [-7.7, 6.5].forEach(z => g.add(box(3.6, 5.1, 1.2, M.servoCase, 0.95, 3.0, z)));
+    g.add(cylZ(0.45, 14.2, M.steel, 1.0, 3.0, -0.6, 10));                          // lead screw
+    [-6.4, 4.0].forEach(z => g.add(box(3.6, 4.4, 2.0, M.servoCase, 0.95, -3.2, z)));  // motor clips
+    g.add(cylZ(2.0, 9.0, M.steel, 1.0, -3.2, -1.2, 20));                           // coreless motor
+    g.add(cylZ(1.2, 0.8, M.brass, 1.0, -3.2, 3.6, 14));
+    g.add(cylZ(2.8, 0.8, M.servoCase, 1.0, 2.4, -9.6, 24));                        // spur gear on the screw
+    g.add(cylZ(1.0, 1.4, M.brass, 1.0, -1.0, -9.4, 12));                           // motor pinion
+    g.add(box(1.4, 2.4, 1.6, M.servoCase, 0.6, -4.0, 8.6));                        // wire anchor
+    slider.add(box(2.8, 3.0, 3.0, M.header, 1.6, 0, 0));                           // slider
+    slider.add(box(2.4, 2.0, 1.6, M.header, 4.2, 0, 0));                           // output arm, cut back past its first hole
+    slider.position.y = 3.0;
+    g.add(slider);
+    return { g, slider };
+  }
+  const DRIVE_SIDES = [-1, 1].map(sd => {
+    const x0 = sd * P.neckX, inb = -sd, flip = -sd, ramX = x0 + inb * ND.ramDX;   // flip −1: the right servo is turned round
+    const housing = mesh(housingGeometry(x0), M.neck);
+    driveGroup.add(housing);
+    const sv = microServo();
+    sv.g.position.set(x0 - inb * 1.5, armMid(ND.c), -ND.c);                    // output arm's hole on the ram's line
+    if (flip < 0) sv.g.rotation.y = Math.PI;
+    driveGroup.add(sv.g);
+    driveGroup.add(cylZ(2.2, 0.8, M.steel, ramX, ND.y, -(ND.end + 0.3), 20));    // gland collar where the ram comes out
+    driveGroup.add(cylZ(1.75, 0.3, M.dark, ramX, ND.y, -(ND.end + 0.75), 20));
+    const fork = new THREE.Group(); fork.position.set(ramX, 0, -pinAt(P.drs)[0]); driveGroup.add(fork);
+    const Lr = LINK - ND.bridge[1], fw = ND.gapW + 2 * ND.cheek, half = ND.slotW / 2;
+    fork.add(cylZ(ND.ramR, Lr, M.chrome, 0, ND.y, ND.bridge[1] + Lr / 2, 24));   // the ram (local z: forward of the pin)
+    fork.add(box(3.4, 4.0, 3.2, M.header, 0, ND.y, LINK));                       // carriage: the servo's output arm drives it
+    fork.add(box(fw, FORK.top - FORK.bot, ND.bridge[1] - ND.bridge[0], M.neck, 0, (FORK.top + FORK.bot) / 2, (ND.bridge[0] + ND.bridge[1]) / 2));
+    [-1, 1].forEach(sx => {
+      const cx = sx * (ND.gapW + ND.cheek) / 2, up = FORK.top - FORK.slot, mid = (FORK.top + FORK.slot) / 2;
+      fork.add(box(ND.cheek, FORK.slot - FORK.bot, ND.bridge[0] + ND.aft, M.neck, cx, (FORK.slot + FORK.bot) / 2, (ND.bridge[0] - ND.aft) / 2));
+      fork.add(box(ND.cheek, up, ND.bridge[0] - half, M.neck, cx, mid, (ND.bridge[0] + half) / 2));
+      fork.add(box(ND.cheek, up, ND.aft - half, M.neck, cx, mid, -(ND.aft + half) / 2));
+    });
+    // horn on the flap: a fin from the hinge up to the pin, which sits in both of the fork's slots
+    const horn = new THREE.Shape();
+    horn.moveTo(-4, 0.5); horn.lineTo(6, 0.5); horn.lineTo(2.4, ND.R); horn.absarc(0, ND.R, 2.4, 0, Math.PI, false); horn.lineTo(-4, 0.5);
+    const hm = mesh(spanExtrude(horn, ND.finT - 0.8, { bevelEnabled: true, bevelThickness: 0.4, bevelSize: 0.4, bevelOffset: -0.4, bevelSegments: 2, curveSegments: 16 }), M.carbon);
+    hm.position.x = ramX - ND.finT / 2 + 0.4;
+    driveHorns.add(hm);
+    driveHorns.add(cylX(ND.pinR, fw + 1, M.steel, ramX, ND.R, 0, 14));
+    return { x0, inb, flip, ramX, housing, servo: sv.g, slider: sv.slider, fork };
+  });
+  // both docks carry a connector with the neck drive (a servo in each neck)
+  const dockConnR = new THREE.Group(); topGroup.add(dockConnR);
+  dockConnR.add(box(6, 3, 14, M.dark, P.neckX, P.base.h - 1.4, DOCK.z));
+  [-3.81, -1.27, 1.27, 3.81].forEach(dz => dockConnR.add(box(1.6, 0.4, 1.6, M.gold, P.neckX, P.base.h + 0.15, DOCK.z + dz)));
+  function updateDrive(th) {
+    const z = -pinAt(th)[0], u = sliderU(th);
+    DRIVE_SIDES.forEach(d => { d.fork.position.z = z; d.slider.position.z = -u * d.flip; });
+  }
+  // the front and rear tabs land on their own pads on the wing top, each held by an M2 screw beside the plate
+  const plateHeads = new THREE.Group(); head.add(plateHeads);
+  const wingTopH = xs => topY(xs) - topY(P.mountAt * P.main);   // main-plane top in the head frame
+  [-P.neckX, P.neckX].forEach(x => PL.tabs.forEach(xs => {
+    plateHeads.add(box(20, 3, 10, M.neck, x, wingTopH(xs) + 1.5, P.mountAt * P.main - xs));
+    plateHeads.add(cylY(1.9, 1, M.steel, x + Math.sign(x) * 6.5, wingTopH(xs) + 3.5, P.mountAt * P.main - xs, 12));
+  }));
+  // wire route through the left plate (= NeckBuild.plate_wire_path): foot connector, along the foot, up the rear rail,
+  // back along the arm under its slot, down the head tab into the head connector
+  const plateWirePath = (() => {
+    const low = P.base.h + PL.footT + 2, h = PL.gap + PL.slot[2] / 2, footY = FRONT_Y + 47, connY = P.mountAt * P.main + 2;
+    const pts = [[footY, P.base.h + 2], [footY, low], meet(...PLATE_SHP.rearRail, ...level(low)), meet(...PLATE_SHP.rearRail, wingW(-14, h), wingW(4, h)),
+                 wingW(4, h), wingW(16, h), wingW(connY, h), wingW(connY, 1.5)];
+    const dense = [];
+    pts.slice(1).forEach((b, i) => { const a = pts[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)); for (let k = 0; k < n; k++) dense.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); });
+    return dense.concat([pts[pts.length - 1]]);
+  })();
+  // cable inside the left neck: 6 V, GND, signal, ID
+  const neckWires = new THREE.Group();
+  neckWires.visible = false;
+  topGroup.add(neckWires);
+  const plateWires = new THREE.Group();
+  plateWires.visible = false;
+  topGroup.add(plateWires);
+  [[neckWires, NECK, 90], [plateWires, plateWirePath.map(toScene), 240]].forEach(([grp, pts, n]) => {
+    const npts = neckCurve(pts).getPoints(n);
+    [['orange', -1.8], ['black', -0.6], ['white', 0.6], ['grey', 1.8]].forEach(([c, dx]) => {
+      const path = new THREE.CatmullRomCurve3(npts.map(p => new THREE.Vector3(-P.neckX + dx, p.y, -p.x)));
+      grp.add(mesh(new THREE.TubeGeometry(path, n * 2, 0.55, 6, false), W[c]));
+    });
+  });
+  // neck drive: 5 V, GND and signal from each dock connector up the rear rail and along the arm to its servo. The left
+  // servo's wires leave its front end; the right one is turned round, so its wires run under it to its back end.
+  function driveWirePath(sd) {
+    const low = P.base.h + PL.footT + 2, h = PL.gap + 3, footY = FRONT_Y + 47, hy = (s, y) => y - topY(Math.max(s, PL.straightBefore));
+    const yExit = armMid(ND.c) - 4.0, front = ND.c - 9.2, back = ND.c + 9.2;
+    const pts = [[footY, P.base.h + 2], [footY, low], meet(...PLATE_SHP_DRIVE.rearRail, ...level(low)), meet(...PLATE_SHP_DRIVE.rearRail, wingW(-14, h), wingW(4, h)),
+                 wingW(4, h), wingW(16, h), wingW(28, h)];
+    if (sd < 0) pts.push(wingW(front - 2.5, hy(front - 2.5, yExit)), wingW(front, hy(front, yExit)));
+    else pts.push(wingW(back - 5, PL.gap + 1), wingW(back + 1.8, PL.gap + 1.2), wingW(back + 1.8, hy(back + 1.8, yExit)), wingW(back, hy(back, yExit)));
+    const dense = [];
+    pts.slice(1).forEach((b, i) => { const a = pts[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)); for (let k = 0; k < n; k++) dense.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); });
+    return dense.concat([pts[pts.length - 1]]);
+  }
+  const driveWires = new THREE.Group();
+  driveWires.visible = false;
+  topGroup.add(driveWires);
+  DRIVE_SIDES.forEach(d => {
+    const npts = neckCurve(driveWirePath(Math.sign(d.x0)).map(toScene)).getPoints(220);
+    [['white', -1.2], ['red', 0], ['black', 1.2]].forEach(([c, dx]) => {
+      const path = new THREE.CatmullRomCurve3(npts.map(p => new THREE.Vector3(d.x0 + dx, p.y, -p.x)));
+      driveWires.add(mesh(new THREE.TubeGeometry(path, 440, 0.55, 6, false), W[c]));
+    });
+  });
+  // lid
+  const lidGeo = new THREE.ExtrudeGeometry(roundedRect(P.base.w, P.base.d, P.base.r), { depth: P.base.lid, bevelEnabled: false, curveSegments: 10 });
+  lidGeo.rotateX(-Math.PI / 2); lidGeo.translate(0, IN.top, P.base.cz);
+  const lid = mesh(lidGeo, M.lid);
+  topGroup.add(lid);
+
+  // ================= BASE =================
+  // Same outside in both plans: 200 × 130 × 35 with r14 corners.
+  // Plan coordinates for the base outlines: u = world x, v = distance toward the back (world z = cz − v).
+  const W2 = P.base.w / 2, D2 = P.base.d / 2, RR = P.base.r, STR = W2 - RR;   // STR = straight-run half length (86)
+  const arcPts = (cx, cy, r, a0, a1, n) => { const o = []; for (let i = 0; i <= n; i++) { const a = rad(a0 + (a1 - a0) * i / n); o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return o; };
+  function planSolid(pts, y0, h, holes) {
+    const sh2 = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1])));
+    (holes || []).forEach(hp => sh2.holes.push(new THREE.Path(hp.map(q => new THREE.Vector2(q[0], q[1])))));
+    const g = new THREE.ExtrudeGeometry(sh2, { depth: h, bevelEnabled: false, curveSegments: 1 });
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, y0, P.base.cz);
+    return g;
+  }
+  const BASEP = {};                                   // volumes for the print plan
+  const exploded = () => state.asm === 'exploded';
+  function makePillar(parent, x, y0, y1) {          // hollow box with two insert bosses for the neck-foot screws
+    const g = new THREE.Group(), h = y1 - y0, t = PILLAR.t, cy = (y0 + y1) / 2;
+    g.position.set(x, 0, PILLAR.z);
+    parent.add(g);
+    g.add(box(PILLAR.w, h, t, M.base, 0, cy, PILLAR.d / 2 - t / 2));
+    g.add(box(PILLAR.w, h, t, M.base, 0, cy, -PILLAR.d / 2 + t / 2));
+    g.add(box(t, h, PILLAR.d - 2 * t, M.base, PILLAR.w / 2 - t / 2, cy, 0));
+    g.add(box(t, h, PILLAR.d - 2 * t, M.base, -PILLAR.w / 2 + t / 2, cy, 0));
+    [-6.5, 6.5].forEach(dz => g.add(cylY(3.5, 7, M.base, 0, y1 - 3.5, dz, 18)));
+    return { g, vol: 2 * (PILLAR.w + PILLAR.d - 2 * t) * t * h + 2 * Math.PI * 3.5 * 3.5 * 7 };
+  }
+
+  // ---- plan A: one-piece tray (the lid sits with the necks in topGroup) ----
+  const baseA = new THREE.Group(); trayGroup.add(baseA);
+  const floorGeo = new THREE.ExtrudeGeometry(roundedRect(P.base.w, P.base.d, P.base.r), { depth: P.base.floor, bevelEnabled: false, curveSegments: 10 });
+  floorGeo.rotateX(-Math.PI / 2); floorGeo.translate(0, 0, P.base.cz);
+  baseA.add(mesh(floorGeo, M.base));
+  const wallShape = roundedRect(P.base.w, P.base.d, P.base.r);
+  wallShape.holes.push(roundedRect(P.base.w - 2 * P.base.wall, P.base.d - 2 * P.base.wall, P.base.r - P.base.wall));
+  const wallGeo = new THREE.ExtrudeGeometry(wallShape, { depth: IN.top - P.base.floor, bevelEnabled: false, curveSegments: 10 });
+  wallGeo.rotateX(-Math.PI / 2); wallGeo.translate(0, P.base.floor, P.base.cz);
+  baseA.add(mesh(wallGeo, M.base));
+  const pillarsA = [-P.neckX, P.neckX].map(x => makePillar(baseA, x, P.base.floor, IN.top));
+  BASEP.pillarA = pillarsA[0].vol;
+  const rrA = (w, d, r) => w * d - (4 - Math.PI) * r * r, rrP = (w, d, r) => 2 * (w + d) - (8 - 2 * Math.PI) * r;
+  BASEP.trayA = rrA(P.base.w, P.base.d, P.base.r) * P.base.floor + rrP(P.base.w, P.base.d, P.base.r) * (IN.top - P.base.floor) * P.base.wall;
+  BASEP.lidA = rrA(P.base.w, P.base.d, P.base.r) * P.base.lid;
+  label('One-piece tray · ~10 h print', 'part', baseA, new THREE.Vector3(0, 44, BASE_FRONT), { plan: 'A', when: exploded });
+
+  // ---- plan B: thin pieces that each fit a 2-hour library slot ----
+  const PB = PLANS.B, tB = PB.wall, yWall0 = PB.floor, hWall = P.base.h - PB.floor - PB.lid, yLid = P.base.h - PB.lid;
+  const baseB = new THREE.Group(); trayGroup.add(baseB);
+  const lidB = new THREE.Group(); scene.add(lidB);
+  // walls: straight front and back, C-shaped sides that carry the rounded corners
+  const frontPts = [[-STR, -D2], [STR, -D2], [STR, -D2 + tB], [-STR, -D2 + tB]];
+  const backPts = frontPts.map(q => [q[0], -q[1]]);
+  const sideOuter = arcPts(STR, -D2 + RR, RR, -90, 0, 10).concat(arcPts(STR, D2 - RR, RR, 0, 90, 10));
+  const sideInner = arcPts(STR, -D2 + RR, RR - tB, -90, 0, 10).concat(arcPts(STR, D2 - RR, RR - tB, 0, 90, 10));
+  const rightPts = sideOuter.concat(sideInner.slice().reverse());
+  const leftPts = rightPts.map(q => [-q[0], q[1]]);
+  const frontWall = new THREE.Group(), backWall = new THREE.Group(), leftWall = new THREE.Group(), rightWall = new THREE.Group();
+  [[frontWall, frontPts], [backWall, backPts], [leftWall, leftPts], [rightWall, rightPts]].forEach(([g, pts]) => { baseB.add(g); g.add(mesh(planSolid(pts, yWall0, hWall), M.base)); });
+  BASEP.front = polyArea(frontPts) * hWall;
+  BASEP.side = polyArea(rightPts) * hWall;
+  label('Front wall', 'part', frontWall, new THREE.Vector3(0, 44, BASE_FRONT), { plan: 'B', when: exploded });
+  label('Back wall', 'part', backWall, new THREE.Vector3(0, 44, BASE_BACK), { plan: 'B', when: exploded });
+  label('Left side', 'part', leftWall, new THREE.Vector3(-W2, 44, P.base.cz), { plan: 'B', when: exploded });
+  label('Right side', 'part', rightWall, new THREE.Vector3(W2, 44, P.base.cz), { plan: 'B', when: exploded });
+  // floor: front and back halves, open lattice, solid pads under everything that is screwed or glued down
+  const SEAM = 0.15;
+  const floorFrontPts = [[-W2, -SEAM]].concat(arcPts(-STR, -D2 + RR, RR, 180, 270, 10), arcPts(STR, -D2 + RR, RR, 270, 360, 10), [[W2, -SEAM]]);
+  const floorBackPts = floorFrontPts.map(q => [q[0], -q[1]]);
+  const toPlan = (x0, x1, z0, z1) => [x0, x1, Math.min(P.base.cz - z0, P.base.cz - z1), Math.max(P.base.cz - z0, P.base.cz - z1)];
+  const PADS = [
+    toPlan(-92, -11, -72, -47),                                                                                  // 18650 holder
+    toPlan(-76, -54, -104, -72),                                                                                 // TP4056
+    toPlan(16, 28, -106, -94), toPlan(82, 94, -106, -94), toPlan(16, 28, -60, -48), toPlan(82, 94, -60, -48),   // perfboard standoffs
+    toPlan(-P.neckX - 10, -P.neckX + 10, PILLAR.z - 12, PILLAR.z + 12), toPlan(P.neckX - 10, P.neckX + 10, PILLAR.z - 12, PILLAR.z + 12)  // pillars
+  ];
+  function lattice(vMin, vMax) {
+    const holes = [], pitch = 20, hs = 16, margin = 6;
+    for (let u = -W2 + margin; u + hs <= W2 - margin; u += pitch) {
+      for (let v = vMin + margin; v + hs <= vMax - margin; v += pitch) {
+        const r = [u, u + hs, v, v + hs];
+        if ((r[0] < -STR || r[1] > STR) && (r[2] < -D2 + RR || r[3] > D2 - RR)) continue;   // keep the rounded corners solid
+        if (PADS.some(q => r[0] < q[1] + 3 && r[1] > q[0] - 3 && r[2] < q[3] + 3 && r[3] > q[2] - 3)) continue;
+        holes.push([[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]]);
+      }
+    }
+    return holes;
+  }
+  const holesF = lattice(-D2, -SEAM), holesB = lattice(SEAM, D2);
+  const floorFront = mesh(planSolid(floorFrontPts, 0, PB.floor, holesF), M.base);
+  const floorBack = mesh(planSolid(floorBackPts, 0, PB.floor, holesB), M.base);
+  baseB.add(floorFront, floorBack);
+  BASEP.floorHalf = Math.max(polyArea(floorFrontPts) - holesF.length * 256, polyArea(floorBackPts) - holesB.length * 256) * PB.floor;
+  label('Floor, front half', 'part', floorFront, new THREE.Vector3(-30, 6, -2), { plan: 'B', when: exploded });
+  label('Floor, back half', 'part', floorBack, new THREE.Vector3(30, 6, -96), { plan: 'B', when: exploded });
+  // lid: left and right halves joined by a splice strip underneath
+  const lidLeftPts = [[-SEAM, -D2]].concat(arcPts(-STR, -D2 + RR, RR, 270, 180, 10), arcPts(-STR, D2 - RR, RR, 180, 90, 10), [[-SEAM, D2]]);
+  const lidRightPts = lidLeftPts.map(q => [-q[0], q[1]]);
+  const lidLeft = mesh(planSolid(lidLeftPts, yLid, PB.lid), M.lid), lidRight = mesh(planSolid(lidRightPts, yLid, PB.lid), M.lid);
+  lidB.add(lidLeft, lidRight, box(24, 1.6, 118, M.lid, 0, yLid - 0.8, P.base.cz));
+  BASEP.lidHalf = polyArea(lidLeftPts) * PB.lid;
+  label('Lid, left half', 'part', lidLeft, new THREE.Vector3(-50, yLid + 6, P.base.cz), { plan: 'B', when: exploded });
+  label('Lid, right half', 'part', lidRight, new THREE.Vector3(50, yLid + 6, P.base.cz), { plan: 'B', when: exploded });
+  // splice plates inside the four wall joints
+  [[-STR, BASE_FRONT - tB - 0.8], [STR, BASE_FRONT - tB - 0.8], [-STR, BASE_BACK + tB + 0.8], [STR, BASE_BACK + tB + 0.8]].forEach(([x, z]) => baseB.add(box(12, hWall - 6, 1.6, M.base, x, yWall0 + hWall / 2, z)));
+  const pillarsB = [-P.neckX, P.neckX].map(x => makePillar(baseB, x, PB.floor, yLid));
+  BASEP.pillarB = pillarsB[0].vol;
+  label('Neck pillar', 'part', pillarsB[1].g, new THREE.Vector3(0, 40, 0), { plan: 'B', when: exploded });
+
+  // parts mounted in the walls ride with their wall piece when plan B is exploded
+  const attFront = new THREE.Group(), attBack = new THREE.Group(), attRight = new THREE.Group();
+  trayGroup.add(attFront, attBack, attRight);
+
+  // --- guarded toggle switch (front face, left) ---
+  const sw = new THREE.Group();
+  sw.position.set(-62, 17.5, BASE_FRONT);
+  attFront.add(sw);
+  sw.add(box(22, 26, 2, M.dark, 0, 0, 1));
+  sw.add(cylZ(4, 3, M.steel, 0, 0, 3));
+  const lever = new THREE.Group(); lever.position.z = 4; sw.add(lever);
+  const lv = mesh(new THREE.CylinderGeometry(1.1, 1.5, 12, 14), M.steel); lv.rotation.x = Math.PI / 2; lv.position.z = 6; lever.add(lv);
+  const coverHinge = new THREE.Group(); coverHinge.position.set(0, 12, 3); sw.add(coverHinge);
+  coverHinge.add(box(17, 23, 15, M.red, 0, -11.5, 7.5));
+  sw.traverse(o => { o.userData.role = 'switch'; });
+  attFront.add(box(13, 13, 20, M.dark, -62, 17.5, IN.front - 10));                      // switch body behind the wall
+  [-4, 0, 4].forEach(dx => attFront.add(box(0.8, 6, 5, M.steel, -62 + dx, 17.5, IN.front - 22.5)));
+
+  // --- status LEDs: diffuser windows outside, strip inside ---
+  attFront.add(box(92, 10, 0.8, M.dark, 0, 18, BASE_FRONT + 0.4));
+  const LEDX = [-2, -1, 0, 1, 2].map(i => i * 16.67);
+  const ledMats = LEDX.map(x => {
+    const m = mat({ color: 0x202226, roughness: 0.3, emissive: 0x000000, emissiveIntensity: 1.6 });
+    attFront.add(box(12, 5, 1.2, m, x, 18, BASE_FRONT + 0.9));
+    return m;
+  });
+  attFront.add(box(83.4, 10, 0.4, M.stripe, 0, 18, IN.front - 0.4));
+  LEDX.forEach(x => attFront.add(box(5, 5, 1.6, M.stripe, x, 18, IN.front - 1.2)));
+  const LC = { R: [1, 0.06, 0.03], G: [0.1, 1, 0.25], B: [0.1, 0.3, 1], W: [0.9, 0.92, 1], A: [1, 0.5, 0], V: [0.65, 0.18, 1], C: [0, 0.85, 1] };
+
+  // --- flap knob: black aluminium knob (from the WH148 B10K kit) on a 10k potentiometer (16 mm body, M7 bushing, 7 mm hole) ---
+  const knob = new THREE.Group(); knob.position.set(62, 18, BASE_FRONT); attFront.add(knob);
+  knob.add(cylZ(8.5, 1.2, M.dark, 0, 0, 0.6, 32));                   // nut + washer ring
+  const knobCap = new THREE.Group(); knob.add(knobCap);
+  knobCap.add(cylZ(7.5, 14, M.neck, 0, 0, 8.2, 32));                  // knob body, 15 mm across, black anodised
+  knobCap.add(box(1.1, 5, 0.6, M.stripe, 0, 3.6, 15.3));              // pointer line on the face
+  knob.traverse(o => { o.userData.role = 'knob'; });
+  attFront.add(cylZ(8, 7, M.steel, 62, 18, IN.front - 3.5, 32));     // potentiometer body behind the wall
+  [-5, 0, 5].forEach(dx => attFront.add(box(1.2, 4, 0.4, M.gold, 62 + dx, 18 - 9, IN.front - 6.5)));
+
+  // --- power button, right side face (2 mm further back than v2 so it clears the right pillar) ---
+  const power = new THREE.Group(); power.position.set(P.base.w / 2, 17.5, BTN_Z); power.rotation.z = -Math.PI / 2; attRight.add(power);
+  power.add(cylY(9.5, 2.4, M.steel, 0, 1.2, 0, 32));
+  const pRing = new THREE.Mesh(new THREE.TorusGeometry(7, 0.7, 10, 40), M.ring); pRing.rotation.x = Math.PI / 2; pRing.position.y = 2.5; power.add(pRing);
+  power.add(cylY(6, 2, M.steel, 0, 3, 0, 32));
+  power.traverse(o => { o.userData.role = 'power'; });
+  attRight.add(cylX(8, 32, M.steel, P.base.w / 2 - P.base.wall - 16, 17.5, BTN_Z, 24));        // body inside
+  attRight.add(cylX(10, 2, M.steel, P.base.w / 2 - P.base.wall - 1.5, 17.5, BTN_Z, 6));          // hex nut
+  [[-3, 3], [3, 3], [0, -4]].forEach(([dy, dz]) => attRight.add(box(4, 0.8, 2.4, M.gold, P.base.w / 2 - 36, 17.5 + dy, BTN_Z + dz)));
+
+  // internal electronics sit on the floor, which is 1.3 mm lower in plan B
+  const elec = new THREE.Group(); trayGroup.add(elec);
+
+  // --- 18650 holder + cell ---
+  const bat = { x: -51.5, z: -59.5 };
+  elec.add(box(77, 3, 21, M.dark, bat.x, IN.floor + 1.5, bat.z));
+  [-37, 37].forEach(dx => elec.add(box(3, 18, 21, M.dark, bat.x + dx, IN.floor + 9, bat.z)));
+  elec.add(cylX(9.2, 65.2, M.cell, bat.x, IN.floor + 12.2, bat.z, 28));
+  elec.add(cylX(9.25, 1.2, M.steel, bat.x + 32.3, IN.floor + 12.2, bat.z, 28));
+  // --- TP4056 USB-C charger ---
+  const tp = { x: -65, z: -88 };
+  elec.add(box(17, 1.6, 28, M.pcbBlue, tp.x, 7.3, tp.z));
+  elec.add(box(9, 3.3, 7.4, M.steel, tp.x, 9.75, IN.back + 3.7));
+  elec.add(box(5, 1, 4, M.chip, tp.x - 2, 8.6, tp.z + 2));
+  elec.add(box(3, 1, 3, M.chip, tp.x + 4, 8.6, tp.z - 4));
+  // --- perfboard with ESP32-C3, boost converter, passives, headers ---
+  const pb = { x: 55, z: -77, y: 6.8 };
+  const perf = new THREE.Mesh(new THREE.BoxGeometry(70, 1.6, 50), [M.pcb, M.pcb, M.perf, M.pcb, M.pcb, M.pcb]);
+  perf.position.set(pb.x, pb.y, pb.z); sh(perf); elec.add(perf);
+  [[-33, -23], [33, -23], [-33, 23], [33, 23]].forEach(([dx, dz]) => elec.add(cylY(1.6, 4.3, M.steel, pb.x + dx, 4.65, pb.z + dz, 10)));
+  const esp = { x: 40, z: -89.25 };
+  [-7.62, 7.62].forEach(dx => elec.add(box(2.5, 8.5, 20.3, M.header, esp.x + dx, pb.y + 0.8 + 4.25, esp.z)));
+  const espY = pb.y + 0.8 + 8.5 + 0.5;
+  elec.add(box(18, 1, 22.5, M.pcb, esp.x, espY, esp.z));
+  elec.add(box(9, 3.2, 7.4, M.steel, esp.x, espY + 2.1, IN.back + 4.5));
+  elec.add(box(5, 0.9, 5, M.chip, esp.x, espY + 0.95, esp.z + 1));
+  elec.add(box(6, 1.2, 2, M.chip, esp.x, espY + 1.1, esp.z + 9.5));
+  for (let i = 0; i < 8; i++) [-7.62, 7.62].forEach(dx => elec.add(box(1.4, 0.2, 1.4, M.gold, esp.x + dx, espY + 0.55, esp.z - 8.9 + i * 2.54)));
+  const bst = { x: 80, z: -77 };
+  elec.add(box(17, 1.2, 36, M.pcbBlue, bst.x, pb.y + 2.2, bst.z));
+  elec.add(box(7, 4, 7, M.chip, bst.x, pb.y + 4.8, bst.z + 6));
+  elec.add(box(9.5, 4.5, 5, M.pot, bst.x, pb.y + 5, bst.z - 9));
+  elec.add(cylY(5, 17, M.cap, 60, pb.y + 0.8 + 8.5, -62, 24));
+  elec.add(box(0.6, 16, 3.2, M.stripe, 65.1, pb.y + 0.8 + 8.5, -62));
+  elec.add(cylZ(1.35, 5, M.chip, 26, pb.y + 2.2, -70, 12));
+  elec.add(cylZ(1.37, 0.8, M.steel, 26, pb.y + 2.2, -68, 12));
+  [[-62], [-58]].forEach(([z]) => elec.add(cylZ(0.9, 3.3, M.beige, 26, pb.y + 1.8, z, 10)));
+  elec.add(cylX(0.9, 3.3, M.beige, 50, pb.y + 1.8, -56, 10));
+  const HEADERS = { J1: [70, 4], J2: [44, 5], J3: [32, 3], J4: [24, 2], J5: [56, 4] };
+  Object.values(HEADERS).forEach(([x, n]) => {
+    elec.add(box(n * 2.54, 2.5, 2.5, M.header, x, pb.y + 2.05, -54.5));
+    for (let i = 0; i < n; i++) elec.add(box(0.64, 6, 0.64, M.gold, x - (n - 1) * 1.27 + i * 2.54, pb.y + 4.2, -54.5));
+  });
+
+  // --- USB-C openings on the back face ---
+  attBack.add(box(10, 4.2, 0.8, M.dark, tp.x, 9.75, BASE_BACK - 0.3));
+  attBack.add(box(10, 4.2, 0.8, M.dark, esp.x, espY + 2.1, BASE_BACK - 0.3));
+
+  // --- wiring (26 AWG silicone, ~1.3 mm) ---
+  const wires = new THREE.Group(); elec.add(wires);
+  function wire(color, pts, dy) {
+    const v = pts.map(p => new THREE.Vector3(p[0], p[1] + (dy || 0), p[2]));
+    const curve = new THREE.CatmullRomCurve3(v, false, 'catmullrom', 0.15);
+    wires.add(mesh(new THREE.TubeGeometry(curve, Math.max(24, pts.length * 14), 0.65, 6, false), W[color]));
+  }
+  function bundle(colors, pts) { colors.forEach((c, i) => wire(c, pts.map((p, k) => [p[0] + (k === 0 || k === pts.length - 1 ? (i - (colors.length - 1) / 2) * 2.54 : 0), p[1] + (k > 0 && k < pts.length - 1 ? i * 1.35 : 0), p[2]]))); }
+  wire('red', [[bat.x + 38, 14, bat.z], [bat.x + 41, 6, bat.z - 8], [tp.x + 5, 8.6, tp.z + 13.5]]);
+  wire('black', [[bat.x - 38, 14, bat.z], [bat.x - 40, 5, bat.z - 10], [tp.x - 5, 8.6, tp.z + 13.5]]);
+  wire('red', [[tp.x + 7, 8.6, tp.z + 14], [tp.x + 8, 4.5, -44], [40, 4.5, -44], [70, 12, BTN_Z - 1], [P.base.w / 2 - 36, 20.5, BTN_Z + 3]]);
+  wire('red', [[P.base.w / 2 - 36, 14.5, BTN_Z - 3], [64, 8, BTN_Z - 8], [56 + 1.27, pb.y + 7, -54.5]]);
+  wire('black', [[tp.x - 7, 8.6, tp.z + 14], [tp.x - 8, 4, -46], [40, 4, -47], [56 - 1.27, pb.y + 7, -54.5]]);
+  bundle(['red', 'black', 'yellow'], [[42, 18, IN.front - 1], [36, 4.5, 0], [32, 4.5, -46], [32, pb.y + 7, -54.5]]);
+  bundle(['red', 'black', 'blue', 'green', 'purple'], [[62, 12.8, IN.front - 8], [58, 4.5, -2], [44, 4.5, -46], [44, pb.y + 7, -54.5]]);
+  bundle(['yellow', 'black'], [[-62, 17.5, IN.front - 25], [-56, 4.5, -12], [22, 4.5, -46], [24, pb.y + 7, -54.5]]);
+  bundle(['orange', 'black', 'white', 'grey'], [[-P.neckX, IN.top - 1, -22], [-76, 25, -30], [30, 25, -40], [66, 12, -50], [70, pb.y + 7, -54.5]]);
+
+  // --- component labels (Base only / X-ray) ---
+  const PARTS_LBL = [
+    ['18650 · Molicel P28A', [bat.x, 28, bat.z]], ['TP4056 USB-C charger', [tp.x, 14, tp.z]], ['ESP32-C3 SuperMini', [esp.x, 24, esp.z]],
+    ['MT3608 boost → 6.0 V', [bst.x, 16, bst.z]], ['1000 µF', [60, 30, -62]], ['Perfboard 70 × 50', [pb.x - 20, 10, pb.z + 18]],
+    ['Guarded switch', [-62, 30, 8]], ['WS2812B × 5', [0, 28, IN.front - 2]], ['Knob · 10k pot', [62, 30, IN.front - 2]],
+    ['Power button 16 mm', [72, 30, BTN_Z]], ['Wing cable from left neck', [-60, 30, -30]]
+  ];
+  PARTS_LBL.forEach(([t, p]) => label(t, 'part', trayGroup, new THREE.Vector3(p[0], p[1], p[2]), { when: () => state.asm === 'base' || state.xray }));
+  label('PQ12-R actuator (hidden in pod)', 'part', frame, sec(48, 30, 0), { when: () => (state.asm === 'exploded' || state.xray) && state.drive !== 'neck' });
+  label('Magnetic pogo connector', 'part', head, new THREE.Vector3(-P.neckX - 18, 8, 0), { when: () => (state.asm === 'exploded' || state.xray) && state.drive !== 'neck' });
+  const driveParts = () => state.drive === 'neck' && (state.asm === 'exploded' || state.xray || state.seeInside);
+  const DL = DRIVE_SIDES[0];
+  label('Micro linear servo · 1.5 g', 'part', driveGroup, sec(ND.c - 6, armMid(ND.c) + 16, DL.x0 - 14), { when: driveParts });
+  label('Ram Ø3 · 8 mm travel', 'part', driveGroup, sec(ND.end + 3, ND.y + 7, DL.ramX - 3), { when: driveParts });
+  label('Slotted fork: the pin drops in', 'part', DL.fork, new THREE.Vector3(-12, FORK.top + 7, -4), { when: driveParts });
+  label('Horn + Ø2 pin on the flap', 'part', driveHorns, new THREE.Vector3(DL.ramX - 12, 4, -12), { when: driveParts });
+  label('Neck dock: 2 × M3 + connector', 'part', dockConn, new THREE.Vector3(-P.neckX - 30, P.base.h + 8, DOCK.z), { when: () => state.xray });
+
+  // ================= DIMENSIONS =================
+  const wingTopFront = P.mountWorld.y + 12;
+  dimLine(topGroup, new THREE.Vector3(-P.span / 2 - 3, wingTopFront, 14), new THREE.Vector3(P.span / 2 + 3, wingTopFront, 14), new THREE.Vector3(0, 26, 0), 'span 346 over end plates · 340 wing');
+  dimLine(topGroup, new THREE.Vector3(-P.neckX, 232, -20), new THREE.Vector3(P.neckX, 232, -20), new THREE.Vector3(0, 14, 0), 'necks 160 apart');
+  dimLine(scene, new THREE.Vector3(-P.span / 2 - 12, 0, -30), new THREE.Vector3(-P.span / 2 - 12, P.mountWorld.y, -30), new THREE.Vector3(-14, 0, 0), 'mount height 198');
+  dimLine(trayGroup, new THREE.Vector3(-P.base.w / 2, 0, BASE_FRONT + 8), new THREE.Vector3(P.base.w / 2, 0, BASE_FRONT + 8), new THREE.Vector3(0, 0, 14), 'base 200');
+  dimLine(trayGroup, new THREE.Vector3(P.base.w / 2 + 8, 0, BASE_FRONT), new THREE.Vector3(P.base.w / 2 + 8, 0, BASE_BACK), new THREE.Vector3(14, 0, 0), 'base 130');
+  dimLine(trayGroup, new THREE.Vector3(-P.base.w / 2 - 8, 0, BASE_FRONT), new THREE.Vector3(-P.base.w / 2 - 8, P.base.h, BASE_FRONT), new THREE.Vector3(-12, 0, 0), '35');
+  const podBox = new THREE.Box3().setFromPoints(podPts.map(p => new THREE.Vector3(0, p[1], -p[0])));
+  const podH = Math.round(podBox.max.y - topY(64)), podL = Math.round(podBox.max.z - podBox.min.z);   // the pod bevel rounds inward (bevelOffset), so the mesh box is the outline
+  label('pod ' + podL + ' × ' + P.podWidth + ' × ' + podH + ' mm', 'dim', frame, sec(44, 34, 0), { when: () => state.drive !== 'neck' });
+
+  // ================= STATE / INPUTS =================
+  const state = { bootAt: performance.now(), power: true, switchOn: false, knob: 0, demo: false, demoT: 0, lowBat: false, target: P.drs, angle: P.drs, sliderHeld: false, asm: 'assembled', explode: 0, xray: false, plan: 'B', seeInside: false, cam: '34' };
+  const slider = $('angle'), out = $('angle-out');
+  function setPressed(btn, on, a, b) { btn.setAttribute('aria-pressed', String(on)); btn.querySelector('.state').textContent = on ? a : b; }
+  function inputsTarget() { state.target = state.switchOn ? P.brake : P.drs + (P.brake - P.drs) * state.knob; }   // switch = airbrake override
+  function stopDemo() { if (state.demo) { state.demo = false; setPressed($('btn-demo'), false, 'ON', 'OFF'); } }
+  function toggleSwitch() { stopDemo(); state.switchOn = !state.switchOn; setPressed($('btn-switch'), state.switchOn, 'ON', 'OFF'); inputsTarget(); }
+  function setKnob(v) { stopDemo(); state.knob = Math.max(0, Math.min(1, v)); $('knob').value = Math.round(state.knob * 100); $('knob-out').textContent = Math.round(state.knob * 100) + '%'; inputsTarget(); }
+  function togglePower() { state.power = !state.power; if (state.power) state.bootAt = performance.now(); setPressed($('btn-power'), state.power, 'ON', 'OFF'); if (state.power && !state.demo) inputsTarget(); shown = null; }
+  $('btn-power').addEventListener('click', togglePower);
+  $('btn-switch').addEventListener('click', toggleSwitch);
+  $('knob').addEventListener('input', () => setKnob(Number($('knob').value) / 100));
+  $('btn-demo').addEventListener('click', () => { state.demo = !state.demo; state.demoT = 0; setPressed($('btn-demo'), state.demo, 'ON', 'OFF'); if (!state.demo) inputsTarget(); });
+  $('btn-lowbat').addEventListener('click', () => { state.lowBat = !state.lowBat; setPressed($('btn-lowbat'), state.lowBat, 'ON', 'OFF'); });
+  slider.addEventListener('input', () => { stopDemo(); state.target = Number(slider.value); });
+  ['pointerdown', 'focus'].forEach(e => slider.addEventListener(e, () => { state.sliderHeld = true; }));
+  ['pointerup', 'blur'].forEach(e => slider.addEventListener(e, () => { state.sliderHeld = false; }));
+
+  // camera presets
+  const CAMS = {
+    '34': { pos: [420, 330, 470], tgt: [0, 115, -40] },
+    side: { pos: [720, 140, -45], tgt: [0, 110, -45] },
+    top: { pos: [0, 760, -39], tgt: [0, 0, -40] },
+    pod: { pos: [110, 290, 40], tgt: [0, 205, -80] },
+    drive: { pos: [-176, 272, -120], tgt: [-80, 214, -60] }           // the 'Pod' button in the neck-rod demo: left neck's ram
+  };
+  function setCam(k) {
+    state.cam = k;
+    const c = k === 'pod' && state.drive === 'neck' ? CAMS.drive : CAMS[k];
+    camera.position.set(c.pos[0], c.pos[1], c.pos[2]);
+    controls.target.set(c.tgt[0], c.tgt[1], c.tgt[2]);
+    controls.update();
+    document.querySelectorAll('[data-cam]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cam === k)));
+  }
+  document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => setCam(b.dataset.cam)));
+  setCam('34');
+
+  function setAsm(k) {
+    state.asm = k;
+    document.querySelectorAll('[data-asm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.asm === k)));
+    topGroup.visible = k !== 'base';
+    lidB.visible = k !== 'base' && state.plan === 'B';
+    if (k === 'base') { CAMS.top.pos = [0, 420, -39]; setCam('top'); CAMS.top.pos = [0, 760, -39]; }
+    updateLabels();
+  }
+  document.querySelectorAll('[data-asm]').forEach(b => b.addEventListener('click', () => setAsm(b.dataset.asm)));
+
+  function updateLabels() {
+    const dimsOn = $('opt-dims').checked, partsOn = state.xray || state.asm !== 'assembled' || (state.seeInside && state.drive === 'neck');
+    DIMS.forEach(g => { g.visible = dimsOn; });
+    LABELS.forEach(l => {
+      let on = (l.kind === 'dim' ? dimsOn : partsOn) && (!l.top || topGroup.visible);
+      if (l.opts.plan && l.opts.plan !== state.plan) on = false;
+      if (l.opts.when && !l.opts.when()) on = false;
+      l.el.style.visibility = on ? 'visible' : 'hidden';
+    });
+  }
+
+  function setPlan(k) {
+    state.plan = k;
+    document.querySelectorAll('[data-plan]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.plan === k)));
+    $('plan-note').textContent = PLANS[k].note;
+    ['A', 'B'].forEach(pk => {
+      const on = pk === k;
+      SEGS[pk].concat(FSEGS[pk]).forEach(m => { m.visible = on; });
+      NECKS[pk].forEach(m => { m.visible = on && state.neck === 'swan'; });
+    });
+    baseA.visible = k === 'A';
+    baseB.visible = k === 'B';
+    lid.visible = k === 'A';
+    lidB.visible = k === 'B' && state.asm !== 'base';
+    elec.position.y = k === 'B' ? PLANS.B.floor - P.base.floor : 0;
+    try { localStorage.setItem('wing-plan', k); } catch (e) { /* storage unavailable */ }
+    renderPrint();
+    updateLabels();
+  }
+  document.querySelectorAll('[data-plan]').forEach(btn => btn.addEventListener('click', () => setPlan(btn.dataset.plan)));
+  const NECK_NOTES = {
+    plate: 'The main design (v1.5), after your photo. Each neck is one flat 6 mm plate, printed as two 3 mm halves that glue together (about ' + plateGrams + ' g a neck). Its arm stands on three tabs: an M2 screw through the front and rear tab (4 screws hold the wing) and the head pad with the pins and connector between them. The foot bolts onto a dock on the lid, so necks swap like wing tops.',
+    swan: 'The original swan neck, kept as a backup. It bolts onto the same docks, so you can swap back at any time.'
+  };
+  const DRIVE_NOTES = {
+    pod: 'The PQ12 linear actuator in a pod at the centre of the wing: the current design.',
+    neck: 'Demo of your idea, now built from the servo’s real drawing. A 1.5 g micro linear servo (AFRC D1015 type: 21.4 × 15.2 × 6 mm, 9 mm stroke) sits in a housing at the back of each plate’s arm. Its output arm sticks out of its flat face, so the housing is 11.5 mm wide while the rest of the plate stays 6. A Ø3 chrome ram comes straight out of the housing to a slotted fork. A Ø2 pin on a horn on the flap drops into the fork when you put the wing on and lifts out when you take it off. No centre pod and no electronics in the wing. Plate necks only.'
+  };
+  const KV_NAMES = {
+    pod: ['Actuator hole-to-hole', 'Rod extension (of 20)', 'Signal pulse', 'Transmission angle'],
+    neck: ['Ram out of the housing', 'Servo slider (of 9)', 'Pulse, left · right', 'Lever arm (pin above hinge)']
+  };
+  function syncWires() {
+    const neckDrive = state.drive === 'neck';
+    wingCable.visible = state.xray && !neckDrive;
+    neckWires.visible = state.xray && state.neck === 'swan';
+    plateWires.visible = state.xray && state.neck === 'plate' && !neckDrive;
+    driveWires.visible = neckDrive && (state.xray || state.seeInside);
+  }
+  function applySee() {                              // ghost the plates and housings so the servos, rams and wires show
+    const ghost = state.drive === 'neck' && state.seeInside;
+    plateMeshes.concat(DRIVE_SIDES.map(d => d.housing)).forEach(m => { m.material = ghost ? M.ghost : M.neck; m.castShadow = !ghost; });
+  }
+  function setDrive(k) {
+    state.drive = k;
+    const neckDrive = k === 'neck';
+    if (neckDrive && state.neck !== 'plate') setNeck('plate');
+    document.querySelectorAll('[data-drive]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.drive === k)));
+    $('drive-note').textContent = DRIVE_NOTES[k];
+    $('see-wrap').hidden = !neckDrive;
+    $('cam-pod').textContent = neckDrive ? 'Actuator' : 'Pod';
+    CENTRE_DRIVE.forEach(o => { o.visible = !neckDrive; });
+    driveGroup.visible = driveHorns.visible = dockConnR.visible = neckDrive;
+    plateMeshes.forEach(n => { n.geometry = neckDrive ? neckPlateGeoDrive : neckPlateGeo; });
+    applySee();
+    syncWires();
+    ['len', 'ext', 'pulse', 'trans'].forEach((id, i) => { $('kd-' + id).textContent = KV_NAMES[k][i]; });
+    $('h-sec').textContent = SEC_TEXT[k].h;
+    $('sec-cap').textContent = SEC_TEXT[k].cap;
+    $('sec-note').textContent = SEC_TEXT[k].note;
+    renderKin();
+    drawnAt = null; shown = null;
+    if (state.cam === 'pod') setCam('pod');
+    try { localStorage.setItem('wing-drive', k); } catch (e) { /* storage unavailable */ }
+    updateLabels();
+  }
+  document.querySelectorAll('[data-drive]').forEach(btn => btn.addEventListener('click', () => setDrive(btn.dataset.drive)));
+  function setNeck(k) {
+    if (k === 'swan' && state.drive === 'neck') setDrive('pod');      // the swan has no room for the servos
+    state.neck = k;
+    document.querySelectorAll('[data-neck]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.neck === k)));
+    $('neck-note').textContent = NECK_NOTES[k];
+    NECKS[state.plan].forEach(m => { m.visible = k === 'swan'; });
+    swanFeet.visible = k === 'swan';
+    plateGroup.visible = plateHeads.visible = k === 'plate';
+    syncWires();
+    try { localStorage.setItem('wing-neck', k); } catch (e) { /* storage unavailable */ }
+    renderPrint();
+  }
+  document.querySelectorAll('[data-neck]').forEach(btn => btn.addEventListener('click', () => setNeck(btn.dataset.neck)));
+  $('opt-dims').addEventListener('change', updateLabels);
+  $('opt-xray').addEventListener('change', e => {
+    state.xray = e.target.checked;
+    XRAY.forEach(m => { m.transparent = state.xray; m.opacity = state.xray ? 0.2 : 1; m.depthWrite = !state.xray; m.needsUpdate = true; });
+    [spar, hingeRod].forEach(o => { o.visible = state.xray; });
+    syncWires();
+    updateLabels();
+  });
+  $('opt-see').addEventListener('change', e => {
+    state.seeInside = e.target.checked;
+    applySee();
+    syncWires();
+    updateLabels();
+  });
+  const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+  $('opt-cut').addEventListener('change', e => {
+    const on = e.target.checked;
+    ALLMATS.forEach(m => { m.clippingPlanes = on ? [clipPlane] : []; m.side = on ? THREE.DoubleSide : THREE.FrontSide; m.needsUpdate = true; });
+    if (on) { spar.visible = hingeRod.visible = wingCable.visible = true; }
+    else if (!state.xray) { spar.visible = hingeRod.visible = wingCable.visible = false; }
+  });
+  updateLabels();
+
+  // picking
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let downAt = null;
+  const pickables = [sw, knob, power];
+  function pick(e) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return ray.intersectObjects(pickables, true)[0];
+  }
+  renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+    const hit = pick(e); if (!hit) return;
+    const role = hit.object.userData.role;
+    if (role === 'switch') toggleSwitch(); else if (role === 'knob') setKnob(state.knob >= 0.995 ? 0 : state.knob + 0.25); else if (role === 'power') togglePower();
+  });
+  renderer.domElement.addEventListener('pointermove', e => { if (!e.buttons) renderer.domElement.style.cursor = pick(e) ? 'pointer' : 'grab'; });
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    labelRenderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  // ================= SECTION DRAWING (SVG) =================
+  const drawing = $('drawing');
+  const fmt = v => (Math.round(v * 100) / 100);
+  const pt = (x, y) => fmt(x) + ',' + fmt(-y);
+  const MAIN_PTS = S1223.map(([x, y]) => [x * P.main, -y * P.main]);
+  const FLAP_LOCAL = S1223.map(([x, y]) => [x * P.flap - P.flapPivot, -y * P.flap + FLAP_DZ]);
+  function flapPts(th) {
+    const c = Math.cos(rad(th)), s = Math.sin(rad(th));
+    return FLAP_LOCAL.map(([x, y]) => [PIV[0] + x * c - y * s, PIV[1] + x * s + y * c]);
+  }
+  const poly = (pts, cls) => '<polygon class="' + cls + '" points="' + pts.map(p => pt(p[0], p[1])).join(' ') + '"></polygon>';
+  const line = (a, b, cls) => '<line class="' + cls + '" x1="' + fmt(a[0]) + '" y1="' + fmt(-a[1]) + '" x2="' + fmt(b[0]) + '" y2="' + fmt(-b[1]) + '"></line>';
+  const text = (x, y, s, cls, anchor) => '<text class="' + cls + '" x="' + fmt(x) + '" y="' + fmt(-y) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + s + '</text>';
+  const circ = (x, y, r, cls) => '<circle class="' + cls + '" cx="' + fmt(x) + '" cy="' + fmt(-y) + '" r="' + r + '"></circle>';
+  function hdim(x1, x2, y, s, ty) {
+    return line([x1, y], [x2, y], 'd-dim') + line([x1, y - 1.2], [x1, y + 1.2], 'd-dim') + line([x2, y - 1.2], [x2, y + 1.2], 'd-dim') + text((x1 + x2) / 2, ty === undefined ? y + 1 : ty, s, 'd-td', 'middle');
+  }
+  function drawSection(th) {
+    if (state.drive === 'neck') return drawNeckSection(th);
+    const k = kin(th);
+    const A = P.actA, H = k.H, u = [Math.cos(k.ang), Math.sin(k.ang)], n = [-u[1], u[0]];
+    const at = (d, o) => [A[0] + u[0] * d + n[0] * o, A[1] + u[1] * d + n[1] * o];
+    const bodyPoly = [at(P.act.tab, -P.act.t / 2), at(P.act.tab + P.act.len, -P.act.t / 2), at(P.act.tab + P.act.len, P.act.t / 2), at(P.act.tab, P.act.t / 2)];
+    const arcR = 14, a0 = 0, a1 = th;
+    const arc = [];
+    for (let i = 0; i <= 20; i++) { const a = rad(a0 + (a1 - a0) * i / 20); arc.push([PIV[0] + arcR * Math.cos(a), PIV[1] + arcR * Math.sin(a)]); }
+    let s = '<svg viewBox="-16 -44 150 70" role="img" aria-label="Section through the pod at flap angle ' + f1(th) + ' degrees: main plane, flap on its hinge, the PQ12 actuator pinned at ' + P.actA[0] + ', ' + P.actA[1] + ' and pulling a 10 mm lever on the flap; hole-to-hole ' + f1(k.L) + ' millimetres.">';
+    s += line([-12, 0], [130, 0], 'd-ghost');
+    s += text(132, 1.2, 'main chord line', 'd-tm', 'end');
+    s += poly(podPts, 'd-pod');
+    s += poly(MAIN_PTS, 'd-fill');
+    s += poly(flapPts(P.drs), 'd-ghost') + poly(flapPts(P.brake), 'd-ghost');
+    s += poly(flapPts(th), 'd-flap');
+    s += circ(PIV[0], PIV[1], P.hinge.d / 2, 'd-hole') + circ(P.spar.xc * P.main, sparY, 2, 'd-hole') + circ(P.chan.xs, chanY, 1.75, 'd-hole');
+    s += line(PIV, H, 'd-ink') + line([PIV[0], PIV[1]], [PIV[0] + 16, PIV[1]], 'd-acc');
+    s += '<polyline class="d-acc" points="' + arc.map(p => pt(p[0], p[1])).join(' ') + '"></polyline>';
+    s += poly(bodyPoly, 'd-act');
+    s += line(at(P.act.tab + P.act.len, 0), H, 'd-rod');
+    s += circ(H[0], H[1], P.act.eyeD / 2, 'd-hole') + circ(H[0], H[1], 1.5, 'd-hole') + circ(A[0], A[1], 1.5, 'd-hole');
+    s += text(PIV[0] + arcR + 1.5, PIV[1] + 6, 'θ ' + f1(th) + '°', 'd-ta');
+    s += text(A[0] - 2, A[1] - 4.5, 'pin A (' + A[0] + ', ' + A[1] + ')', 'd-tm', 'end');
+    s += text(H[0] - 1, H[1] + 4.5, 'pin H', 'd-tm', 'end');
+    s += line([PIV[0] + 0.8, PIV[1] - 0.9], [PIV[0] + 3.6, PIV[1] - 6.6], 'd-dim') + text(PIV[0] + 4, PIV[1] - 7.7, 'hinge Ø' + P.hinge.d + ' (' + f1(PIV[0]) + ', ' + f1(PIV[1]) + ')', 'd-tm');
+    s += text(P.spar.xc * P.main, sparY - 4.5, 'spar Ø4', 'd-tm', 'middle');
+    s += text(P.chan.xs + 3, chanY - 4.2, 'cable Ø3.5', 'd-tm');
+    s += text((A[0] + H[0]) / 2, A[1] + 11.5, 'L = ' + f1(k.L) + ' mm · rod +' + f1(k.ext), 'd-t', 'middle');
+    s += text(PIV[0] - 7.5, PIV[1] + 10.5, 'r ' + P.hornR, 'd-tm', 'end');
+    s += hdim(0, P.main, -17, 'main chord 80');
+    s += hdim(P.flapLE[0], P.flapLE[0] + P.flap, -23, 'flap chord 40 (at 0°)');
+    s += hdim(P.flapLE[0], P.main, -12, 'overlap 6', -14.5);
+    s += line([P.main + 3, 0], [P.main + 3, P.flapLE[1]], 'd-dim') + text(P.main + 4.5, 1.5, 'gap ' + P.flapLE[1], 'd-td');
+    s += text(-14, 26, 'mm · main chord horizontal · wing tilted ' + P.aoa + '° in the model', 'd-tm');
+    s += '</svg>';
+    drawing.innerHTML = s;
+  }
+
+  // the neck-rod demo's drawing: a section through the left neck in the ram's plane, everything in section coords
+  const toSec = ([Y, Z]) => {                        // Fusion side view → section coords (wingW backwards)
+    const a = rad(P.aoa), m = P.mountAt * P.main, dY = Y + P.mountWorld.z + 40, dZ = Z - P.mountWorld.y;
+    return [m + Math.cos(a) * dY + Math.sin(a) * dZ, topY(m) - Math.sin(a) * dY + Math.cos(a) * dZ];
+  };
+  const NECK_SEC = (() => {
+    const hs = HOUSING_ST.filter(q => q.s >= ND.taper[0] + 1);
+    return {
+      plate: roundCorners(PLATE_SHP_DRIVE.outline).map(toSec),
+      holes: ['slot', 'win_lo', 'win_hi'].map(k => roundCorners(PLATE_SHP_DRIVE[k]).map(toSec)),
+      housing: hs.map(q => [q.s, armMid(q.s) + q.b]).concat(hs.slice().reverse().map(q => [q.s, armMid(q.s) - q.b]))
+    };
+  })();
+  const rotFlap = (th, [x, y]) => { const c = Math.cos(rad(th)), s = Math.sin(rad(th)); return [PIV[0] + x * c - y * s, PIV[1] + x * s + y * c]; };
+  const HORN_LOCAL = [[-4, 0.5], [6, 0.5]].concat([...Array(13)].map((_, i) => [2.4 * Math.cos(i / 12 * Math.PI), ND.R + 2.4 * Math.sin(i / 12 * Math.PI)]));
+  const rect = (x0, x1, y0, y1, cls) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], cls);
+  function drawNeckSection(th) {
+    const p = pinAt(th), u = sliderU(th), sx = ND.c + u, ym = armMid(ND.c), h = ND.slotW / 2, ff = forkFront(th);
+    const arcR = 12, arc = [];
+    for (let i = 0; i <= 20; i++) { const a = rad(th * i / 20); arc.push([PIV[0] + arcR * Math.cos(a), PIV[1] + arcR * Math.sin(a)]); }
+    let s = '<svg viewBox="-16 -44 150 70" role="img" aria-label="Section through the left neck at flap angle ' + f1(th) + ' degrees: the servo in the housing at the back of the arm, its slider ' + f1(u + 4.5) + ' millimetres along its 9 mm stroke, the ram coming ' + f1(ramOut(th)) + ' millimetres out of the housing to a fork, and the pin on the flap’s horn sitting in the fork, ' + f1(ND.R * Math.cos(rad(th))) + ' millimetres above the hinge.">';
+    s += line([-12, 0], [130, 0], 'd-ghost');
+    s += text(132, 1.2, 'main chord line', 'd-tm', 'end');
+    s += poly(NECK_SEC.plate, 'd-plate');
+    NECK_SEC.holes.forEach(q => { s += poly(q, 'd-hole'); });
+    s += poly(NECK_SEC.housing, 'd-pod');
+    // the servo, beside the ram (drawn behind it): board, frame, track, motor, slider
+    s += rect(ND.c - 9.2, ND.c + 9.2, ym - 5.93, ym + 5.93, 'd-servo');
+    [-7.7, 7.7].forEach(dz => [-1, 1].forEach(sy => { s += rect(ND.c + dz - 1.5, ND.c + dz + 1.5, ym + sy * 5.93, ym + sy * 7.6, 'd-servo'); }));
+    s += rect(ND.c - 8.3, ND.c + 7.1, ND.y - 2.55, ND.y + 2.55, 'd-white');
+    s += line([ND.c - 7.7, ND.y], [ND.c + 6.5, ND.y], 'd-ink');
+    s += rect(ND.c - 5.7, ND.c + 3.3, ym - 5.2, ym - 1.2, 'd-act');
+    s += rect(ND.c + 9.2, ND.c + 10, ND.y - 3.4, ND.y + 2.4, 'd-white');
+    s += rect(sx - 1.5, sx + 1.5, ND.y - 1.5, ND.y + 1.5, 'd-act');
+    // ram, carriage, gland, fork
+    s += line([sx, ND.y], [ff, ND.y], 'd-ram');
+    s += rect(sx - 1.6, sx + 1.6, ND.y - 2, ND.y + 2, 'd-act');
+    s += rect(ND.end, ND.end + 0.8, ND.y - 2.2, ND.y + 2.2, 'd-ink');
+    s += poly([[ff, FORK.bot], [p[0] + ND.aft, FORK.bot], [p[0] + ND.aft, FORK.top], [p[0] + h, FORK.top], [p[0] + h, FORK.slot], [p[0] - h, FORK.slot], [p[0] - h, FORK.top], [ff, FORK.top]], 'd-act');
+    // wing, flap and horn
+    s += poly(MAIN_PTS, 'd-fill');
+    s += poly(flapPts(P.drs), 'd-ghost') + poly(flapPts(P.brake), 'd-ghost');
+    s += poly(flapPts(th), 'd-flap');
+    s += poly(HORN_LOCAL.map(q => rotFlap(th, q)), 'd-flap');
+    s += circ(p[0], p[1], ND.pinR, 'd-hole');
+    s += circ(PIV[0], PIV[1], P.hinge.d / 2, 'd-hole') + circ(P.spar.xc * P.main, sparY, 2, 'd-hole');
+    s += line(PIV, p, 'd-ink') + line([PIV[0], PIV[1]], [PIV[0] + 15, PIV[1]], 'd-acc');
+    s += '<polyline class="d-acc" points="' + arc.map(q => pt(q[0], q[1])).join(' ') + '"></polyline>';
+    s += line([p[0] + 1.6, PIV[1]], [p[0] + 1.6, p[1]], 'd-dim');
+    // words
+    s += text(PIV[0] + arcR + 4, PIV[1] + 2, 'θ ' + f1(th) + '°', 'd-ta');
+    s += hdim(ND.c - 4, ND.c + 4, ym + 13, 'slider ' + f1(u + 4.5) + ' of 9', ym + 14);
+    s += text(ND.c, ym + 24, 'servo 21.4 × 15.2 × 6 · 1.5 g', 'd-t', 'middle');
+    s += text(ND.c, ym + 20.5, 'in a housing 11.5 wide (dashed) · plate 6', 'd-tm', 'middle');
+    s += text(ND.end + 1.5, ym + 14, 'ram Ø3 · ' + f1(ramOut(th)) + ' out', 'd-tm');
+    s += text(p[0] + ND.aft + 1.2, FORK.top - 1, 'fork: pin drops in', 'd-tm');
+    s += text(p[0] + 3, (PIV[1] + p[1]) / 2 - 1, 'lever ' + f1(p[1] - PIV[1]), 'd-td');
+    s += text(PIV[0] + 4, PIV[1] - 6.5, 'hinge · horn r ' + ND.R, 'd-tm');
+    s += hdim(0, P.main, -17, 'main chord 80');
+    s += hdim(P.flapLE[0], P.flapLE[0] + P.flap, -23, 'flap chord 40 (at 0°)');
+    s += text(-14, 41.5, 'mm · section through the left neck, in the ram’s plane · wing tilted ' + P.aoa + '° in the model', 'd-tm');
+    s += '</svg>';
+    drawing.innerHTML = s;
+  }
+
+  // kinematics table and the words around the drawing, for the drive shown
+  const SEC_TEXT = {
+    pod: { h: $('h-sec').textContent, cap: $('sec-cap').textContent, note: $('sec-note').textContent },
+    neck: {
+      h: 'Section through the neck',
+      cap: 'Section through the left neck in the ram’s plane, 3.1 mm inboard of the plate’s centre, with the main-plane chord horizontal. The servo sits beside the ram, so it is drawn behind it. Dashed: the housing’s outline and the flap at 8° (DRS open) and 43° (airbrake). Pulling the ram in raises the flap.',
+      note: 'Pulse widths follow the AFRC D1015 drawing: 0.9 ms at one end of the 9 mm stroke, 1.5 ms in the middle and 2.1 ms at the other end. The 14.7 mm horn uses 8 of the 9 mm, so the servo stops 0.5 mm short of each end stop instead of stalling against it. The right servo is turned round in its housing, so both rams sit on the inboard side and its pulses run the other way; the firmware gets a direction and a trim for each side. The lever arm is the pin’s height above the hinge: the servo’s push times this lever is the torque that turns the flap.'
+    }
+  };
+  function renderKin() {
+    const neck = state.drive === 'neck', rows = [];
+    $('kin-head').innerHTML = neck
+      ? '<tr><th>Flap</th><th>To horiz.</th><th>Slider (of 9)</th><th>Ram out</th><th>Pulse L · R</th><th>Lever</th></tr>'
+      : '<tr><th>Flap</th><th>To horiz.</th><th>Hole-to-hole</th><th>Extension</th><th>Pulse</th><th>Trans.</th></tr>';
+    for (let th = P.drs; th <= P.brake + 0.01; th += 5) {
+      const head = '<tr><td class="n">' + th + '°' + (th === P.drs ? ' DRS' : th === P.brake ? ' brake' : '') + '</td><td class="n">' + (th + P.aoa) + '°</td>';
+      if (neck) rows.push(head + '<td class="n">' + f1(sliderU(th) + 4.5) + '</td><td class="n">' + f1(ramOut(th)) + '</td><td class="n">' + Math.round(servoPulse(th, 1)) + ' · ' + Math.round(servoPulse(th, -1)) + ' µs</td><td class="n">' + f1(ND.R * Math.cos(rad(th))) + '</td></tr>');
+      else { const k = kin(th); rows.push(head + '<td class="n">' + f1(k.L) + '</td><td class="n">+' + f1(k.ext) + '</td><td class="n">' + Math.round(k.pulse) + ' µs</td><td class="n">' + Math.round(k.trans) + '°</td></tr>'); }
+    }
+    $('kin-table').innerHTML = rows.join('');
+  }
+  renderKin();
+
+  // ================= PRINT PLAN =================
+  const DENS = 1.24, PRICE = 0.15, SLOT_H = 1.75, SHARE_H = 1.55, BED = 250 * 210 * 0.75;   // shared beds keep ~10 min spare
+  const podArea = polyArea(podPts);
+  neckInfo.geo.computeBoundingBox();
+  const nb = neckInfo.geo.boundingBox;
+  const neckBB = [nb.max.y - nb.min.y, nb.max.z - nb.min.z, P.neckT];
+  const fmtH = h => { const m = Math.round(h * 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+  function partsFor(pk) {
+    const n = PLANS[pk].segs, segL = P.span / n - 0.4;
+    const mainV = FOIL_AREA * P.main * P.main * segL, flapV = FOIL_AREA * P.flap * P.flap * segL;
+    const neckV = neckInfo.area * P.neckT + DOCK.footW * DOCK.footT * 26 + 10 * 3 * 22;
+    const necks = state.neck === 'plate'
+      ? [{ name: 'Plate neck half (glue in pairs)', qty: 4, bb: [plateBB[0], plateBB[1], 13], v: plateVol / 2, fill: 0.85, foot: plateArea * 1.2 }]
+      : pk === 'A'
+        ? [{ name: 'Swan neck, one piece with wire channel', qty: 2, bb: neckBB, v: neckV, fill: 0.8, foot: neckBB[0] * neckBB[1] * 0.5 }]
+        : [{ name: 'Swan neck clamshell half', qty: 4, bb: [neckBB[0], neckBB[1], P.neckT / 2], v: neckV / 2, fill: 0.85, foot: neckBB[0] * neckBB[1] * 0.5 }];
+    const common = [
+      { name: 'End plate', qty: 2, bb: [130, 50, 3], v: (polyArea(PLATE) - polyArea(WINDOW)) * 3, fill: 0.85, foot: 130 * 50 },
+      { name: 'End-plate louvre', qty: 2, bb: [EP.slit - EP.y0, winTop(EP.slit) - winBottom(EP.y0), EP.vaneIn + 3], v: vaneVol, fill: 1, foot: (EP.slit - EP.y0) * (EP.vaneIn + 3) },
+      { name: 'DRS pod: two halves and top cover', qty: 1, bb: [podL, P.podWidth, podH], v: podArea * P.podWidth * 0.35, fill: 1, foot: podL * P.podWidth * 1.6 },
+      { name: 'Flap lever (twin lugs)', qty: 1, bb: [14, 8, 7], v: 450, fill: 1, foot: 120 },
+      { name: 'Angle gauge for calibration', qty: 1, bb: [90, 60, 2], v: 4000, fill: 0.85, foot: 90 * 60 },
+      { name: 'Fit-test coupon: pins, inserts, magnets', qty: 1, bb: [60, 30, 6], v: 4500, fill: 1, foot: 60 * 30 }
+    ];
+    if (pk === 'A') return [
+      { name: 'Main plane half (170 mm)', qty: 2, bb: [segL, P.main, 11], v: mainV, fill: 0.4, foot: P.main * 14 },
+      { name: 'Flap half (170 mm)', qty: 2, bb: [segL, P.flap, 5], v: flapV, fill: 0.55, foot: P.flap * 8 },
+      ...necks,
+      { name: 'Neck dock pillar (inside the base)', qty: 2, bb: [PILLAR.w, PILLAR.d, IN.top - P.base.floor], v: BASEP.pillarA, fill: 1, foot: PILLAR.w * PILLAR.d },
+      ...common,
+      { name: 'Base tray, one piece', qty: 1, bb: [P.base.w, P.base.d, IN.top], v: BASEP.trayA, fill: 0.9, foot: P.base.w * P.base.d },
+      { name: 'Base lid, one piece', qty: 1, bb: [P.base.w, P.base.d, P.base.lid], v: BASEP.lidA, fill: 0.85, foot: P.base.w * P.base.d }
+    ];
+    return [
+      { name: 'Main plane quarter (85 mm)', qty: 4, bb: [segL, P.main, 11], v: mainV, fill: 0.4, foot: P.main * 14 },
+      { name: 'Flap quarter (85 mm)', qty: 4, bb: [segL, P.flap, 5], v: flapV, fill: 0.55, foot: P.flap * 8 },
+      ...necks,
+      { name: 'Neck dock pillar (inside the base)', qty: 2, bb: [PILLAR.w, PILLAR.d, hWall], v: BASEP.pillarB, fill: 1, foot: PILLAR.w * PILLAR.d },
+      ...common,
+      { name: 'Front wall: switch, LED window, knob hole', qty: 1, bb: [2 * STR, hWall, tB], v: BASEP.front, fill: 1, foot: 2 * STR * 10 },
+      { name: 'Back wall: two USB-C ports', qty: 1, bb: [2 * STR, hWall, tB], v: BASEP.front, fill: 1, foot: 2 * STR * 10 },
+      { name: 'Side wall with both corners', qty: 2, bb: [P.base.d, RR, hWall], v: BASEP.side, fill: 1, foot: P.base.d * (RR + 4) },
+      { name: 'Floor half, open lattice', qty: 2, bb: [P.base.w, D2, PB.floor], v: BASEP.floorHalf, fill: 1, foot: P.base.w * D2 },
+      { name: 'Lid half', qty: 2, bb: [W2, P.base.d, PB.lid], v: BASEP.lidHalf, fill: 1, foot: W2 * P.base.d },
+      { name: 'Lid splice strip', qty: 1, bb: [118, 24, 1.6], v: 118 * 24 * 1.6, fill: 1, foot: 118 * 24 },
+      { name: 'Wall splice plate', qty: 4, bb: [hWall - 6, 12, 1.6], v: (hWall - 6) * 12 * 1.6, fill: 1, foot: (hWall - 6) * 12 }
+    ];
+  }
+  // first-fit decreasing: one part may use the whole slot; parts sharing a bed stop ~10 minutes short of it
+  function packJobs(units, capG, shareG) {
+    const jobs = [];
+    units.slice().sort((x, y) => y.g - x.g).forEach(u => {
+      if (u.g > capG) { jobs.push({ items: [u], g: u.g, foot: u.foot, long: true }); return; }
+      const j = jobs.find(q => !q.long && q.g + u.g <= shareG && q.foot + u.foot <= BED);
+      if (j) { j.items.push(u); j.g += u.g; j.foot += u.foot; }
+      else jobs.push({ items: [u], g: u.g, foot: u.foot, long: false });
+    });
+    return jobs;
+  }
+  function planSummary(pk, gph) {
+    const parts = partsFor(pk).map(q => Object.assign({}, q, { g: q.v / 1000 * DENS * q.fill }));
+    const units = [];
+    parts.forEach(q => { for (let i = 0; i < q.qty; i++) units.push({ name: q.name, g: q.g, foot: q.foot }); });
+    const jobs = packJobs(units, SLOT_H * gph, SHARE_H * gph);
+    const total = units.reduce((acc, u) => acc + u.g, 0);
+    return { parts, jobs, total, hours: total / gph, longest: Math.max(...jobs.map(j => j.g)) / gph, longJobs: jobs.filter(j => j.long).length, count: units.length, cost: total * PRICE };
+  }
+  function renderPrint() {
+    const gph = Number($('printer').value) || 12;
+    const sum = { A: planSummary('A', gph), B: planSummary('B', gph) };
+    $('plan-stats').innerHTML = ['A', 'B'].map(pk => {
+      const q = sum[pk];
+      const verdict = q.longJobs
+        ? q.longJobs + ' jobs run over 2 hours, so they need a printer with no limit, or the library’s long-print printer if it allows ' + fmtH(q.longest) + '.'
+        : 'Every job fits one 2-hour library slot: ' + q.jobs.length + ' bookings in total.';
+      return '<div class="stat' + (pk === state.plan ? ' on' : '') + '"><h3>' + PLANS[pk].name + '</h3><dl>' +
+        '<dt>Printed pieces</dt><dd>' + q.count + '</dd>' +
+        '<dt>Total plastic</dt><dd>' + Math.round(q.total) + ' g</dd>' +
+        '<dt>Total print time</dt><dd>' + fmtH(q.hours) + '</dd>' +
+        '<dt>Print jobs</dt><dd>' + q.jobs.length + '</dd>' +
+        '<dt>Longest single job</dt><dd>' + fmtH(q.longest) + '</dd>' +
+        '<dt>Library cost at $0.15/g</dt><dd>$' + Math.round(q.cost) + '</dd>' +
+        '</dl><p class="plan-note">' + verdict + '</p></div>';
+    }).join('');
+    const cur = sum[state.plan];
+    $('parts-table').innerHTML = cur.parts.map(q => {
+      const h = q.g / gph;
+      const dims = q.bb.slice().sort((x, y) => y - x);
+      const fits = dims[0] <= 250 && dims[1] <= 210;
+      const verdict = h <= 1.5 ? ['ok', 'yes'] : h <= SLOT_H ? ['warn', 'tight, check slicer'] : ['bad', 'no: long print'];
+      return '<tr><td>' + q.name + '</td><td class="n">' + q.qty + '</td><td class="n">' + q.bb.map(v => Math.round(v)).join(' × ') + '</td><td class="n">' + Math.round(q.g) + ' g</td><td class="n">' + fmtH(h) + '</td><td>' +
+        '<span class="pill ' + (fits ? 'ok' : 'bad') + '">' + (fits ? 'fits' : 'too big') + '</span></td><td><span class="pill ' + verdict[0] + '">' + verdict[1] + '</span></td></tr>';
+    }).join('');
+    $('jobs-table').innerHTML = cur.jobs.map((j, i) => {
+      const counts = {};
+      j.items.forEach(u => { counts[u.name] = (counts[u.name] || 0) + 1; });
+      const desc = Object.keys(counts).map(nm => (counts[nm] > 1 ? counts[nm] + ' × ' : '') + nm).join(' + ');
+      return '<tr><td class="n">' + (i + 1) + '</td><td>' + desc + (j.long ? ' <span class="pill bad">over 2 h</span>' : '') + '</td><td class="n">' + Math.round(j.g) + ' g</td><td class="n">' + fmtH(j.g / gph) + '</td></tr>';
+    }).join('');
+    $('ask-longest').textContent = fmtH(sum.A.longest);
+  }
+  $('printer').addEventListener('change', renderPrint);
+
+  // ================= MASTER DIMENSIONS =================
+  const DROWS = [
+    ['g', 'Wing'],
+    ['Span', '340 wing · 346 over the end plates', 'Plan A: 2 × 170 mm halves. Plan B: 4 × 85 mm quarters. The centre joint hides under the pod.'],
+    ['Profile', 'Selig S1223, inverted', 'High-lift race profile, flipped so it pushes down'],
+    ['Main plane chord', String(P.main), 'About 9.6 thick at its thickest (20 % chord)'],
+    ['Flap chord', String(P.flap), 'About 4.8 thick at its thickest, 4.5 at the hinge'],
+    ['Flap position', 'overlap 6 · gap ' + P.flapLE[1], 'Flap leading edge at (' + P.flapLE[0] + ', ' + P.flapLE[1] + ') from the main leading edge (v1.1: gap 5 → 6.5)'],
+    ['Flap hinge', '(' + f1(PIV[0]) + ', ' + f1(PIV[1]) + ') · Ø' + P.hinge.d + ' × ' + P.hinge.len + ' carbon rod', '12.5 % of flap chord, through the middle of the flap: walls ~1.2, and at least 1.8 mm clear of the main plane over the whole travel (v1.1)'],
+    ['Wing tilt', P.aoa + '°', 'Whole wing, trailing edge up'],
+    ['Flap angle', P.drs + '° DRS → ' + P.brake + '° airbrake', (P.drs + P.aoa) + '° → ' + (P.brake + P.aoa) + '° to horizontal'],
+    ['Spar', 'Ø4 × 300 carbon rod', 'At 28 % chord, through every main-plane segment'],
+    ['End plates', '3 thick · U louvre ' + EP.vaneIn + ' deep · slot ' + EP.slitW + ' at ' + EP.slit, 'With a hole for the hinge rod. v1.4: a louvre above the main plane turns outside air in through a slot just ahead of the flap. v1.5: it is a U pressed into the plate, from ' + EP.winGap + ' above the main plane up to the flap’s height at the slot, with plate all round it (a ' + EP.bandH + ' mm band on top)'],
+    ['Gurney lip', '2 tall', 'On the flap trailing edge'],
+    ['g', 'Actuator and pod'],
+    ['Actuator', 'Actuonix PQ12-R-30-6', 'Body 36.5 × 21.5 × 15 · 42–62 hole-to-hole'],
+    ['Linkage', 'lever ' + P.hornR + ' · rear pin A (' + P.actA[0] + ', ' + P.actA[1] + ')', 'Uses ' + f1(kin(P.drs).L - kin(P.brake).L) + ' mm of the 20 mm stroke, mid-range'],
+    ['Signal', Math.round(kin(P.drs).pulse) + ' µs DRS · ' + Math.round(kin(P.brake).pulse) + ' µs airbrake', 'Defaults until calibrated'],
+    ['Pod', podL + ' × ' + P.podWidth + ' × ' + podH, 'Long × wide × tall above the wing surface'],
+    ['Cable channel', 'Ø3.5 at 35 mm chord', 'Inside the main plane, pod to the left neck mount'],
+    ['g', 'Necks'],
+    ['Style', 'plate necks · swan kept as a backup', 'v1.5. Both bolt onto the same docks'],
+    ['Spacing', '160 (x ±80)', ''],
+    ['Plate', '6 thick · arm ' + PL.arm + ' deep, ' + PL.gap + ' above the wing · rails ' + PL.rail + ' · web ' + PL.web, 'A trapezoid and a triangle window in the leg, a 4 mm slot along the arm. Prints as two 3 mm halves, glued, lined up with 1.75 mm filament pins'],
+    ['Mount', 'main plane top at 35 % chord, ' + P.mountWorld.y + ' above the desk', 'Head pad: magnetic connector (left) + 2 locating pins (±10), in a row along the span, clear of the spar and cable channel (v1.3)'],
+    ['Wing screws', 'M2 at ' + PL.tabs[0] + ' and ' + PL.tabs[1] + ' mm aft of the LE, 6.5 outboard of each neck', 'Through the plate necks’ front and rear tabs: 4 screws hold the wing. The swan backup uses one M2 in its right head instead'],
+    ['Docks', '2 × M3 at ±6.5 across each neck, ' + Math.round(BASE_FRONT - PILLAR.z) + ' behind the front face', 'v1.5: every neck style bolts onto the same docks; the left dock adds a magnetic connector flush in the lid. Feet 20 wide × 4 thick: plate ' + plateFootL + ' long, swan 26'],
+    ['Swan (backup)', '6 thick · 17 at the foot → 9 at the head', 'Plan B prints it as two halves around the wire channel'],
+    ['g', 'Base: same outside in both plans'],
+    ['Outside', P.base.w + ' × ' + P.base.d + ' × ' + P.base.h + ' · corners r' + P.base.r, ''],
+    ['Walls · floor · lid', 'A: 2.5 · 2.5 · 3.0  —  B: 2.0 · 1.2 lattice · 1.2', 'Plan B is thinner so every piece fits a 2-hour slot'],
+    ['Neck dock pillars', PILLAR.w + ' × ' + PILLAR.d + ', full height', 'Two M3 inserts side by side carry the wing’s weight to the floor; the left one also holds the dock connector and takes the wing cable down'],
+    ['Front face', 'switch x −62 · LED window 92 wide · knob x +62 (7 mm hole)', 'All centred 17.5–18 above the desk. v1.2: the knob replaces the hand-sensor window'],
+    ['Right side', 'power button ' + Math.round(BASE_FRONT - BTN_Z) + ' behind the front face, 17.5 up', '2 mm further back than v2, to clear the right pillar'],
+    ['Back face', 'USB-C charge at x −65 · USB-C code at x +40', '']
+  ];
+  $('dims-table').innerHTML = DROWS.map(r => r[0] === 'g'
+    ? '<tr class="grp"><td colspan="3">' + r[1] + '</td></tr>'
+    : '<tr><td>' + r[0] + '</td><td class="val">' + r[1] + '</td><td class="src">' + r[2] + '</td></tr>').join('');
+
+  // ================= ELECTRONICS TABLE =================
+  const ep = (x, y, z) => 'x ' + (x > 0 ? '+' : '') + Math.round(x) + ' · h ' + Math.round(y - IN.floor) + ' · d ' + Math.round(IN.front - z);
+  const ELEC = [
+    ['18650 cell, Molicel P28A', '18.4 Ø × 65.2', ep(bat.x, IN.floor + 12.2, bat.z), 'Molicel datasheet'],
+    ['18650 holder', '77 × 21 × 18', ep(bat.x, IN.floor, bat.z), 'listing, verify'],
+    ['TP4056 USB-C charger + protection', '28 × 17 × 1.6', ep(tp.x, 7.3, tp.z) + ' · port on back', 'listing, verify'],
+    ['Perfboard, double-sided', '70 × 50 × 1.6', ep(pb.x, pb.y, pb.z) + ' · 4 mm standoffs', 'listing'],
+    ['ESP32-C3 SuperMini on sockets', '22.5 × 18', ep(esp.x, espY, esp.z) + ' · USB-C on back', 'common board spec'],
+    ['MT3608 boost, set to 6.0 V', '36 × 17 × 6', ep(bst.x, pb.y, bst.z), 'listing, verify'],
+    ['Capacitor 1000 µF 16 V', '10 Ø × 17', ep(60, pb.y, -62), 'listing'],
+    ['Guarded toggle switch', 'Ø12 hole · body ~13 × 13 × 25', ep(-62, 17.5, IN.front) + ' · front face', 'estimate, measure'],
+    ['WS2812B × 5 on strip', '83.4 × 10 · 16.67 pitch', ep(0, 18, IN.front) + ' · front face', 'strip spec'],
+    ['Knob potentiometer', 'Ø16 body × 7 deep · M7 bushing', ep(62, 18, IN.front) + ' · front face', 'listing, verify'],
+    ['Power button 16 mm latching', 'Ø16 hole · body ~32 deep', 'right side face · h ' + Math.round(17.5 - IN.floor) + ' · d ' + Math.round(IN.front - BTN_Z), 'estimate, measure'],
+    ['PQ12-R-30-6 actuator (in the wing pod)', '36.5 × 21.5 × 15 body · 42–62 hole-to-hole', 'rear pin at (' + P.actA[0] + ', ' + P.actA[1] + ') in the section', 'Actuonix datasheet']
+  ];
+  $('elec-table').innerHTML = ELEC.map(r => '<tr><td>' + r[0] + '</td><td class="n">' + r[1] + '</td><td class="n">' + r[2] + '</td><td class="src">' + r[3] + '</td></tr>').join('');
+
+  // ================= LEDs =================
+  function ledFrame(now) {
+    const outc = [0, 0, 0, 0, 0].map(() => [0, 0, 0]);
+    if (!state.power) return outc;
+    const bt = (now - state.bootAt) / 1000, t = now / 1000;
+    if (bt < 1.5) { const c = [LC.R, LC.G, LC.B][Math.floor(bt / 0.5)]; const k = (bt % 0.5) / 0.5 * 5; for (let i = 0; i < 5; i++) if (i < k) outc[i] = c; return outc; }
+    if (bt < 3.5) { const n = state.lowBat ? 1 : 4; for (let i = 0; i < n; i++) outc[i] = state.lowBat ? LC.A : LC.G; return outc; }
+    if (state.demo) outc[Math.floor(t * 6) % 5] = LC.C;
+    else if (state.angle > P.drs + 0.5) {
+      const f = (state.angle - P.drs) / (P.brake - P.drs) * 5;
+      const col = state.switchOn ? LC.R : LC.V;
+      for (let i = 0; i < 5; i++) { const k = Math.max(0, Math.min(1, f - i)); outc[i] = col.map(v => v * k); }
+    } else { const b = 0.3 + 0.25 * Math.sin(t * 2.2); outc[2] = LC.W.map(v => v * b); }
+    if (state.lowBat && t % 2 < 0.3) outc[0] = LC.A;
+    return outc;
+  }
+
+  // ================= LOOP =================
+  const degEl = $('deg'), modeEl = $('mode'), subEl = $('sub');
+  let shown = null, last = performance.now(), drawnAt = null;
+  const ease = (cur, tgt, k, dt) => reduceMotion ? tgt : cur + (tgt - cur) * (1 - Math.exp(-k * dt));
+  const anim = { cov: 0, lev: 0, knob: 0, exp: 0 };
+
+  function applyAngle(th) {
+    flapPivot.rotation.x = rad(th);
+    const k = kin(th);
+    act.rotation.x = k.ang;
+    const rodStart = P.act.tab + P.act.len, rodLen = Math.max(0.5, k.L - rodStart);
+    rod.scale.set(1, 1, rodLen);
+    rod.position.z = -(rodStart + rodLen / 2);
+    eye.position.set(0, 0, -k.L);
+    updateDrive(th);
+    return k;
+  }
+
+  function frameLoop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (state.demo && state.power) { state.demoT = (state.demoT + dt) % 8; const t = state.demoT; state.target = t < 2 ? P.drs : t < 4 ? 25 : t < 6 ? P.brake : P.drs; }
+    if (state.power && now - state.bootAt > 1500) {
+      state.angle = ease(state.angle, state.target, 5, dt);
+      if (Math.abs(state.angle - state.target) < 0.02) state.angle = state.target;
+    }
+    const k = applyAngle(state.angle);
+
+    anim.cov = ease(anim.cov, state.switchOn ? 1 : 0, 9, dt);
+    anim.lev = ease(anim.lev, state.switchOn ? 1 : 0, 14, dt);
+    anim.knob = ease(anim.knob, state.knob, 12, dt);
+    anim.exp = ease(anim.exp, state.asm === 'exploded' ? 1 : 0, 4, dt);
+    coverHinge.rotation.x = -2.1 * anim.cov;
+    lever.rotation.x = 0.45 - 0.9 * anim.lev;
+    knobCap.rotation.z = rad(135 - 270 * anim.knob);                  // pointer sweeps 270 deg, like a real potentiometer
+    M.ring.emissiveIntensity = ease(M.ring.emissiveIntensity, state.power ? 1.2 : 0, 10, dt);
+    ledFrame(now).forEach((c, i) => ledMats[i].emissive.setRGB(c[0], c[1], c[2]));
+    topGroup.position.y = 90 * anim.exp;
+    wingGroup.position.y = 45 * anim.exp;
+    const eB = state.plan === 'B' ? anim.exp : 0;
+    frontWall.position.z = 30 * eB; backWall.position.z = -30 * eB;
+    leftWall.position.x = -30 * eB; rightWall.position.x = 30 * eB;
+    attFront.position.z = frontWall.position.z; attBack.position.z = backWall.position.z; attRight.position.x = rightWall.position.x;
+    floorFront.position.z = 10 * eB; floorBack.position.z = -10 * eB;
+    lidB.position.y = 60 * anim.exp; lidLeft.position.x = -24 * eB; lidRight.position.x = 24 * eB;
+    NECKS.B.forEach(n => { n.position.x = n.userData.x0 + n.userData.side * (P.neckT / 4 + 0.05 + 6 * eB); });
+
+    const r1 = Math.round(state.angle * 2) / 2;
+    const key2 = r1 + '|' + state.power + '|' + state.drive;
+    if (key2 !== shown) {
+      shown = key2;
+      degEl.textContent = Math.round(state.angle) + '°';
+      out.textContent = Math.round(state.angle) + '°';
+      if (!state.sliderHeld) slider.value = r1;
+      const brake = state.angle >= 30;
+      modeEl.textContent = !state.power ? 'Power off · flap held' : state.angle <= P.drs + 0.5 ? 'DRS open · low drag' : brake ? 'Airbrake' : 'Downforce';
+      modeEl.classList.toggle('brake', brake && state.power);
+      $('kv-horiz').textContent = f1(state.angle + P.aoa) + '°';
+      if (state.drive === 'neck') {
+        const th = state.angle;
+        subEl.textContent = 'flap ' + f1(th + P.aoa) + '° to horizontal · servo slider ' + f1(sliderU(th) + 4.5) + ' of 9 mm';
+        $('kv-len').textContent = f1(ramOut(th)) + ' mm';
+        $('kv-ext').textContent = f1(sliderU(th) + 4.5) + ' mm';
+        $('kv-pulse').textContent = Math.round(servoPulse(th, 1)) + ' · ' + Math.round(servoPulse(th, -1)) + ' µs';
+        $('kv-trans').textContent = f1(ND.R * Math.cos(rad(th))) + ' mm';
+      } else {
+        subEl.textContent = 'flap ' + f1(state.angle + P.aoa) + '° to horizontal · rod +' + f1(k.ext) + ' mm';
+        $('kv-len').textContent = f1(k.L) + ' mm';
+        $('kv-ext').textContent = '+' + f1(k.ext) + ' mm';
+        $('kv-pulse').textContent = Math.round(k.pulse) + ' µs';
+        $('kv-trans').textContent = Math.round(k.trans) + '°';
+      }
+    }
+    if (drawnAt === null || Math.abs(drawnAt - state.angle) >= 0.25) { drawnAt = state.angle; drawSection(state.angle); }
+
+    controls.update();
+    renderer.render(scene, camera);
+    labelRenderer.render(scene, camera);
+    requestAnimationFrame(frameLoop);
+  }
+  let startPlan = 'B', startNeck = 'plate', startDrive = 'pod';
+  try { const v = localStorage.getItem('wing-plan'); if (v === 'A' || v === 'B') startPlan = v; } catch (e) { /* storage unavailable */ }
+  try { const v = localStorage.getItem('wing-neck'); if (v === 'swan' || v === 'plate') startNeck = v; } catch (e) { /* storage unavailable */ }
+  state.neck = startNeck;
+  setPlan(startPlan);
+  setNeck(startNeck);
+  try { if (localStorage.getItem('wing-drive') === 'neck') startDrive = 'neck'; } catch (e) { /* storage unavailable */ }
+  state.drive = 'pod';
+  setDrive(startDrive);
+  // how strongly each material picks up the studio: plastics a little, metals and the carbon's clear coat more
+  if (studio) {
+    ALLMATS.forEach(m => { m.envMapIntensity = m.metalness > 0.5 ? 0.7 : 0.25; });
+    M.carbon.envMapIntensity = vaneMat.envMapIntensity = 0.22; M.neck.envMapIntensity = 0.28; M.chrome.envMapIntensity = 1.0; M.steel.envMapIntensity = 0.85;
+  }
+  requestAnimationFrame(frameLoop);
+})();
+</script>

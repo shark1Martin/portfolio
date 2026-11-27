@@ -1,0 +1,155 @@
+---
+/*
+  Full-screen showcase pages for the Active Desk Wing project.
+
+  The page sources in src/showcase/active-desk-wing/ are byte-for-byte copies of
+  the design pages in the Fusion 360 project (pages/src/). To update them, copy
+  the new files over; nothing here needs to change.
+
+  Each source is a page fragment: head material (title, fonts, styles) followed
+  by <div class="page">…</div> and its scripts. This route drops the fragment's
+  <title>, rewrites the links between the pages, adds the site bar and
+  analytics, and outputs the rest exactly as written. global.css is NOT loaded:
+  Tailwind's reset would restyle the pages.
+*/
+import Analytics from '../../../components/Analytics.astro';
+import replicaSrc from '../../../showcase/active-desk-wing/gt3rs-replica.html?raw';
+import electronicsSrc from '../../../showcase/active-desk-wing/wing-electronics.html?raw';
+import mockupSrc from '../../../showcase/active-desk-wing/active-desk-wing.html?raw';
+
+export function getStaticPaths() {
+  const views = [
+    {
+      slug: 'replica',
+      tab: 'GT3 RS replica',
+      title: 'GT3 RS Wing Replica',
+      description:
+        'Interactive 1:5 model of the 992 GT3 RS wing and its DRS, with a working copy of the base firmware.',
+      width: 1280,
+      src: replicaSrc,
+    },
+    {
+      slug: 'electronics',
+      tab: 'Electronics',
+      title: 'Wing Electronics Plan',
+      description:
+        'Power and signal diagrams, pin map, power budget, firmware and build order for the active desk wing.',
+      width: 1060,
+      src: electronicsSrc,
+    },
+    {
+      slug: 'v1-mockup',
+      tab: 'v1 mockup',
+      title: 'Active Desk Wing v1.5 Mockup',
+      description: 'The first design of the active desk wing: a centre DRS pod and two build plans.',
+      width: 1280,
+      src: mockupSrc,
+    },
+  ];
+  const tabs = views.map(({ slug, tab }) => ({ slug, tab }));
+  return views.map((view) => ({ params: { view: view.slug }, props: { view, tabs } }));
+}
+
+const { view, tabs } = Astro.props;
+const BASE = '/projects/active-desk-wing';
+
+// The design pages link to each other by their claude.ai addresses.
+const LINKS: Record<string, string> = {
+  'https://claude.ai/artifact/F3FTqeFdtPcq6eaqP1cxjg': `${BASE}/replica/`,
+  'https://claude.ai/artifact/XmvBg2Up847DoQsmExUk3T': `${BASE}/electronics/`,
+  'https://claude.ai/artifact/7ySPcZdXPYYszcAuVUevqY': `${BASE}/v1-mockup/`,
+};
+let src: string = view.src;
+for (const [from, to] of Object.entries(LINKS)) src = src.split(from).join(to);
+
+const cut = src.indexOf('<div class="page">');
+if (cut < 0) throw new Error(`${view.slug}: no <div class="page"> in the page source`);
+const head = src.slice(0, cut).replace(/<title>[\s\S]*?<\/title>\s*/, '');
+const body = src.slice(cut);
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={view.description} />
+    <link rel="icon" type="image/png" href="/icon1.png" />
+    <title>{view.title} — Martin Makaveev</title>
+    <style is:inline>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+    <Fragment set:html={head} />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style is:inline>
+      /* The pages' own dark theme, moved onto the portfolio palette. */
+      :root[data-theme="dark"] {
+        --bg: #0d0f12;
+        --surface: #161a21;
+        --paper: #161a21;
+        --chip: #1f2530;
+        --line: #313948;
+        --ink: #f7f9fc;
+        --muted: #8c95a3;
+        --scene: #12161c;
+      }
+      html { scroll-padding-top: 68px; }
+
+      .mmbar {
+        position: sticky; top: 0; z-index: 100;
+        background: rgba(13, 15, 18, 0.92);
+        -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+        border-bottom: 1px solid #313948;
+        font: 500 12px/1 "JetBrains Mono", ui-monospace, Consolas, monospace;
+        letter-spacing: 0.12em; text-transform: uppercase;
+      }
+      .mmbar-in {
+        margin: 0 auto; padding: 0 20px; height: 56px;
+        display: flex; align-items: center; gap: 24px; box-sizing: border-box;
+      }
+      .mmbar a { color: #c2c9d4; text-decoration: none; transition: color 0.2s; }
+      .mmbar a:hover { color: #f7f9fc; }
+      .mmbar a:focus-visible { outline: 2px solid #d10b0b; outline-offset: 2px; }
+      .mmbar-crumb { display: flex; align-items: center; gap: 12px; white-space: nowrap; min-width: 0; }
+      .mmbar-crumb .mm { color: #f7f9fc; font-size: 14px; letter-spacing: 0.2em; }
+      .mmbar-crumb .mm:hover { color: #d10b0b; }
+      .mmbar-crumb .sep { color: #313948; }
+      .mmbar-crumb .back { display: inline-flex; align-items: center; gap: 8px; }
+      .mmbar-tabs { margin-left: auto; display: flex; height: 100%; overflow-x: auto; scrollbar-width: none; }
+      .mmbar-tabs::-webkit-scrollbar { display: none; }
+      .mmbar-tabs a {
+        display: flex; align-items: center; padding: 0 12px; white-space: nowrap;
+        border-bottom: 2px solid transparent; color: #8c95a3;
+      }
+      .mmbar-tabs a[aria-current="page"] { color: #f7f9fc; border-bottom-color: #d10b0b; }
+      @media (max-width: 760px) {
+        .mmbar { font-size: 11px; letter-spacing: 0.06em; }
+        .mmbar-in { padding: 0 16px; gap: 12px; height: 52px; }
+        .mmbar-crumb .back-label, .mmbar-crumb .sep { display: none; }
+        .mmbar-tabs a { padding: 0 8px; }
+      }
+    </style>
+    <Analytics />
+  </head>
+  <body>
+    <nav class="mmbar" aria-label="Portfolio">
+      <div class="mmbar-in" style={`max-width:${view.width}px`}>
+        <div class="mmbar-crumb">
+          <a class="mm" href="/" aria-label="Martin Makaveev, home">MM</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a class="back" href={`${BASE}/`}>
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span class="back-label">Active Desk Wing</span>
+          </a>
+        </div>
+        <div class="mmbar-tabs">
+          {tabs.map((t) => (
+            <a href={`${BASE}/${t.slug}/`} aria-current={t.slug === view.slug ? 'page' : undefined}>{t.tab}</a>
+          ))}
+        </div>
+      </div>
+    </nav>
+    <Fragment set:html={body} />
+  </body>
+</html>

@@ -13,6 +13,18 @@ const projects = defineCollection({
     year: z.string().optional(),
     featured: z.boolean().default(false),
     visible: z.boolean().default(true),
+    // Interactive pages shown as cards on the project's full page, in place of the media placeholder
+    showcase: z
+      .array(
+        z.object({
+          title: z.string(),
+          href: z.string(),
+          description: z.string(),
+          label: z.string().optional(),
+          image: z.string().optional(),
+        }),
+      )
+      .optional(),
   }),
 });
 

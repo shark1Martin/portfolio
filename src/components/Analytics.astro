@@ -1,0 +1,36 @@
+---
+// Google Analytics (when PUBLIC_GA_MEASUREMENT_ID is set) and the self-hosted
+// Supabase pageview counter. Shared by Layout and the full-screen showcase pages.
+const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
+---
+
+{
+  gaId && (
+    <>
+      <script
+        async
+        is:inline
+        src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+      />
+      <script is:inline define:vars={{ gaId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', gaId);
+      </script>
+    </>
+  )
+}
+
+<script>
+  import { supabase, supabaseConfigured } from '../lib/supabase';
+
+  if (supabaseConfigured) {
+    supabase!
+      .from('page_views')
+      .insert({ path: location.pathname, referrer: document.referrer || null })
+      .then(() => {});
+  }
+</script>

@@ -75,10 +75,14 @@ const ALIASES: Record<string, string> = {
   github: 'github',
   graphql: 'graphql',
   figma: 'figma',
+  'three.js': 'threedotjs',
+  threejs: 'threedotjs',
+  arduino: 'arduino',
+  esp32: 'espressif',
 };
 
 /** Slugs that are mostly black; use white on dark backgrounds. */
-const LIGHT_ON_DARK = new Set(['github', 'nextdotjs', 'vercel']);
+const LIGHT_ON_DARK = new Set(['github', 'nextdotjs', 'vercel', 'threedotjs']);
 
 function normalizeKey(label: string): string {
   return label.trim().toLowerCase();

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
 
 interface Props {
   title?: string;
@@ -12,8 +13,6 @@ const {
   description = 'Personal portfolio.',
   noindex = false,
 } = Astro.props;
-
-const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 ---
 
 <!doctype html>
@@ -35,39 +34,10 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 
     <title>{title}</title>
 
-    {
-      gaId && (
-        <>
-          <script
-            async
-            is:inline
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-          />
-          <script is:inline define:vars={{ gaId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              dataLayer.push(arguments);
-            }
-            gtag('js', new Date());
-            gtag('config', gaId);
-          </script>
-        </>
-      )
-    }
+    <Analytics />
   </head>
 
   <body class="bg-background text-text-primary font-sans antialiased selection:bg-red-guards selection:text-white">
     <slot />
-
-    <script>
-      import { supabase, supabaseConfigured } from '../lib/supabase';
-
-      if (supabaseConfigured) {
-        supabase!
-          .from('page_views')
-          .insert({ path: location.pathname, referrer: document.referrer || null })
-          .then(() => {});
-      }
-    </script>
   </body>
 </html>

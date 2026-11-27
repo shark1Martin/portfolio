@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { name, description, stack, status, github, demo, year } = project.data;
+const { name, description, stack, status, github, demo, year, showcase } = project.data;
 
 const statusConfig = {
   Shipped: { color: 'text-emerald-400 border-emerald-400/30 bg-emerald-400/5' },
@@ -115,6 +115,52 @@ const { color } = statusConfig[status];
         <div class="h-px flex-1 bg-border"></div>
       </div>
 
+      <!-- Interactive pages (frontmatter `showcase`) -->
+      {showcase && showcase.length > 0 && (
+        <section class="mb-16">
+          <p class="section-label mb-6">Interactive pages</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {showcase.map((item, i) => (
+              <a
+                href={item.href}
+                class:list={[
+                  'group bg-surface border border-border flex flex-col overflow-hidden hover:border-text-muted/40 transition-colors duration-300',
+                  i === 0 && 'sm:col-span-2',
+                ]}
+              >
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt=""
+                    width="1600"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full aspect-[16/9] object-cover border-b border-border"
+                  />
+                )}
+                <span class="p-6 flex flex-col gap-3">
+                  {item.label && (
+                    <span class="font-mono text-2xs tracking-widest uppercase text-text-muted">{item.label}</span>
+                  )}
+                  <span class="flex items-center justify-between gap-4">
+                    <span class="text-base font-semibold text-text-primary">{item.title}</span>
+                    <svg
+                      class="shrink-0 text-text-muted group-hover:text-red-guards group-hover:translate-x-1 transition"
+                      xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                      fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                    >
+                      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                    </svg>
+                  </span>
+                  <span class="text-sm text-text-secondary leading-relaxed">{item.description}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
       <!-- Markdown body -->
       <div class="prose mb-16">
         <Content />
@@ -125,6 +171,7 @@ const { color } = statusConfig[status];
            Example image: <img src="/projects/my-app/screenshot.png" alt="..." />
            Example video: <video src="/projects/my-app/demo.mp4" controls />
       ─────────────────────────────────────────────────────────────────────── -->
+      {!showcase?.length && (
       <section class="mb-16">
         <p class="section-label mb-6">Media</p>
         <div class="border border-dashed border-border rounded-sm p-12 flex flex-col items-center justify-center gap-3 text-center">
@@ -136,6 +183,7 @@ const { color } = statusConfig[status];
           <p class="font-mono text-2xs tracking-widest uppercase text-text-muted">Photos &amp; videos coming soon</p>
         </div>
       </section>
+      )}
 
       <!-- Bottom nav -->
       <div class="border-t border-border pt-8">

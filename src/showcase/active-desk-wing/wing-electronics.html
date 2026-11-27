@@ -1,0 +1,2008 @@
+<title>Wing Electronics Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #EEF1F4;
+    --paper: #FAFBFC;
+    --ink: #13171C;
+    --muted: #56606B;
+    --line: #D2D8DE;
+    --pwr: #C92E24;
+    --v6: #D26A00;
+    --v33: #8A5AC8;
+    --sig: #2361C7;
+    --gnd: #4A515A;
+    --ok: #1E8A4C;
+    --chip: #E4E8EC;
+    --focus: #1F6FEB;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0F1216;
+      --paper: #161A1F;
+      --ink: #E4E8EC;
+      --muted: #9AA4AE;
+      --line: #2A3037;
+      --pwr: #FF5E52;
+      --v6: #FF9A3C;
+      --v33: #B892F0;
+      --sig: #62A0FF;
+      --gnd: #AEB7C0;
+      --ok: #3CCB7A;
+      --chip: #1F242A;
+      --focus: #62A0FF;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0F1216;
+    --paper: #161A1F;
+    --ink: #E4E8EC;
+    --muted: #9AA4AE;
+    --line: #2A3037;
+    --pwr: #FF5E52;
+    --v6: #FF9A3C;
+    --v33: #B892F0;
+    --sig: #62A0FF;
+    --gnd: #AEB7C0;
+    --ok: #3CCB7A;
+    --chip: #1F242A;
+    --focus: #62A0FF;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 15px/1.6 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .page { max-width: 1060px; margin: 0 auto; padding-inline: 20px; padding-block: 32px 56px; display: grid; gap: 44px; }
+  header { display: grid; gap: 6px; }
+  .eyebrow, .label { font: 500 12px/1.2 "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1, h2 { margin: 0; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; line-height: 1; }
+  h1 { font-size: clamp(36px, 6vw, 56px); }
+  h2 { font-size: 30px; }
+  h3 { margin: 0; font-size: 16px; font-weight: 600; }
+  p { margin: 0; max-width: 70ch; }
+  .lede { color: var(--muted); font-size: 16px; }
+  section { display: grid; gap: 16px; }
+  .sechead { display: grid; gap: 6px; border-top: 2px solid var(--ink); padding-top: 12px; }
+
+  .changes { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--v6); border-radius: 4px; padding: 14px 16px; display: grid; gap: 8px; max-width: 80ch; }
+  .changes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14.5px; }
+
+  .changes li.sub { list-style: none; margin-left: -18px; color: var(--muted); font-size: 13.5px; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .summary div { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 14px; display: grid; gap: 4px; align-content: start; }
+  .summary b { font-weight: 600; }
+  .summary span { color: var(--muted); font-size: 14px; }
+
+  figure { margin: 0; display: grid; gap: 10px; }
+  .diagram { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; overflow-x: auto; padding: 8px; }
+  .diagram svg { display: block; width: 100%; height: auto; min-width: 780px; }
+  figcaption { color: var(--muted); font-size: 14px; max-width: 82ch; }
+  .keys { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+  .keys span { display: inline-flex; align-items: center; gap: 6px; }
+  .keys i { width: 22px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  /* SVG classes (outside the SVG so both themes apply) */
+  .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+  .boxd { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .wpwr { stroke: var(--pwr); stroke-width: 2.5; fill: none; }
+  .wrail { stroke: var(--pwr); stroke-width: 4; fill: none; }
+  .wv6 { stroke: var(--v6); stroke-width: 2.5; fill: none; }
+  .wv6rail { stroke: var(--v6); stroke-width: 4; fill: none; }
+  .wv33 { stroke: var(--v33); stroke-width: 2; fill: none; }
+  .wgnd { stroke: var(--gnd); stroke-width: 2; fill: none; }
+  .wsig { stroke: var(--sig); stroke-width: 2; fill: none; }
+  .wink { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+  .dpwr { fill: var(--pwr); } .dv6 { fill: var(--v6); } .dgnd { fill: var(--gnd); } .dsig { fill: var(--sig); } .dv33 { fill: var(--v33); }
+  .part { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+  .solid { fill: var(--ink); }
+  .tb { fill: var(--ink); font: 600 13px "IBM Plex Sans", system-ui, sans-serif; }
+  .tt { fill: var(--ink); font: 700 20px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
+  .tm { fill: var(--muted); font: 400 11.5px "IBM Plex Sans", system-ui, sans-serif; }
+  .tp { fill: var(--ink); font: 500 11px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .tpwr { fill: var(--pwr); font: 600 11.5px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .tv6 { fill: var(--v6); font: 600 11.5px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .tv33 { fill: var(--v33); font: 600 11px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .tsig { fill: var(--sig); font: 500 11px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .arrowhead { fill: var(--ink); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 500 11.5px/1.3 "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td.mono, .mono { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: 13px; white-space: nowrap; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.total td { font-weight: 600; background: var(--chip); }
+  tr.new td:first-child { box-shadow: inset 3px 0 0 var(--v6); }
+
+  .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .rules li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--pwr); border-radius: 4px; padding: 12px 14px; }
+  .rules .n { font: 700 20px/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--pwr); }
+  .rules b { font-weight: 600; }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+  ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; }
+
+  .stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .stage { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; display: grid; grid-template-columns: 26px 1fr; gap: 12px; }
+  .stage input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--ok); }
+  .stage .body { display: grid; gap: 6px; }
+  .stage .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .stage .num { font: 500 12px "IBM Plex Mono", ui-monospace, Consolas, monospace; color: var(--muted); }
+  .stage p { font-size: 14px; }
+  .pass { color: var(--ok); font-weight: 500; }
+  .stage.done { opacity: .62; }
+  .stage.done h3 { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .progress { font: 500 13px "IBM Plex Mono", ui-monospace, Consolas, monospace; color: var(--muted); }
+  .note { background: var(--chip); border-radius: 4px; padding: 12px 14px; font-size: 14px; max-width: 82ch; }
+  a { color: var(--sig); }
+  input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* firmware files */
+  .fw { display: grid; gap: 10px; }
+  .fw details { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+  .fw summary { cursor: pointer; padding: 11px 14px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; list-style: none; }
+  .fw summary::-webkit-details-marker { display: none; }
+  .fw summary::before { content: "▸"; color: var(--muted); }
+  .fw details[open] summary::before { content: "▾"; }
+  .fw .fname { font: 600 14px "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .fw .fdesc { color: var(--muted); font-size: 13px; }
+  .fw .fmeta { color: var(--muted); font: 400 12px "IBM Plex Mono", ui-monospace, Consolas, monospace; margin-left: auto; }
+  .fw .bar { display: flex; gap: 8px; align-items: center; padding: 0 14px 10px; }
+  .copy { appearance: none; border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 4px; padding: 6px 12px; font: 500 13px "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; }
+  .copy:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .copied { color: var(--ok); font-size: 13px; }
+  .fw pre { margin: 0; max-height: 520px; overflow: auto; border-top: 1px solid var(--line); padding: 12px 14px; font: 400 12.5px/1.5 "IBM Plex Mono", ui-monospace, Consolas, monospace; tab-size: 2; white-space: pre; }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Active desk wing · GT3 RS replica · electronics plan v3.3 · two servos inside the necks</span>
+    <h1>Wing Electronics Plan</h1>
+    <p class="lede">The circuit for the v2.0 replica. Two micro linear servos, one standing on edge in a bay inside each neck head behind a red cover, push the upper element the way the real car’s hydraulic cylinders do. Each one is fed through a magnetic connector in its neck’s foot. This page covers where the power goes, which pin does what, how long the battery lasts, what the code does, and the order to build and test it.</p>
+    <p><a href="#firmware">Jump to the firmware files</a> (copy them straight into the Wokwi simulator).</p>
+  </header>
+
+  <div class="changes">
+    <span class="label">What changed for the replica (v3.0, 20 Oct)</span>
+    <ul>
+      <li>The PQ12 and the centre pod are gone. <b>Two 1.5 g micro linear servos</b>, one inside each neck head (v3.2: on edge, behind a flush red cover), move the upper element through a short push rod and a lever at the hinge.</li>
+      <li>The 6 V rail becomes <b>5.0 V</b>, because the servos take 3.7–6 V. The <b>level shifter and the HT7550 are gone</b>: these servos read the ESP32’s 3.3 V pulses directly.</li>
+      <li><b>Both necks carry wires now</b>, through a magnetic connector in each foot (the pack’s two pairs). There is nothing at the neck heads: the wing itself has no electronics.</li>
+      <li>The right servo has its own pin, <b>GPIO6</b>. A <b>1k resistor</b> in series with each servo signal protects the pins if the connector touches the wrong pad while a neck goes on.</li>
+      <li>A <b>13-LED light bar</b> replaces the 5 status LEDs. It sits in a notch under the lid’s back edge, inside a white printed diffuser.</li>
+      <li>The firmware’s duty-cycle guard is gone (the servos don’t need it), and calibration now covers four ends: each servo at DRS and at the airbrake.</li>
+      <li><b>v3.1 (21 Oct): the base got its inside.</b> Card guides hold the perfboard and the charger at exactly the height that puts their USB-C ports in the front-wall openings. The battery has a cradle and the wires have clips. Four M3 × 8 side screws go into heat-set inserts in tabs under the lid (8 inserts in all, with the dock pillars).</li>
+      <li><b>v3.3: checked against the real parts.</b> The replica page now models every part at its real size, and that found four things the plan had wrong. The ESP32 stands 11 mm above the perfboard on its sockets, because its pins keep their 2.5 mm plastic strip, so the perfboard now sits lower. Its pins have to land on the perfboard’s holes, so the board’s front row of holes gets snapped off and the sockets go on fixed columns. The LED strip can’t bend sideways to follow the lid’s curve, so it goes in three pieces. And the knob and button holes needed room for the threads. The guarded switch is gone too: its see-through cover was the weak spot, so a second latching button with a red LED ring does its job. It sits flush, nothing can knock it, and its ring lights while the airbrake is on.</li>
+      <li class="sub">Earlier: v2.1 swapped the hand sensor for the knob; v2.2 made the necks swappable.</li>
+    </ul>
+  </div>
+
+  <section aria-labelledby="s-overview">
+    <div class="sechead"><span class="label">The short version</span><h2 id="s-overview">Three parts</h2></div>
+    <div class="summary">
+      <div><b>Base: power and brain</b><span>18650 cell, USB-C charger, power button, ESP32-C3, 5 V boost, airbrake button, knob and the 13-LED light bar, all in the plinth under the engine lid.</span></div>
+      <div><b>Each neck: 3 or 4 wires</b><span>5 V, ground and signal (plus the wing ID on the left) run from the magnetic connector in the foot, up the channel inside the neck, to the servo in its red pod.</span></div>
+      <div><b>Wing: no electronics</b><span>The two servo rods push levers on the upper element, which hangs from a pin in each neck head, so the wing has no wires at all.</span></div>
+      <div><b>Ports</b><span>Two USB-C sockets in the plinth’s front wall: the charger’s (charging only) and the ESP32’s (uploading code and reading its log).</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-power">
+    <div class="sechead"><span class="label">Figure 1</span><h2 id="s-power">Where the power goes</h2></div>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 1000 420" role="img" aria-label="Power tree. The 18650 cell connects only to the TP4056 charger. The charger output goes through the latching power button to the battery rail, 3.5 to 4.2 volts. The battery rail feeds the ESP32 through a 1N5819 diode, the 13-LED light bar, the button ring LED, the 100k plus 100k divider into GPIO0, and the MT3608 boost converter. The boost makes a 5.0 volt rail that feeds a 1000 microfarad capacitor and, through the left and right dock connectors, the two servos.">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"></path></marker></defs>
+
+          <rect x="20" y="165" width="120" height="64" rx="4" class="box"></rect>
+          <text x="80" y="191" class="tb" text-anchor="middle">18650 cell</text>
+          <text x="80" y="208" class="tm" text-anchor="middle">Molicel P28A</text>
+          <text x="80" y="222" class="tm" text-anchor="middle">3.0–4.2 V</text>
+          <line x1="140" y1="197" x2="178" y2="197" class="wpwr" marker-end="url(#a1)"></line>
+          <text x="159" y="189" class="tp" text-anchor="middle">B+/B−</text>
+
+          <rect x="180" y="155" width="140" height="84" rx="4" class="box"></rect>
+          <text x="250" y="186" class="tb" text-anchor="middle">TP4056</text>
+          <text x="250" y="203" class="tm" text-anchor="middle">USB-C charger</text>
+          <text x="250" y="218" class="tm" text-anchor="middle">+ protection</text>
+          <line x1="250" y1="112" x2="250" y2="153" class="wink" marker-end="url(#a1)"></line>
+          <text x="250" y="104" class="tm" text-anchor="middle">USB-C 5 V in (charging)</text>
+          <line x1="320" y1="197" x2="358" y2="197" class="wpwr" marker-end="url(#a1)"></line>
+          <text x="339" y="189" class="tp" text-anchor="middle">OUT+</text>
+
+          <rect x="360" y="165" width="100" height="64" rx="4" class="box"></rect>
+          <text x="410" y="191" class="tb" text-anchor="middle">Power</text>
+          <text x="410" y="207" class="tb" text-anchor="middle">button</text>
+          <text x="410" y="222" class="tm" text-anchor="middle">latching</text>
+          <line x1="460" y1="197" x2="490" y2="197" class="wpwr"></line>
+
+          <line x1="490" y1="40" x2="490" y2="330" class="wrail"></line>
+          <text x="498" y="30" class="tpwr">VBAT · 3.5–4.2 V (switched)</text>
+
+          <!-- VBAT branches -->
+          <line x1="490" y1="65" x2="515" y2="65" class="wpwr"></line>
+          <polygon points="515,57 515,73 530,65" class="solid"></polygon>
+          <line x1="530" y1="57" x2="530" y2="73" class="wink"></line>
+          <line x1="530" y1="65" x2="560" y2="65" class="wpwr"></line>
+          <text x="522" y="88" class="tp" text-anchor="middle">1N5819</text>
+          <rect x="560" y="42" width="170" height="46" rx="4" class="box"></rect>
+          <text x="645" y="62" class="tb" text-anchor="middle">ESP32-C3 · 5V pin</text>
+          <text x="645" y="78" class="tm" text-anchor="middle">makes its own 3.3 V</text>
+          <line x1="730" y1="65" x2="770" y2="65" class="wv33"></line>
+          <text x="776" y="61" class="tv33">3V3 → knob,</text>
+          <text x="776" y="76" class="tv33">ID pull-up</text>
+
+          <line x1="490" y1="125" x2="560" y2="125" class="wpwr"></line>
+          <rect x="560" y="106" width="170" height="38" rx="4" class="box"></rect>
+          <text x="645" y="130" class="tb" text-anchor="middle">Light bar (13 LEDs)</text>
+
+          <line x1="490" y1="175" x2="560" y2="175" class="wpwr"></line>
+          <rect x="560" y="156" width="170" height="38" rx="4" class="box"></rect>
+          <text x="645" y="180" class="tb" text-anchor="middle">Button ring LED</text>
+
+          <line x1="490" y1="225" x2="560" y2="225" class="wpwr"></line>
+          <rect x="560" y="206" width="170" height="38" rx="4" class="box"></rect>
+          <text x="645" y="230" class="tb" text-anchor="middle">100k + 100k → GPIO0</text>
+
+          <line x1="490" y1="300" x2="560" y2="300" class="wpwr"></line>
+          <text x="525" y="292" class="tp" text-anchor="middle">~0.6 A</text>
+          <rect x="560" y="270" width="150" height="60" rx="4" class="box"></rect>
+          <text x="635" y="296" class="tb" text-anchor="middle">MT3608 boost</text>
+          <text x="635" y="313" class="tm" text-anchor="middle">set to 5.0 V first</text>
+          <line x1="710" y1="300" x2="760" y2="300" class="wv6"></line>
+
+          <line x1="760" y1="250" x2="760" y2="400" class="wv6rail"></line>
+          <text x="768" y="244" class="tv6">V5 · 5.0 V</text>
+
+          <line x1="760" y1="275" x2="800" y2="275" class="wv6"></line>
+          <line x1="800" y1="263" x2="800" y2="287" class="wink"></line>
+          <line x1="808" y1="263" x2="808" y2="287" class="wink"></line>
+          <text x="818" y="279" class="tp">1000 µF 16 V</text>
+
+          <line x1="760" y1="330" x2="790" y2="330" class="wv6"></line>
+          <rect x="790" y="310" width="190" height="40" rx="4" class="box"></rect>
+          <text x="885" y="327" class="tb" text-anchor="middle">Left dock connector</text>
+          <text x="885" y="342" class="tm" text-anchor="middle">→ left servo (~0.2 A moving)</text>
+
+          <line x1="760" y1="382" x2="790" y2="382" class="wv6"></line>
+          <rect x="790" y="362" width="190" height="40" rx="4" class="box"></rect>
+          <text x="885" y="379" class="tb" text-anchor="middle">Right dock connector</text>
+          <text x="885" y="394" class="tm" text-anchor="middle">→ right servo (~0.2 A moving)</text>
+
+          <circle cx="490" cy="65" r="4" class="dpwr"></circle>
+          <circle cx="490" cy="125" r="4" class="dpwr"></circle>
+          <circle cx="490" cy="175" r="4" class="dpwr"></circle>
+          <circle cx="490" cy="225" r="4" class="dpwr"></circle>
+          <circle cx="490" cy="197" r="4" class="dpwr"></circle>
+          <circle cx="760" cy="275" r="4" class="dv6"></circle>
+          <circle cx="760" cy="330" r="4" class="dv6"></circle>
+          <circle cx="760" cy="300" r="4" class="dv6"></circle>
+
+          <text x="20" y="300" class="tm">Every ground joins at the TP4056’s OUT− pad.</text>
+          <text x="20" y="316" class="tm">The cell’s B− goes to the charger and nowhere else.</text>
+        </svg>
+      </div>
+      <figcaption>The battery only ever touches the charger. After the power button, one rail feeds everything that is happy at battery voltage. The boost board makes a separate 5 V rail for the two servos, which are the only parts that need it. The ESP32 drives them straight from its 3.3 V pins, so there is no level shifter and no second regulator.</figcaption>
+      <div class="keys" aria-hidden="true">
+        <span><i style="background: var(--pwr)"></i>battery rail (3.5–4.2 V)</span>
+        <span><i style="background: var(--v6)"></i>5.0 V rail</span>
+        <span><i style="background: var(--v33)"></i>3.3 V from the ESP32</span>
+      </div>
+    </figure>
+  </section>
+
+  <section aria-labelledby="s-signal">
+    <div class="sechead"><span class="label">Figure 2</span><h2 id="s-signal">Which pin talks to what</h2></div>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 1000 520" role="img" aria-label="Signal wiring. GPIO3 goes through a 1k resistor to the left dock connector's signal pin and the left servo. GPIO6 goes through a 1k resistor to the right dock connector's signal pin and the right servo. Both connectors also carry 5 volts and ground. The left connector's ID pin returns to GPIO4, which has a 10k pull-up to 3.3 volts; the left neck foot holds a 10k ID resistor to ground. GPIO1 reads the knob's middle pin; the knob sits between 3.3 volts, through a 4.7k resistor, and ground. GPIO10 drives the light bar's data input through 330 ohms. GPIO5 reads the latching airbrake button, which closes to ground; its red LED ring runs from 3.3 volts to the same pin. GPIO0 reads the battery divider.">
+          <!-- ESP32 -->
+          <rect x="250" y="30" width="190" height="470" rx="6" class="box"></rect>
+          <text x="345" y="240" class="tt" text-anchor="middle">ESP32-C3</text>
+          <text x="345" y="258" class="tm" text-anchor="middle">SuperMini</text>
+          <text x="258" y="104" class="tp">GPIO0 ADC</text>
+          <text x="258" y="484" class="tp">GND</text>
+          <text x="432" y="76" class="tp" text-anchor="end">GPIO3</text>
+          <text x="432" y="132" class="tp" text-anchor="end">GPIO4 ADC</text>
+          <text x="432" y="226" class="tp" text-anchor="end">GPIO6</text>
+          <text x="432" y="319" class="tp" text-anchor="end">GPIO1 ADC</text>
+          <text x="432" y="369" class="tp" text-anchor="end">3V3</text>
+          <text x="432" y="424" class="tp" text-anchor="end">GPIO10</text>
+          <text x="432" y="469" class="tp" text-anchor="end">GPIO5</text>
+
+          <!-- divider in -->
+          <line x1="130" y1="100" x2="250" y2="100" class="wsig"></line>
+          <text x="20" y="96" class="tp">VBAT ÷ 2</text>
+          <text x="20" y="111" class="tm">from the divider</text>
+
+          <!-- left dock -->
+          <line x1="440" y1="72" x2="560" y2="72" class="wsig"></line>
+          <rect x="560" y="65" width="40" height="14" class="part"></rect>
+          <text x="580" y="60" class="tp" text-anchor="middle">1k</text>
+          <line x1="600" y1="72" x2="700" y2="72" class="wsig"></line>
+          <text x="650" y="66" class="tsig" text-anchor="middle">3.3 V pulses</text>
+          <rect x="700" y="30" width="56" height="124" rx="4" class="box"></rect>
+          <text x="728" y="22" class="tp" text-anchor="middle">left dock</text>
+          <text x="708" y="51" class="tp">5V</text>
+          <text x="708" y="76" class="tp">SIG</text>
+          <text x="708" y="104" class="tp">GND</text>
+          <text x="708" y="132" class="tp">ID</text>
+          <line x1="664" y1="47" x2="700" y2="47" class="wv6"></line>
+          <text x="660" y="51" class="tv6" text-anchor="end">V5</text>
+          <line x1="672" y1="100" x2="700" y2="100" class="wgnd"></line>
+          <text x="668" y="104" class="tp" text-anchor="end">GND</text>
+
+          <rect x="784" y="14" width="202" height="176" rx="6" class="boxd"></rect>
+          <text x="885" y="182" class="tm" text-anchor="middle">left neck</text>
+          <rect x="798" y="28" width="174" height="84" rx="4" class="box"></rect>
+          <text x="885" y="52" class="tb" text-anchor="middle">Left linear servo</text>
+          <text x="885" y="68" class="tm" text-anchor="middle">in the neck head · 1.5 g</text>
+          <text x="885" y="84" class="tm" text-anchor="middle">DRS 1759 · brake 1244 µs</text>
+          <line x1="756" y1="47" x2="798" y2="47" class="wv6"></line>
+          <line x1="756" y1="72" x2="798" y2="72" class="wsig"></line>
+          <line x1="756" y1="100" x2="798" y2="100" class="wgnd"></line>
+          <line x1="756" y1="128" x2="850" y2="128" class="wsig"></line>
+          <rect x="850" y="121" width="40" height="14" class="part"></rect>
+          <text x="870" y="152" class="tp" text-anchor="middle">10k ID</text>
+          <line x1="890" y1="128" x2="930" y2="128" class="wgnd"></line>
+          <text x="934" y="132" class="tp">GND</text>
+
+          <!-- ID back to GPIO4 with pull-up -->
+          <line x1="440" y1="128" x2="700" y2="128" class="wsig"></line>
+          <text x="570" y="121" class="tsig" text-anchor="middle">1.65 V = GT3 RS · 3.3 V = no neck</text>
+          <line x1="500" y1="128" x2="500" y2="138" class="wv33"></line>
+          <rect x="493" y="138" width="14" height="30" class="part"></rect>
+          <text x="512" y="158" class="tp">10k</text>
+          <line x1="500" y1="168" x2="500" y2="176" class="wv33"></line>
+          <text x="500" y="190" class="tv33" text-anchor="middle">3V3</text>
+
+          <!-- right dock -->
+          <line x1="440" y1="222" x2="560" y2="222" class="wsig"></line>
+          <rect x="560" y="215" width="40" height="14" class="part"></rect>
+          <text x="580" y="210" class="tp" text-anchor="middle">1k</text>
+          <line x1="600" y1="222" x2="700" y2="222" class="wsig"></line>
+          <rect x="700" y="196" width="56" height="96" rx="4" class="box"></rect>
+          <text x="728" y="189" class="tp" text-anchor="middle">right dock</text>
+          <text x="708" y="214" class="tp">5V</text>
+          <text x="708" y="236" class="tp">SIG</text>
+          <text x="708" y="258" class="tp">GND</text>
+          <text x="708" y="280" class="tp">—</text>
+          <line x1="664" y1="210" x2="700" y2="210" class="wv6"></line>
+          <text x="660" y="207" class="tv6" text-anchor="end">V5</text>
+          <line x1="672" y1="254" x2="700" y2="254" class="wgnd"></line>
+          <text x="668" y="258" class="tp" text-anchor="end">GND</text>
+
+          <rect x="784" y="200" width="202" height="100" rx="6" class="boxd"></rect>
+          <text x="885" y="292" class="tm" text-anchor="middle">right neck</text>
+          <rect x="798" y="208" width="174" height="64" rx="4" class="box"></rect>
+          <text x="885" y="230" class="tb" text-anchor="middle">Right linear servo</text>
+          <text x="885" y="246" class="tm" text-anchor="middle">turned round: pulses mirrored</text>
+          <text x="885" y="262" class="tm" text-anchor="middle">DRS 1241 · brake 1756 µs</text>
+          <line x1="756" y1="210" x2="798" y2="210" class="wv6"></line>
+          <line x1="756" y1="232" x2="798" y2="232" class="wsig"></line>
+          <line x1="756" y1="254" x2="798" y2="254" class="wgnd"></line>
+
+          <!-- knob -->
+          <line x1="440" y1="315" x2="740" y2="315" class="wsig"></line>
+          <text x="590" y="307" class="tsig" text-anchor="middle">0.06–2.15 V = DRS to airbrake</text>
+          <line x1="440" y1="365" x2="600" y2="365" class="wv33"></line>
+          <rect x="600" y="358" width="40" height="14" class="part"></rect>
+          <text x="620" y="353" class="tp" text-anchor="middle">4.7k</text>
+          <line x1="640" y1="365" x2="740" y2="365" class="wv33"></line>
+          <rect x="740" y="300" width="150" height="80" rx="4" class="box"></rect>
+          <text x="748" y="319" class="tp">middle</text>
+          <text x="748" y="369" class="tp">end</text>
+          <text x="845" y="336" class="tb" text-anchor="middle">Knob</text>
+          <text x="845" y="352" class="tm" text-anchor="middle">10k linear pot</text>
+          <line x1="890" y1="340" x2="930" y2="340" class="wgnd"></line>
+          <text x="934" y="344" class="tp">GND</text>
+
+          <!-- LEDs -->
+          <line x1="440" y1="420" x2="560" y2="420" class="wsig"></line>
+          <rect x="560" y="413" width="40" height="14" class="part"></rect>
+          <text x="580" y="408" class="tp" text-anchor="middle">330 Ω</text>
+          <line x1="600" y1="420" x2="740" y2="420" class="wsig"></line>
+          <rect x="740" y="400" width="190" height="40" rx="4" class="box"></rect>
+          <text x="748" y="424" class="tp">DIN</text>
+          <text x="850" y="424" class="tb" text-anchor="middle">Light bar × 13</text>
+
+          <!-- airbrake button -->
+          <line x1="440" y1="465" x2="740" y2="465" class="wsig"></line>
+          <text x="590" y="457" class="tsig" text-anchor="middle">input, internal pull-up</text>
+          <rect x="740" y="449" width="150" height="34" rx="4" class="box"></rect>
+          <text x="815" y="471" class="tb" text-anchor="middle">Airbrake button</text>
+          <line x1="890" y1="465" x2="930" y2="465" class="wgnd"></line>
+          <text x="934" y="469" class="tp">GND</text>
+
+          <line x1="250" y1="480" x2="210" y2="480" class="wgnd"></line>
+          <text x="204" y="484" class="tp" text-anchor="end">GND</text>
+
+          <circle cx="500" cy="128" r="4" class="dsig"></circle>
+        </svg>
+      </div>
+      <figcaption>Everything talks to the ESP32 at 3.3 V directly; the servos accept 3.3 V pulses even though they run from 5 V. Each servo signal has a 1k resistor in series, so a pin can’t be hurt if the magnets touch the wrong pad for a moment while a neck goes on. Only the left neck carries the ID resistor: with it and the base’s 10k pull-up, the pin reads about 1.65 V. With the left neck off it reads the full 3.3 V and both servos stop. The right dock’s fourth pin is spare.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="s-conn">
+    <div class="sechead"><span class="label">Base to necks</span><h2 id="s-conn">Magnetic connector pinout</h2></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Pin</th><th>Signal</th><th>Base side (lid)</th><th>Neck side (foot)</th><th>Peak current</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">1</td><td>5V</td><td>V5 rail</td><td>Servo red</td><td class="num">~0.2 A while moving (estimate)</td></tr>
+          <tr><td class="mono">2</td><td>SIG</td><td>1k from GPIO3 (left) or GPIO6 (right)</td><td>Servo signal (white or yellow)</td><td class="num">&lt; 1 mA</td></tr>
+          <tr><td class="mono">3</td><td>GND</td><td>Common ground</td><td>Servo black or brown; the ID resistor (left)</td><td class="num">~0.2 A</td></tr>
+          <tr><td class="mono">4</td><td>ID</td><td>Left: GPIO4 + 10k pull-up to 3V3. Right: not connected</td><td>Left: 10k to GND. Right: nothing</td><td class="num">&lt; 1 mA</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The two docks use the same keyed 4-pin magnetic pogo connector (the magnets only attach one way round), rated at 1 A or more per pin. In each dock the flat-pad half sits flush in the lid’s connector pocket and the spring-pin half sits in the neck’s foot. The four wires run up the channel inside the neck to the servo, whose own lead is cut short and soldered on. Magnets only make the contact: two M3 screws into the plinth’s dock pillars hold each neck. Lift necks off with the power off; with a neck off, the pads in the lid are live while the power is on.</p>
+  </section>
+
+  <section aria-labelledby="s-pins">
+    <div class="sechead"><span class="label">Firmware reference</span><h2 id="s-pins">Pin map</h2></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Pin</th><th>Connects to</th><th>Mode</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">GPIO0</td><td>Battery divider midpoint</td><td>Analog in</td><td>ADC1. Reads 1.75–2.1 V for a 3.5–4.2 V cell.</td></tr>
+          <tr><td class="mono">GPIO1</td><td>Knob middle pin</td><td>Analog in</td><td>ADC1. 3V3 → 4.7k → knob → GND keeps it under 2.25 V, inside the ADC’s range.</td></tr>
+          <tr class="new"><td class="mono">GPIO3</td><td>1k → left dock pin 2 → left servo</td><td>PWM out, 50 Hz</td><td>1759 µs at DRS, 1244 µs at the airbrake, until calibrated (master dimensions v2.0).</td></tr>
+          <tr><td class="mono">GPIO4</td><td>Wing ID (left dock pin 4)</td><td>Analog in</td><td>ADC1. 10k pull-up to 3V3 plus 100 nF to GND.</td></tr>
+          <tr><td class="mono">GPIO5</td><td>Airbrake button → GND</td><td>Input, pull-up</td><td>LOW while the button is pressed in. Its red ring LED goes from 3V3 to this pin. Debounced in code.</td></tr>
+          <tr class="new"><td class="mono">GPIO6</td><td>1k → right dock pin 2 → right servo</td><td>PWM out, 50 Hz</td><td>1241 µs at DRS, 1756 µs at the airbrake: mirrored, because this servo is turned round.</td></tr>
+          <tr class="new"><td class="mono">GPIO10</td><td>330 Ω → light bar DIN</td><td>Data out</td><td>13 LEDs. 3.3 V data is enough while they run from the battery rail.</td></tr>
+          <tr><td class="mono">5V</td><td>VBAT through the 1N5819</td><td>Power in</td><td>The board’s regulator makes 3.3 V from it.</td></tr>
+          <tr><td class="mono">3V3</td><td>Knob (through 4.7k), ID pull-up</td><td>Power out</td><td>Under 1 mA in total.</td></tr>
+          <tr><td class="mono">Avoid</td><td>GPIO2, GPIO8, GPIO9</td><td></td><td>Boot pins. GPIO8 is the onboard LED, GPIO9 the BOOT button.</td></tr>
+          <tr><td class="mono">Spare</td><td>GPIO7, GPIO20, GPIO21</td><td></td><td>Free for later additions, such as endplate LEDs.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-budget">
+    <div class="sechead"><span class="label">Battery life</span><h2 id="s-budget">Power budget</h2></div>
+    <div class="two">
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Part</th><th>Draw from the battery</th></tr></thead>
+          <tbody>
+            <tr><td>ESP32-C3, Wi-Fi off</td><td class="num">~20 mA</td></tr>
+            <tr><td>Knob (10k + 4.7k across 3.3 V)</td><td class="num">~0.2 mA</td></tr>
+            <tr class="new"><td>13-LED light bar at 15% (each LED uses ~1 mA even when dark)</td><td class="num">13–30 mA</td></tr>
+            <tr><td>Power-button ring LED</td><td class="num">5–10 mA</td></tr>
+            <tr><td>MT3608 boost, idling</td><td class="num">2–4 mA</td></tr>
+            <tr class="new"><td>Two servos, holding still</td><td class="num">10–20 mA (estimate)</td></tr>
+            <tr class="total"><td>Total, switched on</td><td class="num">~50–85 mA</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: grid; gap: 10px;">
+        <p><b>About 35–55 hours of switched-on time</b> per charge from the 2800 mAh cell. A full charge takes about 3 hours.</p>
+        <p>While the wing moves, the two servos together pull up to about 0.4 A at 5 V. That’s roughly 0.6 A from the battery through the boost, for a third of a second per move. The cell, the charger’s protection (trips at about 3 A) and 26 AWG wire all handle that easily.</p>
+        <p>The servos’ currents are estimates: they’re too small to come with a datasheet. Stage 7 measures them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-rules">
+    <div class="sechead"><span class="label">Read before soldering</span><h2 id="s-rules">Rules that prevent damage</h2></div>
+    <ol class="rules">
+      <li><span class="n">1</span><div><b>All grounds go to the charger’s OUT−, never to B−.</b> B− is the raw battery, and wiring to it skips the protection.</div></li>
+      <li><span class="n">2</span><div><b>Set the boost to 5.0 V before connecting anything to its output.</b> MT3608 boards ship set to random voltages, sometimes over 20 V, and the servos take 6 V at most. Power it with nothing attached, turn the small screw on the blue trimmer until the multimeter reads 5.0 V, and only then wire the docks.</div></li>
+      <li><span class="n">3</span><div><b>Measure before you connect.</b> Check each rail’s voltage and polarity with the multimeter every time before plugging a board in.</div></li>
+      <li><span class="n">4</span><div><b>Treat the cell with respect.</b> Always keep it in its holder, never let metal touch both ends, and never carry it loose in a pocket or bag.</div></li>
+      <li><span class="n">5</span><div><b>Charge with the power button off, and lift the necks off with the power off.</b></div></li>
+      <li><span class="n">6</span><div><b>Plugging into the laptop is safe.</b> The diode stops the ESP32’s USB 5 V flowing back into the battery. Press the power button on too if you want the servos and the light bar to work while plugged in.</div></li>
+      <li><span class="n">7</span><div><b>The airbrake button’s LED goes to 3V3, never to 5 V or the battery rail.</b> Its other end is on GPIO5, so anything above 3.3 V there would reach the pin.</div></li>
+      <li><span class="n">8</span><div><b>Don’t push the upper element by hand.</b> The servos hold it through tiny plastic gears that strip easily. Move it with the knob, and calibrate with the knob too.</div></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="s-firmware">
+    <div class="sechead"><span class="label">What the code does</span><h2 id="s-firmware">Firmware behaviour</h2></div>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 980 250" role="img" aria-label="Firmware states. Power on leads to a 1.5 second light-bar self-test, then a wing check and 2 second battery gauge, then Running, where the upper element follows the knob and the airbrake button forces the airbrake. Holding the button in during the self-test enters Test and calibrate mode, which sets four ends. If the left neck is missing, the firmware goes to No wing and turns the servos off. From Running, below 3.5 volts it enters Low battery; below 3.3 volts it goes Critical, parks the wing in DRS, turns the LEDs off and sleeps.">
+          <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"></path></marker></defs>
+          <rect x="20" y="40" width="110" height="56" rx="28" class="box"></rect>
+          <text x="75" y="73" class="tb" text-anchor="middle">Power on</text>
+          <rect x="165" y="40" width="140" height="56" rx="4" class="box"></rect>
+          <text x="235" y="64" class="tb" text-anchor="middle">Light-bar self-test</text>
+          <text x="235" y="81" class="tm" text-anchor="middle">1.5 s, wing holds</text>
+          <rect x="340" y="40" width="170" height="56" rx="4" class="box"></rect>
+          <text x="425" y="64" class="tb" text-anchor="middle">Wing check + battery</text>
+          <text x="425" y="81" class="tm" text-anchor="middle">read ID, 2 s green bar</text>
+          <rect x="550" y="30" width="190" height="76" rx="4" class="box" style="stroke-width: 2.5"></rect>
+          <text x="645" y="56" class="tb" text-anchor="middle">Running</text>
+          <text x="645" y="74" class="tm" text-anchor="middle">knob → −4° to 30°</text>
+          <text x="645" y="90" class="tm" text-anchor="middle">button in → airbrake</text>
+          <rect x="790" y="40" width="170" height="56" rx="4" class="box"></rect>
+          <text x="875" y="64" class="tb" text-anchor="middle">Low battery</text>
+          <text x="875" y="81" class="tm" text-anchor="middle">amber blink, keeps going</text>
+          <rect x="165" y="165" width="140" height="56" rx="4" class="box"></rect>
+          <text x="235" y="189" class="tb" text-anchor="middle">Test + calibrate</text>
+          <text x="235" y="206" class="tm" text-anchor="middle">4 ends: L/R × DRS/brake</text>
+          <rect x="360" y="165" width="150" height="56" rx="4" class="box"></rect>
+          <text x="435" y="189" class="tb" text-anchor="middle">No wing</text>
+          <text x="435" y="206" class="tm" text-anchor="middle">servos off, centre LED blue</text>
+          <rect x="790" y="165" width="170" height="56" rx="4" class="box"></rect>
+          <text x="875" y="189" class="tb" text-anchor="middle">Critical</text>
+          <text x="875" y="206" class="tm" text-anchor="middle">park in DRS, LEDs off, sleep</text>
+          <line x1="130" y1="68" x2="163" y2="68" class="wink" marker-end="url(#a3)"></line>
+          <line x1="305" y1="68" x2="338" y2="68" class="wink" marker-end="url(#a3)"></line>
+          <line x1="510" y1="68" x2="548" y2="68" class="wink" marker-end="url(#a3)"></line>
+          <line x1="740" y1="68" x2="788" y2="68" class="wink" marker-end="url(#a3)"></line>
+          <text x="764" y="60" class="tp" text-anchor="middle">&lt;3.5 V</text>
+          <line x1="875" y1="96" x2="875" y2="163" class="wink" marker-end="url(#a3)"></line>
+          <text x="883" y="134" class="tp">&lt;3.3 V</text>
+          <line x1="235" y1="96" x2="235" y2="163" class="wink" marker-end="url(#a3)"></line>
+          <text x="243" y="124" class="tp">button held in</text>
+          <text x="243" y="138" class="tp">at power-up</text>
+          <line x1="435" y1="96" x2="435" y2="163" class="wink" marker-end="url(#a3)"></line>
+          <text x="443" y="134" class="tp">ID reads 3.3 V</text>
+          <path d="M 510 193 C 560 193, 600 150, 610 108" class="wink" marker-end="url(#a3)"></path>
+          <text x="560" y="150" class="tp">necks docked</text>
+        </svg>
+      </div>
+      <figcaption>Every change of state prints a line to the USB log. The ID is checked again every 2 seconds, so docking the necks while the base is on is picked up without a restart. Doing it with the power off is still the rule.</figcaption>
+    </figure>
+    <ul class="plain">
+      <li><b>Tools:</b> Arduino C++ in Arduino IDE 2, with the Espressif ESP32 board package and ESP32Servo (which sends exact pulse widths) and Adafruit NeoPixel. Settings that need to survive a restart go in the built-in Preferences storage.</li>
+      <li><b>Servos:</b> 50 Hz pulses from the linkage geometry: the left servo gets 1759 µs at DRS and 1244 µs at the airbrake, and the right one the mirror image, because it’s turned round. The code keeps one position, from DRS to airbrake, and works out each servo’s pulse from it, so the two sides can’t drift apart. Moves are eased over about 0.35 s.</li>
+      <li><b>Calibration:</b> printed parts never land exactly on the drawing. In test mode, the button picks the end (out = DRS, in = airbrake) and both servos go there; three presses pick the other servo. Turning the knob trims that servo’s end, up to ±6°, and it saves itself 2 s after you stop. A printed angle gauge makes this precise, and matching the two sides stops the upper element twisting.</li>
+      <li><b>No duty-cycle limit:</b> the PQ12 needed one; these servos can move as often as you like.</li>
+      <li><b>Wing ID:</b> about 3.3 V means the left neck is off; about 1.65 V means the GT3 RS replica. Other resistor values are free for future wings.</li>
+      <li><b>Button and knob:</b> the button has a 30 ms debounce. The knob is smoothed and moves the wing in 1% steps, so electrical noise never makes the servos twitch. Turning the knob also stops the demo loop.</li>
+      <li><b>Light bar:</b> the wing’s position grows from the centre outward, violet from the knob and red from the button. A breathing centre LED means parked in DRS; a blinking blue one means no wing.</li>
+      <li><b>Tuning:</b> pulse ranges, speed, the knob’s range and LED brightness are named settings in config.h.</li>
+    </ul>
+    <p class="note">The firmware compiles for the ESP32-C3 and runs in Wokwi, a free browser-based ESP32 simulator. Wokwi has no linear servos, but two hobby servos there take the same pulses and swing opposite ways, so the timing and state logic can be checked before any parts arrive.</p>
+  </section>
+
+  <section aria-labelledby="s-build">
+    <div class="sechead"><span class="label">Build order</span><h2 id="s-build">Build and test, one part at a time</h2></div>
+    <p>Each stage adds one part and has its own small test, so if a stage fails the problem is in the last thing you added. Stages 1–4 run from the laptop’s USB with no battery involved.</p>
+    <p class="progress" id="progress" aria-live="polite">0 of 11 stages done</p>
+    <ol class="stages" id="stages">
+      <li class="stage"><input type="checkbox" id="v2st0" aria-labelledby="v2h0"><div class="body"><div class="head"><span class="num">Stage 0</span><h3 id="v2h0">Set up and first soldering</h3></div><p>Install Arduino IDE 2, the ESP32 board package and the libraries. Board: “ESP32C3 Dev Module”, with “USB CDC On Boot” enabled. Solder header pins onto the ESP32 as practice joints, the normal way: long ends down, black plastic strips underneath. Leave the strips on: the base is drawn for that 11 mm stack, so the ESP32’s USB-C meets its opening.</p><p class="pass">Pass: the ESP32 appears as a COM port when plugged in.</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st1" aria-labelledby="v2h1"><div class="body"><div class="head"><span class="num">Stage 1</span><h3 id="v2h1">Blink and log</h3></div><p>Upload a sketch that blinks the onboard LED and prints to the Serial Monitor.</p><p class="pass">Pass: the LED blinks and text appears in the monitor.</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st2" aria-labelledby="v2h2"><div class="body"><div class="head"><span class="num">Stage 2</span><h3 id="v2h2">Light bar</h3></div><p>Cut 13 LEDs (217 mm) from the strip, cutting across the copper pads, and solder 3 wires to the input end (the arrows point away from it). Then cut it again after the 2nd and the 11th LED, and join the three pieces with three 2 cm wires across each cut (+5V to +5V, Do to Din, GND to GND): a strip can’t bend sideways, so the two end pieces tilt down with the lid. On the bench, power them from the ESP32’s 5V pin (USB) and upload the full firmware.</p><p class="pass">Pass: all 13 LEDs grow from the centre in red, green and blue, then the battery gauge shows cyan (USB power).</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st3" aria-labelledby="v2h3"><div class="body"><div class="head"><span class="num">Stage 3</span><h3 id="v2h3">Airbrake button</h3></div><p>Find the button’s C and NO pins with the continuity beep (they connect while it’s pressed in), and its two LED pins (marked + and −). Solder C to GND and NO to GPIO5, LED+ to 3V3, and a short jumper from LED− to NO, so the ring lights while the button is in. Never take the LED to 5 V: it would put 5 V on GPIO5.</p><p class="pass">Pass: the log prints ON and OFF exactly once per press, and the ring lights while the button is in.</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st4" aria-labelledby="v2h4"><div class="body"><div class="head"><span class="num">Stage 4</span><h3 id="v2h4">Knob</h3></div><p>Wire 3V3 → 4.7k → one outer leg of the potentiometer, the other outer leg → GND, and the middle leg → GPIO1. Type <code>s</code> with the knob fully left, then fully right.</p><p class="pass">Pass: the status line reads roughly 60 mV and 2150 mV at the two ends. Put your two readings into KNOB_MIN_MV and KNOB_MAX_MV.</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st5" aria-labelledby="v2h5"><div class="body"><div class="head"><span class="num">Stage 5</span><h3 id="v2h5">Battery side, on its own</h3></div><p>With the ESP32 disconnected: cell in holder → charger → power button. Measure the rail with the button on and off, then charge over USB-C. Add the diode and the divider and measure again.</p><p class="pass">Pass: 3.5–4.2 V on the rail when on, 0 V when off, the charge LED changes when full, and the divider reads half the rail.</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st6" aria-labelledby="v2h6"><div class="body"><div class="head"><span class="num">Stage 6</span><h3 id="v2h6">5 V rail, still nothing attached</h3></div><p>Connect the MT3608 input to the battery rail. With no load, turn its trimmer until the output reads 5.0 V. Add the 1000 µF capacitor (stripe to ground) and measure again.</p><p class="pass">Pass: 4.9–5.1 V on V5, steady for a minute.</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st7" aria-labelledby="v2h7"><div class="body"><div class="head"><span class="num">Stage 7</span><h3 id="v2h7">Servos on the bench</h3></div><p>Set <code>REQUIRE_WING_ID = false</code> in config.h. Wire GPIO3 → 1k → the left servo’s signal wire and GPIO6 → 1k → the right one’s, with V5 and GND to their red and black wires. Turn the knob slowly end to end. Put the multimeter in series with V5 to measure the current, still and moving.</p><p class="pass">Pass: both sliders move smoothly about 4 mm in opposite directions, the ESP32 never resets, and the currents are noted in the log book.</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st8" aria-labelledby="v2h8"><div class="body"><div class="head"><span class="num">Stage 8</span><h3 id="v2h8">Dock connectors and wing ID</h3></div><p>Put a magnetic connector in each neck’s path, wired as in the pinout table, with the 10k ID resistor on the left neck’s side. Set <code>REQUIRE_WING_ID</code> back to <code>true</code>.</p><p class="pass">Pass: with the left neck docked the log reads about 1.65 V and “GT3 RS replica”; undocked, it reads about 3.3 V and “no wing”, and both servos stop.</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st9" aria-labelledby="v2h9"><div class="body"><div class="head"><span class="num">Stage 9</span><h3 id="v2h9">Everything on battery, then calibrate</h3></div><p>Mount the servos in the necks’ bays and screw the covers on, fit the push rods and the wing, and run test-and-calibrate mode for all four ends with the printed angle gauge.</p><p class="pass">Pass: every light-bar state appears, the knob sweeps the upper element smoothly from −4° to 30°, the airbrake button snaps it to the airbrake, and both ends of the upper element sit at the same angle.</p></div></li>
+      <li class="stage"><input type="checkbox" id="v2st10" aria-labelledby="v2h10"><div class="body"><div class="head"><span class="num">Stage 10</span><h3 id="v2h10">Permanent build</h3></div><p>Snap the perfboard’s front row of holes off (score along the row on both sides and bend), so the ESP32 can reach the front wall. Move the circuit onto it, with the ESP32’s sockets in the 2nd and 8th hole columns from the left, and the off-board wires on straight header pins with 1-pin Dupont plugs cut from the jumper wires (solder the silicone wire to the stub and heat-shrink it). Slide the board into its guides from the back until it touches the front wall; slide the charger into its own guides the same way. Stick the three LED-strip pieces in the diffuser’s channel (LEDs facing out), glue the diffuser behind the notch, and fit the controls in the side walls. Run the wires through the clips. Then the lid: four side screws and the four neck screws.</p><p class="pass">Pass: both USB-C cables plug in fully from outside, and stage 9’s checks still pass with the lid screwed down.</p></div></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="s-parts">
+    <div class="sechead"><span class="label">“Buy this” checked 20 Oct 2026 · backups 13 Oct · prices in CAD before tax</span><h2 id="s-parts">Shopping list</h2></div>
+    <p>Everything for one complete replica build, with a backup for each part in case the first one sells out. Rows marked <b>new</b> are new for the replica. Nothing has been ordered. Recheck stock on the day you order: several items show only a few left.</p>
+    <div class="tablewrap">
+      <table class="shop">
+        <thead><tr><th>Part</th><th>Buy this</th><th>Backup</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr class="grp"><th colspan="4">Electronics</th></tr>
+          <tr><td>Microcontroller</td><td><a href="https://www.amazon.ca/dp/B0GQM4SRS3">ESP32-C3 SuperMini, 4-pack</a><br><span class="sub">$30.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B0B94JZ2YF">Seeed XIAO ESP32-C3</a><br><span class="sub">$31.06 · ships from Amazon US, ~2 weeks</span></td><td>The brain; spares for testing</td></tr>
+          <tr class="new"><td>Linear servos <span class="tag">new</span></td><td><a href="https://www.amazon.ca/dp/B0B5K1KKV1">1.5 g micro linear servos, 2 pcs (21.2 × 15.0 × 6.0 mm, 3.7–6 V)</a><br><span class="sub">$26.99 · arrives tomorrow, 10 left</span></td><td><a href="https://www.amazon.ca/dp/B0D2W1RQP4">1.5 g micro linear servos, a left and a right</a><br><span class="sub">$28.99 · arrives tomorrow, 10 left</span></td><td>One per neck. The pods are drawn for 21.4 × 15.2 × 6: measure one before printing them</td></tr>
+          <tr><td>Knob</td><td><a href="https://www.amazon.ca/dp/B07B64MWRF">B10K potentiometers + black aluminium knobs, 20 sets</a><br><span class="sub">$14.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B0C28DL3Z5">JZK B10K potentiometers with knobs, 10</a><br><span class="sub">$12.05 · Prime</span></td><td>16 mm body, M7 bushing (7 mm hole in the plinth’s right wall)</td></tr>
+          <tr class="new"><td>Airbrake button <span class="tag">new</span></td><td><a href="https://www.amazon.ca/dp/B07YJYDB6J">uxcell 12 mm latching, raised head, red 3–6 V LED ring</a><br><span class="sub">$13.99 · arrives tomorrow</span></td><td><a href="https://www.amazon.ca/dp/B0DTMZ8JSD">16 mm latching, red 3–6 V LED (choose “Red, 3-6VDC”)</a><br><span class="sub">$13.39 · Oct 29 – Nov 5. Needs the hole widened to 16.4 mm (switch_hole_d)</span></td><td>Airbrake, left wall, replacing the guarded switch: flush, and its ring lights while the airbrake is on</td></tr>
+          <tr><td>Power button</td><td><a href="https://www.amazon.ca/dp/B0HDHF9MC1">16 mm latching, 3–6 V power-symbol LED, blue</a><br><span class="sub">$9.39 · not Prime: Nov 2–12</span></td><td><a href="https://www.amazon.ca/dp/B07PXR5FZ4">Gebildet 16 mm latching, 2 pcs</a><br><span class="sub">$11.99 · Prime, but a 12 V ring: barely lights at battery voltage</span></td><td>On/off, right wall. Every Prime option has a 12 V ring</td></tr>
+          <tr class="new"><td>Light bar</td><td><a href="https://www.amazon.ca/dp/B0F5WWB9L3">BTF-LIGHTING WS2812B, 1 m, 60/m</a><br><span class="sub">$16.19 · arrives tomorrow</span></td><td><a href="https://www.amazon.ca/dp/B0CFTP3S41">WS2812B, 5 m, 60/m, black</a><br><span class="sub">$25.99 · Prime</span></td><td>Cut 13 LEDs (217 mm) for the slot across the back. The black 1 m strip from the last list now ships Nov 11–19</td></tr>
+          <tr><td>Charger</td><td><a href="https://www.amazon.ca/dp/B0CD7H3XD7">TP4056 USB-C with protection, 3 pcs</a><br><span class="sub">$9.50 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B0DYZGY96F">TP4056 USB-C, 10 pcs</a><br><span class="sub">$12.99 · Prime</span></td><td></td></tr>
+          <tr><td>18650 holder</td><td><a href="https://www.amazon.ca/dp/B0BZ4KKZBR">Single 18650 holders with leads, 5 pcs</a><br><span class="sub">$10.98 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B0CTFZYSQJ">18650 holders, 10 pcs</a><br><span class="sub">$9.99 · Prime</span></td><td></td></tr>
+          <tr><td>5 V boost</td><td><a href="https://www.amazon.ca/dp/B083DN28HW">DAOKI MT3608 boost, 5 pcs</a><br><span class="sub">$10.29 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B07RNBJK5F">Eiechip MT3608 boost</a><br><span class="sub">$18.69 · Prime</span></td><td>Set it to 5.0 V before connecting anything</td></tr>
+          <tr><td>Magnetic connector</td><td><a href="https://www.amazon.ca/dp/B0CPJJL2TC">Magnetic pogo pins, 4-pin, 2.54 mm, straight, 2 pairs</a><br><span class="sub">$18.99 · Prime; this link is the 4-pin version</span></td><td><a href="https://www.amazon.ca/dp/B0F5X3TKFH">Same, right-angle, 4-pin, 2 pairs</a><br><span class="sub">$15.99 · Prime</span></td><td>One pair in each neck’s foot. The lid pockets are drawn 14 × 6 × 2.5: measure one before printing</td></tr>
+          <tr><td>Diodes</td><td><a href="https://www.amazon.ca/dp/B0D69Q6HXG">Diode kit with 1N5819</a><br><span class="sub">$10.00 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B079KG1TN2">Chanzon 1N5819, 100 pcs</a><br><span class="sub">$8.59 · third-party seller, slow</span></td><td></td></tr>
+          <tr><td>1000 µF capacitors</td><td><a href="https://www.amazon.ca/dp/B0CMQBD1C3">1000 µF 16 V</a><br><span class="sub">$12.99 · Prime: Oct 28</span></td><td><a href="https://www.amazon.ca/dp/B0C1VBXCQM">Electrolytic capacitor kit</a><br><span class="sub">$18.99 · Prime</span></td><td>Steadies the 5 V rail when both servos start</td></tr>
+          <tr><td>Ceramic capacitors</td><td><a href="https://www.amazon.ca/dp/B0C1V8Q93P">24-value monolithic kit (has 100 nF)</a><br><span class="sub">$17.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B07P8N8BW9">BOJACK 15-value, 600 pcs</a><br><span class="sub">$21.99 · Prime</span></td><td>ID input</td></tr>
+          <tr><td>Resistors</td><td><a href="https://www.amazon.ca/dp/B0BTP6WYH1">25-value 1/4 W kit</a><br><span class="sub">$12.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B08FD1XVL6">BOJACK 25-value, 1000 pcs</a><br><span class="sub">$19.99 · Prime</span></td><td>Covers 330 Ω, 1k, 4.7k, 10k, 100k</td></tr>
+          <tr><td>Perfboard + headers</td><td><a href="https://www.amazon.ca/dp/B07PS4VCDD">Miuzei 71-pc prototype kit (boards, male and female headers, terminals)</a><br><span class="sub">$28.49 · Prime</span></td><td>BOJACK boards + Glarks headers (<a href="https://www.amazon.ca/dp/B091PZQ4W7">B091PZQ4W7</a>, <a href="https://www.amazon.ca/dp/B076GZXW3Z">B076GZXW3Z</a>)<br><span class="sub">$21.99 + $18.94 · Prime</span></td><td>The permanent board, with sockets</td></tr>
+          <tr><td>Breadboard</td><td><a href="https://www.amazon.ca/dp/B07JKKNDHK">DEYUE 3 × 830 + jumper wires</a><br><span class="sub">$24.99 · Prime</span></td><td>ELEGOO 3 × 830 + jumper wires (<a href="https://www.amazon.ca/dp/B01EV6LJ7G">B01EV6LJ7G</a>, <a href="https://www.amazon.ca/dp/B0BTT48V7P">B0BTT48V7P</a>)<br><span class="sub">$12.99 + $15.99 · Prime</span></td><td>Bench tests</td></tr>
+          <tr><td>Hookup wire</td><td><a href="https://www.amazon.ca/dp/B09Y872KTX">BOJACK 26 AWG silicone</a><br><span class="sub">$22.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B09Y89X5CV">BOJACK 28 AWG silicone</a><br><span class="sub">$22.99 · Prime</span></td><td>Four wires fit each neck’s 3 mm channel</td></tr>
+          <tr><td>Heat shrink</td><td><a href="https://www.amazon.ca/dp/B08XXGNJHG">ASHINER 580 pcs</a><br><span class="sub">$14.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B09957G2VF">Ginsco 730 pcs</a><br><span class="sub">$13.99 · Prime</span></td><td></td></tr>
+          <tr class="grp"><th colspan="4">Mechanical</th></tr>
+          <tr><td>2 mm carbon rod</td><td><a href="https://www.amazon.ca/dp/B0DYVJLRMF">MECCANIXITY 2 × 400 mm, 5 pcs</a><br><span class="sub">$18.69 · Prime</span></td><td>None in stock that clearly says 2 mm: the old backup’s listing now says both 1.5 and 2 mm</td><td>Main-element spar, 352 mm</td></tr>
+          <tr class="new"><td>1.5 mm steel rod <span class="tag">new</span></td><td><a href="https://www.amazon.ca/dp/B0CN7BLF67">304 stainless round rod, 1.5 × 400 mm, 10 pcs</a><br><span class="sub">$10.99 · Oct 23, only 1 left. One line of the listing says 1 mm: measure it when it arrives</span></td><td><a href="https://www.amazon.ca/dp/B0F9FR7P53">uxcell 1.5 × 350 mm stainless rod, 10 pcs</a><br><span class="sub">$14.99 · Oct 22, 2 left. Too short for one piece: use two that meet in the middle</span></td><td>The upper element’s hinge pin, 356 mm through both endplates</td></tr>
+          <tr class="new"><td>1 mm music wire <span class="tag">new</span></td><td><a href="https://www.amazon.ca/dp/B0CN9B6LG2">Spring steel piano wire, 1 mm, 1 m</a><br><span class="sub">$11.99 · arrives tomorrow</span></td><td><a href="https://www.amazon.ca/dp/B0C9WXGNFJ">Yibuy piano wire, 1 mm, 1 m</a><br><span class="sub">$12.99 · arrives tomorrow, 6 left</span></td><td>The two push rods (27 mm each, with a bend at each end). It’s hard: cut it at the root of the side cutters</td></tr>
+          <tr><td>Screws</td><td><a href="https://www.amazon.ca/dp/B06Y38TG8P">M2/M3 socket cap kit, 420 pcs</a><br><span class="sub">$17.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B0CHYG8GG7">M2–M5 kit, 1415 pcs</a><br><span class="sub">$27.99 · Prime</span></td><td>M3 for the neck docks and the 4 lid side screws (M3 × 8), M2 for the pods. The iron kit’s inserts cover the 8 needed</td></tr>
+          <tr class="new"><td>Glue <span class="tag">new</span></td><td><a href="https://www.amazon.ca/dp/B0BZ9YWN35">Gorilla Super Glue Gel</a><br><span class="sub">$9.34 · arrives tomorrow</span></td><td><a href="https://www.amazon.ca/dp/B07W6C9R4K">Gorilla Epoxy, clear, gap filling</a><br><span class="sub">$9.97 · arrives tomorrow</span></td><td>Neck halves, and every plan B joint. Epoxy is better where a gap needs filling</td></tr>
+          <tr class="grp"><th colspan="4">Tools</th></tr>
+          <tr><td>Iron + heat-set inserts</td><td><a href="https://www.amazon.ca/dp/B0F9WDPG6S">Preciva soldering iron + M3 inserts kit</a><br><span class="sub">$35.99 · Prime</span></td><td>80 W iron + HANGLIFE M3 inserts (<a href="https://www.amazon.ca/dp/B097XX76V4">B097XX76V4</a>, <a href="https://www.amazon.ca/dp/B0CS6VZYL8">B0CS6VZYL8</a>)<br><span class="sub">$25.98 + $10.99 · Prime</span></td><td>The inserts go in the four dock pillars</td></tr>
+          <tr><td>Solder</td><td><a href="https://www.amazon.ca/dp/B09KM1W7MW">TOWOT 63/37 rosin core</a><br><span class="sub">$12.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B0943TPRXK">TOWOT 60/40, 0.8 mm</a><br><span class="sub">$11.67 · Prime</span></td><td></td></tr>
+          <tr><td>Digital calipers</td><td><a href="https://www.amazon.ca/dp/B073N7F2CK">Digital caliper, 150 mm</a><br><span class="sub">$11.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B07X8JQ8L5">Kynup digital caliper</a><br><span class="sub">$34.99 · Prime</span></td><td>Measure the real parts before printing</td></tr>
+          <tr><td>Multimeter (skip if owned)</td><td><a href="https://www.amazon.ca/dp/B01ISAMUA6">AstroAI 2000</a><br><span class="sub">$21.99 · Prime</span></td><td><a href="https://www.amazon.ca/dp/B0BLZ7GN2X">TESMEN TM-510</a><br><span class="sub">$23.99 · Prime</span></td><td></td></tr>
+          <tr class="grp"><th colspan="4">Not on Amazon</th></tr>
+          <tr><td>Battery cells × 2</td><td><a href="https://ca.planetofthevapes.com/products/molicel-p28a-18650-2800mah-35a-battery">Molicel P28A 18650, flat top</a><br><span class="sub">Planet of the Vapes Canada · C$13.95 each (13 Oct)</span></td><td><a href="https://www.clearskyvapes.ca/products/molicel-p28a-18650-2800mah-35a">Clear Sky Vapes (Ottawa)</a><br><span class="sub">C$16.99 each (13 Oct)</span></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>Totals:</b> Amazon about <b>$459</b>, of which about $243 is tools, kits and glue you keep (skip the multimeter if you have one: −$22). Two cells about <b>$28</b> plus shipping. With the library printing (about <b>$67</b> for plan B: 450 g in about 22 two-hour jobs, fit coupons and angle gauge included; about $60 for plan A), the whole replica lands near <b>$554</b> before tax, about $52 less than the centre-pod version, mostly because the $100 PQ12 is gone.</p>
+    <p><b>Arriving later:</b> the 1.5 mm steel rod (Oct 23), the 1000 µF capacitors (Oct 28) and the power button (Nov 2–12, not Prime). They’re needed at build stages 9, 6 and 5, so they won’t hold anything up. Everything else arrives within a day or two.</p>
+    <p><b>Removed for the replica:</b> the PQ12-R actuator, the BSS138 level shifter, the HT7550 regulators and the 4 mm carbon rod. Removed earlier: the MG90S servo and pull-pull parts, the VL53L0X hand sensor, the 3 mm carbon rod and the pre-wired battery pack.</p>
+  </section>
+
+
+
+
+
+
+
+  <section aria-labelledby="s-fw" id="firmware">
+    <div class="sechead"><span class="label">Firmware v2 · two servos · compiled clean for the ESP32-C3</span><h2 id="s-fw">Firmware files</h2></div>
+    <p>These are the four files for a Wokwi simulator project. Open <a href="https://wokwi.com/projects/new/esp32-c3">wokwi.com/projects/new/esp32-c3</a> and replace <b>sketch.ino</b> and <b>diagram.json</b> with the copies below. Add <b>config.h</b> and <b>libraries.txt</b> with the small arrow next to the file tabs (New file…), then press play. For the real board, use the same two code files in the Arduino IDE, with the <code>#define SIMULATION</code> line in config.h commented out.</p>
+    <div class="fw">
+      <details>
+        <summary><span class="fname">sketch.ino</span><span class="fdesc">The firmware. Identical to active_wing/active_wing.ino.</span><span class="fmeta">706 lines</span></summary>
+        <div class="bar"><button type="button" class="copy" data-target="fw-0">Copy sketch.ino</button><span class="copied" aria-live="polite"></span></div>
+        <pre id="fw-0"><code>// ============================================================================
+//  Active desk wing v2 (1:5 GT3 RS replica): firmware for the ESP32-C3 SuperMini
+//
+//  Board:     &quot;ESP32C3 Dev Module&quot;   (Tools &gt; USB CDC On Boot: Enabled)
+//  Libraries: ESP32Servo (Kevin Harrington), Adafruit NeoPixel
+//  Settings:  config.h
+//
+//  What it does
+//    Knob                                        -&gt; upper element angle: fully left = DRS (-4 deg, slot open),
+//                                                   fully right = airbrake (30 deg), anything between
+//    Airbrake button pressed in (it latches)     -&gt; airbrake, whatever the knob says; its red ring lights
+//    Button held in while powering up            -&gt; test + calibrate mode (the knob trims each end of each side)
+//    Button pressed three times within 2 s       -&gt; demo loop on/off (turning the knob stops it)
+//                                                   (in test mode: change which side you are trimming)
+//    Battery below 3.5 V -&gt; amber warning; below 3.3 V -&gt; park the wing in DRS and sleep
+//
+//  The two micro linear servos stand in bays inside the neck heads, behind red covers. They always move
+//  together: the firmware tracks one position (0 = DRS, 1 = airbrake) and turns it into each servo&#x27;s own
+//  pulse, so each side has its own calibrated ends. The right servo is turned round, so its pulses run
+//  the other way.
+//
+//  Serial monitor at 115200 baud. Type h for the command list.
+// ============================================================================
+
+#include &lt;Preferences.h&gt;
+#include &lt;ESP32Servo.h&gt;
+#include &lt;Adafruit_NeoPixel.h&gt;
+#include &quot;esp_sleep.h&quot;
+#include &quot;config.h&quot;
+
+// ---------------------------------------------------------------------------
+// Types and state (declared before any function so the Arduino IDE&#x27;s
+// automatic prototypes can see them)
+// ---------------------------------------------------------------------------
+enum class Mode { SelfTest, Gauge, Run, Test, Critical };
+enum class Wing { None, GT3RS, Unknown };
+
+struct Rgb { uint8_t r, g, b; };
+const Rgb RED    = {255, 15, 8};
+const Rgb GREEN  = {25, 255, 60};
+const Rgb BLUE   = {25, 75, 255};
+const Rgb WHITE  = {230, 235, 255};
+const Rgb AMBER  = {255, 128, 0};
+const Rgb VIOLET = {165, 45, 255};
+const Rgb CYAN   = {0, 215, 255};
+
+constexpr int LEFT = 0, RIGHT = 1;
+const char* const SIDE_NAME[2] = {&quot;left&quot;, &quot;right&quot;};
+const int SERVO_PIN[2]  = {PIN_SERVO_L, PIN_SERVO_R};
+const int DEF_DRS[2]    = {SERVO_L_DRS_US, SERVO_R_DRS_US};
+const int DEF_BRAKE[2]  = {SERVO_L_BRAKE_US, SERVO_R_BRAKE_US};
+const char* const KEY_DRS[2]   = {&quot;l_drs&quot;, &quot;r_drs&quot;};
+const char* const KEY_BRAKE[2] = {&quot;l_brk&quot;, &quot;r_brk&quot;};
+constexpr int LED_MID = LED_COUNT / 2;
+
+Servo servo[2];
+Adafruit_NeoPixel leds(LED_COUNT, PIN_LEDS, NEO_GRB + NEO_KHZ800);
+Preferences prefs;
+
+struct State {
+  Mode mode = Mode::SelfTest;
+  uint32_t modeAt = 0;
+
+  // airbrake button (latching: pressed in = ON)
+  bool switchOn = false, switchRaw = false;
+  uint32_t switchChangedAt = 0;
+  uint32_t flips[3] = {0, 0, 0};
+
+  // knob: 0 = fully left (DRS), 1 = fully right (airbrake)
+  int knobMv = 0;
+  float knob = 0;        // smoothed
+  float knobSet = 0;     // what the wing follows: moves in KNOB_STEP steps so the servos don&#x27;t hunt
+  bool knobReady = false;
+
+  // demo
+  bool demo = false;
+  uint32_t demoAt = 0;
+  float demoKnob = 0;    // knob position when the demo started
+
+  // battery
+  float vbat = 0, battCal = 1.0f;
+  bool onUsb = false, lowBat = false;
+  int lowCount = 0, clearCount = 0, critCount = 0;
+
+  // wing
+  Wing wing = Wing::None;
+  int idMv = 0;
+
+  // servos: each side&#x27;s two ends, and one shared position from 0 (DRS) to 1 (airbrake)
+  int drs[2] = {SERVO_L_DRS_US, SERVO_R_DRS_US};
+  int brake[2] = {SERVO_L_BRAKE_US, SERVO_R_BRAKE_US};
+  int sent[2] = {0, 0};
+  bool attached = false;
+  float pos = 0, target = 0;
+  float moveFrom = 0, moveTo = 0;
+  uint32_t moveStart = 0, moveDur = 0;
+  bool moving = false;
+
+  // test / calibrate: the knob trims the selected end of the selected side, relative to where it was
+  // when you picked them
+  int calSide = LEFT;
+  bool calBrake = false, calStarted = false, calDirty = false;
+  float calRef = 0;
+  int calBase = 0;
+  uint32_t calChangedAt = 0, calPrintAt = 0, savedAt = 0;
+
+  // timers
+  uint32_t lastTick = 0, nextBatt = 0, nextId = 0, nextStatus = 0;
+} S;
+
+// serial command buffer
+char cmdBuf[24];
+int cmdLen = 0;
+uint32_t cmdLastAt = 0;
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+const char* modeName(Mode m) {
+  switch (m) {
+    case Mode::SelfTest: return &quot;self-test&quot;;
+    case Mode::Gauge:    return &quot;battery gauge&quot;;
+    case Mode::Run:      return &quot;running&quot;;
+    case Mode::Test:     return &quot;test + calibrate&quot;;
+    case Mode::Critical: return &quot;critical battery&quot;;
+  }
+  return &quot;?&quot;;
+}
+
+const char* wingName(Wing w) {
+  switch (w) {
+    case Wing::None:    return &quot;no wing&quot;;
+    case Wing::GT3RS:   return &quot;GT3 RS replica&quot;;
+    case Wing::Unknown: return &quot;unknown wing&quot;;
+  }
+  return &quot;?&quot;;
+}
+
+void setMode(Mode m, uint32_t now) {
+  S.mode = m;
+  S.modeAt = now;
+  Serial.printf(&quot;[mode] %s\n&quot;, modeName(m));
+}
+
+float readMv(int pin, int samples) {
+  uint32_t sum = 0;
+  for (int i = 0; i &lt; samples; i++) sum += analogReadMilliVolts(pin);
+  return (float)sum / samples;
+}
+
+bool wingReady() {
+  return !REQUIRE_WING_ID || S.wing == Wing::GT3RS;
+}
+
+// +1 if this side&#x27;s pulse rises toward the airbrake, -1 if it falls (from the defaults, so a calibration
+// can never flip it)
+int moreFlap(int side) {
+  return DEF_BRAKE[side] &gt;= DEF_DRS[side] ? 1 : -1;
+}
+
+int pulseAt(int side, float pos) {
+  return (int)lroundf(S.drs[side] + (S.brake[side] - S.drs[side]) * pos);
+}
+
+// ---------------------------------------------------------------------------
+// Calibration storage (flash, survives power-off)
+// ---------------------------------------------------------------------------
+// Each end may only be trimmed CAL_WINDOW_US either side of its default, so a slip of the
+// knob can&#x27;t drive the linkage far past the upper element&#x27;s real travel.
+int calClamp(int us, int side, bool brake) {
+  int def = brake ? DEF_BRAKE[side] : DEF_DRS[side];
+  return constrain(us, max(SERVO_PULSE_MIN_US, def - CAL_WINDOW_US), min(SERVO_PULSE_MAX_US, def + CAL_WINDOW_US));
+}
+
+void printCalibration(const char* what) {
+  Serial.printf(&quot;[cal] %s: left DRS %d / airbrake %d us, right DRS %d / airbrake %d us\n&quot;, what,
+                S.drs[LEFT], S.brake[LEFT], S.drs[RIGHT], S.brake[RIGHT]);
+}
+
+void loadCalibration() {
+  for (int i = 0; i &lt; 2; i++) {
+    S.drs[i]   = calClamp(prefs.getInt(KEY_DRS[i], DEF_DRS[i]), i, false);
+    S.brake[i] = calClamp(prefs.getInt(KEY_BRAKE[i], DEF_BRAKE[i]), i, true);
+  }
+  S.battCal = constrain(prefs.getFloat(&quot;batt_cal&quot;, 1.0f), 0.8f, 1.2f);
+  printCalibration(&quot;loaded&quot;);
+  Serial.printf(&quot;[cal] battery x%.3f\n&quot;, S.battCal);
+}
+
+void saveCalibration(uint32_t now) {
+  for (int i = 0; i &lt; 2; i++) {
+    prefs.putInt(KEY_DRS[i], S.drs[i]);
+    prefs.putInt(KEY_BRAKE[i], S.brake[i]);
+  }
+  S.savedAt = now;
+  printCalibration(&quot;saved&quot;);
+}
+
+void resetCalibration() {
+  for (int i = 0; i &lt; 2; i++) {
+    S.drs[i] = DEF_DRS[i];
+    S.brake[i] = DEF_BRAKE[i];
+    prefs.remove(KEY_DRS[i]);
+    prefs.remove(KEY_BRAKE[i]);
+  }
+  printCalibration(&quot;reset to defaults&quot;);
+}
+
+int&amp; calPulse() {
+  return S.calBrake ? S.brake[S.calSide] : S.drs[S.calSide];
+}
+
+// Start trimming from the selected end&#x27;s current value: the knob&#x27;s position right now means &quot;no change&quot;.
+void calRebase() {
+  S.calRef = S.knob;
+  S.calBase = calPulse();
+}
+
+void calSelectSide(int side) {
+  S.calSide = side;
+  S.calStarted = false;      // testLogic rebases and announces it
+}
+
+// ---------------------------------------------------------------------------
+// Inputs
+// ---------------------------------------------------------------------------
+void updateSwitch(uint32_t now) {
+  bool raw = digitalRead(PIN_SWITCH) == LOW;
+  if (raw != S.switchRaw) {
+    S.switchRaw = raw;
+    S.switchChangedAt = now;
+  }
+  if (raw == S.switchOn || now - S.switchChangedAt &lt; SWITCH_DEBOUNCE_MS) return;
+
+  S.switchOn = raw;
+  Serial.printf(&quot;[button] %s\n&quot;, raw ? &quot;ON&quot; : &quot;OFF&quot;);
+  if (S.mode != Mode::Run &amp;&amp; S.mode != Mode::Test) return;
+
+  // three presses within the window: demo on/off (running) or the other side (test mode). The button latches,
+  // so its presses alternate ON and OFF: every change counts.
+  S.flips[0] = S.flips[1];
+  S.flips[1] = S.flips[2];
+  S.flips[2] = now;
+  if (S.flips[0] != 0 &amp;&amp; now - S.flips[0] &lt;= DEMO_FLIPS_WINDOW_MS) {
+    S.flips[0] = S.flips[1] = S.flips[2] = 0;
+    if (S.mode == Mode::Test) {
+      calSelectSide(1 - S.calSide);
+      return;
+    }
+    S.demo = !S.demo;
+    S.demoAt = now;
+    S.demoKnob = S.knobSet;
+    Serial.printf(&quot;[demo] %s\n&quot;, S.demo ? &quot;on&quot; : &quot;off&quot;);
+  }
+}
+
+// Reads the knob, smooths it, and moves knobSet only in KNOB_STEP steps (with the two ends snapping
+// to exactly 0 and 1), so ADC noise never makes the servos hunt.
+void updateKnob() {
+  S.knobMv = (int)readMv(PIN_KNOB, 8);
+  float f = constrain((float)(S.knobMv - KNOB_MIN_MV) / (float)(KNOB_MAX_MV - KNOB_MIN_MV), 0.0f, 1.0f);
+  if (KNOB_REVERSED) f = 1.0f - f;
+  if (!S.knobReady) {
+    S.knob = S.knobSet = f;
+    S.knobReady = true;
+    return;
+  }
+  S.knob += (f - S.knob) * KNOB_SMOOTH;
+  float k = S.knob &lt; 0.01f ? 0.0f : S.knob &gt; 0.99f ? 1.0f : S.knob;
+  bool snapEnd = (k == 0.0f || k == 1.0f) &amp;&amp; k != S.knobSet;
+  if (snapEnd || fabsf(k - S.knobSet) &gt;= KNOB_STEP) S.knobSet = k;
+}
+
+void enterCritical(uint32_t now);
+
+void updateBattery(uint32_t now) {
+  S.vbat = readMv(PIN_BATT, BATT_SAMPLES) * BATT_DIVIDER / 1000.0f * S.battCal;
+  bool usb = S.vbat &lt; BATT_ABSENT_V;
+  if (usb != S.onUsb) {
+    S.onUsb = usb;
+    Serial.println(usb ? &quot;[batt] no battery reading: power button off, running from USB&quot;
+                       : &quot;[batt] battery connected&quot;);
+  }
+  if (S.onUsb) {
+    S.lowBat = false;
+    S.lowCount = S.clearCount = S.critCount = 0;
+    return;
+  }
+
+  S.critCount = S.vbat &lt; BATT_CRIT_V ? S.critCount + 1 : 0;
+  S.lowCount  = S.vbat &lt; BATT_LOW_V  ? S.lowCount + 1  : 0;
+  if (!S.lowBat &amp;&amp; S.lowCount &gt;= BATT_CONFIRM) {
+    S.lowBat = true;
+    Serial.printf(&quot;[batt] low: %.2f V\n&quot;, S.vbat);
+  }
+  if (S.lowBat) {
+    S.clearCount = S.vbat &gt; BATT_LOW_CLEAR_V ? S.clearCount + 1 : 0;
+    if (S.clearCount &gt;= BATT_CONFIRM) {
+      S.lowBat = false;
+      Serial.printf(&quot;[batt] ok again: %.2f V\n&quot;, S.vbat);
+    }
+  }
+  if (S.critCount &gt;= BATT_CONFIRM &amp;&amp; S.mode != Mode::Critical) enterCritical(now);
+}
+
+void updateWing(uint32_t now) {
+  S.idMv = (int)readMv(PIN_WINGID, 8);
+  Wing w = Wing::Unknown;
+  if (S.idMv &gt; ID_NONE_MV) w = Wing::None;
+  else if (S.idMv &gt;= ID_GT3_MIN_MV &amp;&amp; S.idMv &lt;= ID_GT3_MAX_MV) w = Wing::GT3RS;
+  if (w == S.wing) return;
+  S.wing = w;
+  Serial.printf(&quot;[wing] %s (%d mV)\n&quot;, wingName(w), S.idMv);
+}
+
+// ---------------------------------------------------------------------------
+// Servos: eased moves, hard limits
+// ---------------------------------------------------------------------------
+void writeServos() {
+  for (int i = 0; i &lt; 2; i++) {
+    int us = constrain(pulseAt(i, S.pos), SERVO_PULSE_MIN_US, SERVO_PULSE_MAX_US);
+    if (us != S.sent[i]) {
+      servo[i].writeMicroseconds(us);
+      S.sent[i] = us;
+    }
+  }
+}
+
+void servosAttach() {
+  if (S.attached) return;
+  for (int i = 0; i &lt; 2; i++) {
+    servo[i].setPeriodHertz(50);
+    servo[i].attach(SERVO_PIN[i], SERVO_PULSE_MIN_US, SERVO_PULSE_MAX_US);
+    S.sent[i] = 0;
+  }
+  S.attached = true;
+  writeServos();
+  Serial.printf(&quot;[servo] on: left %d us, right %d us\n&quot;, S.sent[LEFT], S.sent[RIGHT]);
+}
+
+// Stops the pulses. The servos&#x27; lead screws hold the upper element where it is.
+void servosRelease() {
+  if (!S.attached) return;
+  for (int i = 0; i &lt; 2; i++) servo[i].detach();
+  S.attached = false;
+  Serial.println(&quot;[servo] off (holding position)&quot;);
+}
+
+// pos: 0 = DRS, 1 = airbrake
+void setTarget(float pos, uint32_t now) {
+  pos = constrain(pos, 0.0f, 1.0f);
+  if (fabsf(pos - S.target) &lt; 0.001f) return;
+  S.target = pos;
+  S.moveFrom = S.pos;
+  S.moveTo = pos;
+  S.moveStart = now;
+  S.moveDur = (uint32_t)(SERVO_FULL_MOVE_MS * fabsf(pos - S.pos));
+  if (S.moveDur &lt; 40) S.moveDur = 40;
+  S.moving = true;
+}
+
+void updateServos(uint32_t now) {
+  if (!S.attached) {                     // no wing: the move waits, and starts from here once one is docked
+    S.moveStart = now;
+    return;
+  }
+  if (S.moving) {
+    float t = (float)(now - S.moveStart) / (float)S.moveDur;
+    if (t &gt;= 1) {
+      t = 1;
+      S.moving = false;
+    }
+    float eased = t * t * (3 - 2 * t);   // smooth start and stop
+    S.pos = S.moveFrom + (S.moveTo - S.moveFrom) * eased;
+  }
+  writeServos();                         // also picks up calibration changes while standing still
+}
+
+// ---------------------------------------------------------------------------
+// Modes
+// ---------------------------------------------------------------------------
+void enterCritical(uint32_t now) {
+  S.demo = false;
+  Serial.printf(&quot;[batt] critical %.2f V: parking the wing in DRS, then sleeping\n&quot;, S.vbat);
+  setMode(Mode::Critical, now);
+}
+
+void runLogic(uint32_t now) {
+  if (S.demo &amp;&amp; fabsf(S.knobSet - S.demoKnob) &gt;= KNOB_DEMO_CANCEL) {
+    S.demo = false;
+    Serial.println(&quot;[demo] off (knob turned)&quot;);
+  }
+  float f;
+  if (S.demo) {
+    uint32_t t = (now - S.demoAt) % 8000;
+    f = t &lt; 2000 ? 0.0f : t &lt; 4000 ? 0.5f : t &lt; 6000 ? 1.0f : 0.0f;
+  } else if (S.switchOn) {
+    f = 1.0f;                       // airbrake override
+  } else {
+    f = S.knobSet;
+  }
+  setTarget(f, now);
+}
+
+// Test + calibrate: the button picks which end you are trimming (in = airbrake, out = DRS) and both sides
+// go there, so you can match them by eye. Three presses change the side (left first). Turning the knob
+// right adds angle, left takes it away (a full turn = CAL_KNOB_RANGE_US). The values save themselves once
+// the knob has been still for CAL_SAVE_AFTER_MS.
+void testLogic(uint32_t now) {
+  if (!S.calStarted || S.switchOn != S.calBrake) {
+    S.calStarted = true;
+    S.calBrake = S.switchOn;
+    calRebase();
+    Serial.printf(&quot;[cal] trimming the %s servo, %s end: %d us\n&quot;, SIDE_NAME[S.calSide],
+                  S.calBrake ? &quot;airbrake&quot; : &quot;DRS&quot;, S.calBase);
+  }
+  int &amp;p = calPulse();
+  int want = calClamp(S.calBase + moreFlap(S.calSide) * (int)lroundf((S.knob - S.calRef) * CAL_KNOB_RANGE_US),
+                      S.calSide, S.calBrake);
+  if (abs(want - p) &gt;= 2) {
+    p = want;
+    S.calDirty = true;
+    S.calChangedAt = now;
+    if (now - S.calPrintAt &gt; 250) {
+      S.calPrintAt = now;
+      Serial.printf(&quot;[cal] %s servo, %s end: %d us\n&quot;, SIDE_NAME[S.calSide], S.calBrake ? &quot;airbrake&quot; : &quot;DRS&quot;, p);
+    }
+  }
+  if (S.calDirty &amp;&amp; now - S.calChangedAt &gt;= CAL_SAVE_AFTER_MS) {
+    saveCalibration(now);
+    S.calDirty = false;
+  }
+  setTarget(S.calBrake ? 1.0f : 0.0f, now);
+}
+
+void criticalLogic(uint32_t now) {
+  setTarget(0.0f, now);
+  if (now - S.modeAt &lt; 2500 || (S.moving &amp;&amp; S.attached)) return;
+  leds.clear();
+  leds.show();
+  servosRelease();
+  Serial.println(&quot;[sleep] deep sleep. Turn the power off, charge, then turn it on again.&quot;);
+  Serial.flush();
+  esp_deep_sleep_start();
+}
+
+// ---------------------------------------------------------------------------
+// Light bar: LED_COUNT LEDs across the back of the lid. LED 0 is on the left as you look at the back.
+// ---------------------------------------------------------------------------
+void px(int i, Rgb c, float level) {
+  if (i &lt; 0 || i &gt;= LED_COUNT) return;
+  level = constrain(level, 0.0f, 1.0f);
+  leds.setPixelColor(i, leds.Color((uint8_t)(c.r * level), (uint8_t)(c.g * level), (uint8_t)(c.b * level)));
+}
+
+// fills from the centre outward, like the car&#x27;s light bar: f = 0 nothing, 1 all of it
+void barFromCentre(float f, Rgb c) {
+  float reach = f * (LED_MID + 1);
+  for (int k = 0; k &lt;= LED_MID; k++) {
+    px(LED_MID - k, c, reach - k);
+    px(LED_MID + k, c, reach - k);
+  }
+}
+
+void renderLeds(uint32_t now) {
+  leds.clear();
+  uint32_t inMode = now - S.modeAt;
+  float t = now / 1000.0f;
+
+  switch (S.mode) {
+    case Mode::SelfTest: {                 // red, then green, then blue, growing from the centre
+      int phase = min&lt;uint32_t&gt;(inMode / 500, 2);
+      barFromCentre((inMode % 500) / 500.0f, phase == 0 ? RED : phase == 1 ? GREEN : BLUE);
+      break;
+    }
+    case Mode::Gauge: {                    // battery bar, left to right
+      if (S.onUsb) {
+        for (int i = 0; i &lt; LED_COUNT; i++) px(i, CYAN, 0.35f);
+      } else if (S.lowBat) {
+        px(0, AMBER, 1);
+      } else {
+        float frac = constrain((S.vbat - BATT_EMPTY_V) / (BATT_FULL_V - BATT_EMPTY_V), 0.0f, 1.0f);
+        int n = max(1, (int)ceilf(frac * LED_COUNT));
+        for (int i = 0; i &lt; n; i++) px(i, GREEN, 1);
+      }
+      break;
+    }
+    case Mode::Run: {
+      if (!wingReady()) {
+        px(LED_MID, BLUE, (now % 1000) &lt; 500 ? 1 : 0);
+      } else if (S.demo) {                  // a dot running back and forth
+        int n = 2 * (LED_COUNT - 1);
+        int k = (now / 70) % n;
+        px(k &lt; LED_COUNT ? k : n - k, CYAN, 1);
+      } else if (S.pos &gt; 0.02f) {           // wing position, growing from the centre
+        barFromCentre(S.pos, S.switchOn ? RED : VIOLET);
+      } else {                              // idle heartbeat
+        px(LED_MID, WHITE, 0.3f + 0.25f * sinf(t * 2.2f));
+      }
+      break;
+    }
+    case Mode::Test: {                     // end LED of the side being trimmed: red = airbrake, white = DRS
+      float k = S.knob * (LED_COUNT - 3);  // the LEDs between show the knob
+      for (int i = 1; i &lt; LED_COUNT - 1; i++) px(i, CYAN, 0.8f * (k - (i - 1)));
+      px(S.calSide == LEFT ? 0 : LED_COUNT - 1, S.calBrake ? RED : WHITE, 1);
+      if (!wingReady()) px(LED_MID, BLUE, (now % 1000) &lt; 500 ? 1 : 0);
+      if (S.savedAt &amp;&amp; now - S.savedAt &lt; 600)
+        for (int i = 0; i &lt; LED_COUNT; i++) px(i, GREEN, 1);
+      break;
+    }
+    case Mode::Critical: {                 // three red flashes, then dark
+      if (inMode &lt; 1800 &amp;&amp; (inMode % 600) &lt; 300)
+        for (int i = 0; i &lt; LED_COUNT; i++) px(i, RED, 1);
+      break;
+    }
+  }
+
+  // low battery: the two outer LEDs blink amber in any running state
+  if ((S.mode == Mode::Run || S.mode == Mode::Test) &amp;&amp; S.lowBat &amp;&amp; fmodf(t, 2.0f) &lt; 0.3f) {
+    px(0, AMBER, 1);
+    px(LED_COUNT - 1, AMBER, 1);
+  }
+  leds.show();
+}
+
+// ---------------------------------------------------------------------------
+// Serial commands
+// ---------------------------------------------------------------------------
+void printHelp() {
+  Serial.println(F(&quot;Commands (type, then Enter):&quot;));
+  Serial.println(F(&quot;  h          this help&quot;));
+  Serial.println(F(&quot;  s          status&quot;));
+  Serial.println(F(&quot;  d          demo loop on/off&quot;));
+  Serial.println(F(&quot;  left right test mode: trim the left or the right servo&quot;));
+  Serial.println(F(&quot;  +  -       test mode: more or less angle at the selected end, 5 us per step&quot;));
+  Serial.println(F(&quot;  w          test mode: save now (it also saves itself 2 s after the last change)&quot;));
+  Serial.println(F(&quot;  reset      test mode: all four ends back to the defaults&quot;));
+  Serial.println(F(&quot;  v3.92      battery: tell it the multimeter reading (volts) to correct the gauge&quot;));
+}
+
+void printStatus() {
+  Serial.printf(&quot;[status] %s | %s (%d mV) | batt %.2f V%s%s | button %s | knob %.0f%% (%d mV) | wing %.0f%% | &quot;
+                &quot;left %d us (DRS %d, brake %d) | right %d us (DRS %d, brake %d)%s\n&quot;,
+                modeName(S.mode), wingName(S.wing), S.idMv, S.vbat, S.onUsb ? &quot; (USB)&quot; : &quot;&quot;, S.lowBat ? &quot; LOW&quot; : &quot;&quot;,
+                S.switchOn ? &quot;ON&quot; : &quot;off&quot;, S.knob * 100, S.knobMv, S.pos * 100,
+                pulseAt(LEFT, S.pos), S.drs[LEFT], S.brake[LEFT], pulseAt(RIGHT, S.pos), S.drs[RIGHT], S.brake[RIGHT],
+                S.attached ? &quot;&quot; : &quot; (servos off)&quot;);
+}
+
+void runCommand(const char* c) {
+  bool test = S.mode == Mode::Test;
+  if (!strcmp(c, &quot;left&quot;) || !strcmp(c, &quot;right&quot;)) {
+    if (!test) { Serial.println(F(&quot;Only in test mode (hold the button in while powering up).&quot;)); return; }
+    calSelectSide(c[0] == &#x27;l&#x27; ? LEFT : RIGHT);
+    return;
+  }
+  if (!strcmp(c, &quot;reset&quot;)) {
+    if (!test) { Serial.println(F(&quot;Only in test mode.&quot;)); return; }
+    resetCalibration();
+    calRebase();
+    S.calDirty = false;
+    return;
+  }
+  switch (c[0]) {
+    case &#x27;h&#x27;: case &#x27;?&#x27;: printHelp(); break;
+    case &#x27;s&#x27;: printStatus(); break;
+    case &#x27;d&#x27;:
+      if (S.mode == Mode::Run) {
+        S.demo = !S.demo;
+        S.demoAt = millis();
+        S.demoKnob = S.knobSet;
+        Serial.printf(&quot;[demo] %s\n&quot;, S.demo ? &quot;on&quot; : &quot;off&quot;);
+      }
+      break;
+    case &#x27;+&#x27;: case &#x27;-&#x27;: {
+      if (!test) { Serial.println(F(&quot;Only in test mode (hold the button in while powering up).&quot;)); break; }
+      int &amp;p = calPulse();
+      p = calClamp(p + (c[0] == &#x27;+&#x27; ? 5 : -5) * moreFlap(S.calSide), S.calSide, S.calBrake);
+      calRebase();
+      S.calDirty = true;
+      S.calChangedAt = millis();
+      Serial.printf(&quot;[cal] %s servo, %s end: %d us\n&quot;, SIDE_NAME[S.calSide], S.calBrake ? &quot;airbrake&quot; : &quot;DRS&quot;, p);
+      break;
+    }
+    case &#x27;w&#x27;:
+      if (test) { saveCalibration(millis()); S.calDirty = false; } else Serial.println(F(&quot;Only in test mode.&quot;));
+      break;
+    case &#x27;v&#x27;: {
+      float real = atof(c + 1);
+      if (real &lt; 3.0f || real &gt; 4.3f || S.onUsb) { Serial.println(F(&quot;Usage: v3.92 (battery connected, power on)&quot;)); break; }
+      float raw = S.vbat / S.battCal;
+      S.battCal = constrain(real / raw, 0.8f, 1.2f);
+      prefs.putFloat(&quot;batt_cal&quot;, S.battCal);
+      Serial.printf(&quot;[cal] battery correction x%.3f saved\n&quot;, S.battCal);
+      break;
+    }
+    default: Serial.printf(&quot;Unknown command &#x27;%s&#x27;. Type h for help.\n&quot;, c); break;
+  }
+}
+
+void handleSerial(uint32_t now) {
+  while (Serial.available()) {
+    char ch = (char)Serial.read();
+    cmdLastAt = now;
+    if (ch == &#x27;\n&#x27; || ch == &#x27;\r&#x27;) {
+      if (cmdLen &gt; 0) {
+        cmdBuf[cmdLen] = 0;
+        runCommand(cmdBuf);
+        cmdLen = 0;
+      }
+    } else if (cmdLen &lt; (int)sizeof(cmdBuf) - 1 &amp;&amp; ch != &#x27; &#x27;) {
+      cmdBuf[cmdLen++] = tolower(ch);
+    }
+  }
+  // also accept commands sent without a line ending
+  if (cmdLen &gt; 0 &amp;&amp; now - cmdLastAt &gt; 150) {
+    cmdBuf[cmdLen] = 0;
+    runCommand(cmdBuf);
+    cmdLen = 0;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Setup and main loop
+// ---------------------------------------------------------------------------
+void setup() {
+  Serial.begin(115200);
+  uint32_t t0 = millis();
+  while (!Serial &amp;&amp; millis() - t0 &lt; 800) delay(10);   // give the USB serial a moment, never wait forever
+
+  pinMode(PIN_SWITCH, INPUT_PULLUP);
+  analogReadResolution(12);
+
+  leds.begin();
+  leds.setBrightness(LED_BRIGHTNESS);
+  leds.clear();
+  leds.show();
+
+  Serial.println();
+  Serial.println(F(&quot;== Active desk wing v2: GT3 RS replica ==&quot;));
+#ifdef SIMULATION
+  Serial.println(F(&quot;SIMULATION build: battery and wing ID are the two left-hand knobs&quot;));
+#endif
+  prefs.begin(&quot;wing&quot;, false);
+  loadCalibration();
+  S.pos = S.target = 0.0f;                             // starts in DRS
+
+  updateKnob();
+  Serial.printf(&quot;[knob] %.0f%% (%d mV)\n&quot;, S.knob * 100, S.knobMv);
+
+  uint32_t now = millis();
+  updateBattery(now);
+  updateWing(now);
+  S.lastTick = now;
+  S.nextBatt = now + BATT_PERIOD_MS;
+  S.nextId = now + ID_PERIOD_MS;
+  S.nextStatus = now + STATUS_MS;
+  setMode(Mode::SelfTest, now);
+  printHelp();
+}
+
+void loop() {
+  uint32_t now = millis();
+  handleSerial(now);
+  if (now - S.lastTick &lt; LOOP_MS) return;
+  S.lastTick = now;
+
+  updateSwitch(now);
+  updateKnob();
+  if ((int32_t)(now - S.nextBatt) &gt;= 0) { S.nextBatt = now + BATT_PERIOD_MS; updateBattery(now); }
+  if ((int32_t)(now - S.nextId) &gt;= 0)   { S.nextId = now + ID_PERIOD_MS;     updateWing(now); }
+
+  switch (S.mode) {
+    case Mode::SelfTest:
+      if (now - S.modeAt &gt;= SELFTEST_MS) {
+        if (S.switchOn) {
+          S.calStarted = false;
+          S.calSide = LEFT;
+          setMode(Mode::Test, now);
+          Serial.println(F(&quot;[cal] button in = trim the airbrake end, out = trim the DRS end. Left servo first.&quot;));
+          Serial.println(F(&quot;[cal] turn the knob right for more angle, left for less; it saves itself 2 s after you stop.&quot;));
+          Serial.println(F(&quot;[cal] press the button three times within 2 s (or type left / right) for the other servo.&quot;));
+        } else {
+          setMode(Mode::Gauge, now);
+        }
+      }
+      break;
+    case Mode::Gauge:
+      if (now - S.modeAt &gt;= GAUGE_MS) setMode(Mode::Run, now);
+      break;
+    case Mode::Run:      runLogic(now); break;
+    case Mode::Test:     testLogic(now); break;
+    case Mode::Critical: criticalLogic(now); break;
+  }
+
+  bool active = S.mode == Mode::Run || S.mode == Mode::Test || S.mode == Mode::Critical;
+  if (active &amp;&amp; wingReady()) servosAttach();
+  else servosRelease();
+  updateServos(now);
+  renderLeds(now);
+
+  if (S.mode == Mode::Run &amp;&amp; (int32_t)(now - S.nextStatus) &gt;= 0) {
+    S.nextStatus = now + STATUS_MS;
+    printStatus();
+  }
+}
+</code></pre>
+      </details>
+      <details>
+        <summary><span class="fname">config.h</span><span class="fdesc">Settings, with the SIMULATION line switched on. For the real board, use the same file with that line commented out.</span><span class="fmeta">83 lines</span></summary>
+        <div class="bar"><button type="button" class="copy" data-target="fw-1">Copy config.h</button><span class="copied" aria-live="polite"></span></div>
+        <pre id="fw-1"><code>#pragma once
+// ============================================================================
+//  Active desk wing v2 (1:5 GT3 RS replica): settings
+//  Everything you might want to tune lives here. The main file reads these.
+// ============================================================================
+
+// Uncomment to build for the Wokwi simulator: battery and wing ID are then two potentiometers
+// (Wokwi has no analog circuits). The code is otherwise identical.
+#define SIMULATION
+
+// ---------- Pins (ESP32-C3 SuperMini) ----------
+constexpr int PIN_BATT     = 0;   // ADC1: battery divider midpoint (VBAT / 2)
+constexpr int PIN_KNOB     = 1;   // ADC1: knob wiper (10k potentiometer, 4.7k in series on its top end)
+constexpr int PIN_SERVO_L  = 3;   // left servo signal (left dock connector, pin 3)
+constexpr int PIN_WINGID   = 4;   // ADC1: wing ID (10k pull-up in the base, 10k ID resistor in the left neck foot)
+constexpr int PIN_SWITCH   = 5;   // latching airbrake button to GND (internal pull-up); its red ring LED sits across it
+constexpr int PIN_SERVO_R  = 6;   // right servo signal (right dock connector, pin 3)
+constexpr int PIN_LEDS     = 10;  // WS2812B data (light bar), through 330 ohm
+
+// ---------- Servos: 1.5 g micro linear servos (AFRC D1015 type), 9 mm stroke, 900-2100 us ----------
+// Both stand on edge in the neck heads, sliders facing inboard, so the right one is turned round: its pulses run the
+// other way. Defaults come from the replica&#x27;s linkage (master dimensions v2.0): the upper element goes from
+// -4 deg (DRS, slot open) to 30 deg (airbrake) using 3.9 mm of the stroke. Calibration replaces them.
+constexpr int      SERVO_L_DRS_US     = 1759;  // left,  upper element -4 deg (slider 1.9 mm aft of mid-stroke)
+constexpr int      SERVO_L_BRAKE_US   = 1244;  // left,  upper element 30 deg (slider 1.9 mm forward)
+constexpr int      SERVO_R_DRS_US     = 1241;  // right, upper element -4 deg (turned round: mirror image)
+constexpr int      SERVO_R_BRAKE_US   = 1756;  // right, upper element 30 deg
+constexpr int      SERVO_PULSE_MIN_US = 950;   // hard limits: nothing outside these is ever sent
+constexpr int      SERVO_PULSE_MAX_US = 2050;
+constexpr uint32_t SERVO_FULL_MOVE_MS = 350;   // eased travel time for a full DRS &lt;-&gt; airbrake move
+
+// Set to false for bench tests before the dock connectors and the ID resistor exist (build stage 7).
+constexpr bool     REQUIRE_WING_ID    = true;
+
+// ---------- Knob ----------
+// 3V3 -&gt; 4.7k -&gt; potentiometer -&gt; GND, wiper to GPIO1. The 4.7k keeps the wiper under ~2.25 V,
+// below where the C3&#x27;s ADC tops out (~2.5 V), so the whole turn is usable.
+// The status line (type s) shows the knob in mV: set MIN/MAX from the readings at the two ends.
+constexpr int      KNOB_MIN_MV        = 60;     // reading with the knob fully left
+constexpr int      KNOB_MAX_MV        = 2150;   // reading with the knob fully right
+constexpr bool     KNOB_REVERSED      = false;  // true if turning right lowers the wing (or swap the two outer wires)
+constexpr float    KNOB_SMOOTH        = 0.25f;  // 0..1 per 10 ms: lower = smoother but slower to follow
+constexpr float    KNOB_STEP          = 0.01f;  // ignore changes under 1 % of a turn, so the servos don&#x27;t hunt
+constexpr float    KNOB_DEMO_CANCEL   = 0.10f;  // turning the knob 10 % stops the demo loop
+
+// ---------- Calibration (test mode) ----------
+constexpr int      CAL_KNOB_RANGE_US  = 200;    // a full turn of the knob trims the selected end by this much
+// Each end stays within +-90 us of its default: about 0.7 mm of slider, about 6 deg of upper element.
+// 6 deg past the airbrake end the slot to the main element is down to 1.1 mm, so don&#x27;t widen this without checking.
+constexpr int      CAL_WINDOW_US      = 90;
+constexpr uint32_t CAL_SAVE_AFTER_MS  = 2000;   // saves once the knob has been still this long
+
+// ---------- Airbrake button ----------
+constexpr uint32_t SWITCH_DEBOUNCE_MS   = 30;
+constexpr uint32_t DEMO_FLIPS_WINDOW_MS = 2000; // button pressed three times within 2 s: demo on/off (test mode: other side)
+
+// ---------- Battery ----------
+constexpr float    BATT_DIVIDER     = 2.0f;    // 100k + 100k
+constexpr float    BATT_FULL_V      = 4.15f;   // for the gauge
+constexpr float    BATT_EMPTY_V     = 3.40f;
+constexpr float    BATT_LOW_V       = 3.50f;   // amber warning
+constexpr float    BATT_LOW_CLEAR_V = 3.60f;
+constexpr float    BATT_CRIT_V      = 3.30f;   // park the wing in DRS and sleep
+constexpr float    BATT_ABSENT_V    = 2.50f;   // below this the power button is off and USB powers the board
+constexpr int      BATT_SAMPLES     = 16;
+constexpr uint32_t BATT_PERIOD_MS   = 1000;
+constexpr int      BATT_CONFIRM     = 5;       // readings in a row before acting (ignores dips while moving)
+
+// ---------- Wing ID ----------
+constexpr int      ID_NONE_MV    = 2400;       // above: no wing (3.3 V reads ~2.5 V+: the C3 ADC tops out near 2.5 V)
+constexpr int      ID_GT3_MIN_MV = 1400;       // GT3 RS replica uses a 10k ID resistor, about 1650 mV
+constexpr int      ID_GT3_MAX_MV = 1900;
+constexpr uint32_t ID_PERIOD_MS  = 2000;
+
+// ---------- Light bar (status LEDs) ----------
+constexpr int      LED_COUNT      = 13;        // 13 LEDs at 60/m behind the light-bar slot (216 mm)
+constexpr uint8_t  LED_BRIGHTNESS = 38;        // out of 255, about 15 %
+
+// ---------- Timing ----------
+constexpr uint32_t SELFTEST_MS = 1500;
+constexpr uint32_t GAUGE_MS    = 2000;
+constexpr uint32_t LOOP_MS     = 10;           // main loop runs 100 times a second
+constexpr uint32_t STATUS_MS   = 10000;        // status line in the log every 10 s
+</code></pre>
+      </details>
+      <details>
+        <summary><span class="fname">diagram.json</span><span class="fdesc">The virtual circuit: the 13-LED light bar, two hobby servos standing in for the linear servos, the switch and three knobs.</span><span class="fmeta">508 lines</span></summary>
+        <div class="bar"><button type="button" class="copy" data-target="fw-2">Copy diagram.json</button><span class="copied" aria-live="polite"></span></div>
+        <pre id="fw-2"><code>{
+  &quot;version&quot;: 1,
+  &quot;author&quot;: &quot;Active desk wing v2&quot;,
+  &quot;editor&quot;: &quot;wokwi&quot;,
+  &quot;parts&quot;: [
+    {
+      &quot;type&quot;: &quot;board-esp32-c3-devkitm-1&quot;,
+      &quot;id&quot;: &quot;esp&quot;,
+      &quot;top&quot;: 0,
+      &quot;left&quot;: 0,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led1&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 20,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led2&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 50,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led3&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 80,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led4&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 110,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led5&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 140,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led6&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 170,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led7&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 200,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led8&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 230,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led9&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 260,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led10&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 290,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led11&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 320,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led12&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 350,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-neopixel&quot;,
+      &quot;id&quot;: &quot;led13&quot;,
+      &quot;top&quot;: -110,
+      &quot;left&quot;: 380,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-servo&quot;,
+      &quot;id&quot;: &quot;servoL&quot;,
+      &quot;top&quot;: -20,
+      &quot;left&quot;: -260,
+      &quot;attrs&quot;: {
+        &quot;horn&quot;: &quot;single&quot;
+      }
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-servo&quot;,
+      &quot;id&quot;: &quot;servoR&quot;,
+      &quot;top&quot;: -20,
+      &quot;left&quot;: 330,
+      &quot;attrs&quot;: {
+        &quot;horn&quot;: &quot;single&quot;
+      }
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-slide-switch&quot;,
+      &quot;id&quot;: &quot;switch&quot;,
+      &quot;top&quot;: 140,
+      &quot;left&quot;: 180,
+      &quot;attrs&quot;: {}
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-potentiometer&quot;,
+      &quot;id&quot;: &quot;knob&quot;,
+      &quot;top&quot;: 190,
+      &quot;left&quot;: 260,
+      &quot;attrs&quot;: {
+        &quot;value&quot;: &quot;0&quot;
+      }
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-potentiometer&quot;,
+      &quot;id&quot;: &quot;battery&quot;,
+      &quot;top&quot;: 120,
+      &quot;left&quot;: -170,
+      &quot;attrs&quot;: {
+        &quot;value&quot;: &quot;712&quot;
+      }
+    },
+    {
+      &quot;type&quot;: &quot;wokwi-potentiometer&quot;,
+      &quot;id&quot;: &quot;wingid&quot;,
+      &quot;top&quot;: 230,
+      &quot;left&quot;: -170,
+      &quot;attrs&quot;: {
+        &quot;value&quot;: &quot;600&quot;
+      }
+    }
+  ],
+  &quot;connections&quot;: [
+    [
+      &quot;esp:TX&quot;,
+      &quot;$serialMonitor:RX&quot;,
+      &quot;&quot;,
+      []
+    ],
+    [
+      &quot;esp:RX&quot;,
+      &quot;$serialMonitor:TX&quot;,
+      &quot;&quot;,
+      []
+    ],
+    [
+      &quot;esp:10&quot;,
+      &quot;led1:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led1:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led1:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led1:DOUT&quot;,
+      &quot;led2:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led2:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led2:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led2:DOUT&quot;,
+      &quot;led3:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led3:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led3:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led3:DOUT&quot;,
+      &quot;led4:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led4:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led4:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led4:DOUT&quot;,
+      &quot;led5:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led5:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led5:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led5:DOUT&quot;,
+      &quot;led6:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led6:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led6:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led6:DOUT&quot;,
+      &quot;led7:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led7:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led7:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led7:DOUT&quot;,
+      &quot;led8:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led8:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led8:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led8:DOUT&quot;,
+      &quot;led9:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led9:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led9:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led9:DOUT&quot;,
+      &quot;led10:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led10:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led10:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led10:DOUT&quot;,
+      &quot;led11:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led11:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led11:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led11:DOUT&quot;,
+      &quot;led12:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led12:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led12:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;led12:DOUT&quot;,
+      &quot;led13:DIN&quot;,
+      &quot;green&quot;,
+      []
+    ],
+    [
+      &quot;led13:VDD&quot;,
+      &quot;esp:5V.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;led13:VSS&quot;,
+      &quot;esp:GND.1&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;esp:3&quot;,
+      &quot;servoL:PWM&quot;,
+      &quot;orange&quot;,
+      []
+    ],
+    [
+      &quot;servoL:V+&quot;,
+      &quot;esp:5V.2&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;servoL:GND&quot;,
+      &quot;esp:GND.2&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;esp:6&quot;,
+      &quot;servoR:PWM&quot;,
+      &quot;orange&quot;,
+      []
+    ],
+    [
+      &quot;servoR:V+&quot;,
+      &quot;esp:5V.2&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;servoR:GND&quot;,
+      &quot;esp:GND.2&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;switch:2&quot;,
+      &quot;esp:5&quot;,
+      &quot;yellow&quot;,
+      []
+    ],
+    [
+      &quot;switch:3&quot;,
+      &quot;esp:GND.3&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;knob:SIG&quot;,
+      &quot;esp:1&quot;,
+      &quot;blue&quot;,
+      []
+    ],
+    [
+      &quot;knob:VCC&quot;,
+      &quot;esp:3V3.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;knob:GND&quot;,
+      &quot;esp:GND.4&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;battery:SIG&quot;,
+      &quot;esp:0&quot;,
+      &quot;violet&quot;,
+      []
+    ],
+    [
+      &quot;battery:VCC&quot;,
+      &quot;esp:3V3.1&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;battery:GND&quot;,
+      &quot;esp:GND.5&quot;,
+      &quot;black&quot;,
+      []
+    ],
+    [
+      &quot;wingid:SIG&quot;,
+      &quot;esp:4&quot;,
+      &quot;gray&quot;,
+      []
+    ],
+    [
+      &quot;wingid:VCC&quot;,
+      &quot;esp:3V3.2&quot;,
+      &quot;red&quot;,
+      []
+    ],
+    [
+      &quot;wingid:GND&quot;,
+      &quot;esp:GND.6&quot;,
+      &quot;black&quot;,
+      []
+    ]
+  ],
+  &quot;dependencies&quot;: {}
+}
+</code></pre>
+      </details>
+      <details>
+        <summary><span class="fname">libraries.txt</span><span class="fdesc">Tells Wokwi which libraries to install.</span><span class="fmeta">3 lines</span></summary>
+        <div class="bar"><button type="button" class="copy" data-target="fw-3">Copy libraries.txt</button><span class="copied" aria-live="polite"></span></div>
+        <pre id="fw-3"><code># Wokwi installs these automatically
+ESP32Servo
+Adafruit NeoPixel
+</code></pre>
+      </details>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const KEY = 'wing-electronics-stages-v2';
+  const boxes = Array.from(document.querySelectorAll('#stages input[type="checkbox"]'));
+  const progress = document.getElementById('progress');
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { saved = []; }
+  function render() {
+    let done = 0;
+    boxes.forEach(b => { b.closest('.stage').classList.toggle('done', b.checked); if (b.checked) done++; });
+    progress.textContent = done + ' of ' + boxes.length + ' stages done';
+  }
+  boxes.forEach(b => {
+    b.checked = saved.includes(b.id);
+    b.addEventListener('change', () => {
+      render();
+      try { localStorage.setItem(KEY, JSON.stringify(boxes.filter(x => x.checked).map(x => x.id))); } catch (e) { /* storage unavailable */ }
+    });
+  });
+  render();
+})();
+</script>
+
+<script>
+(function () {
+  document.querySelectorAll('.copy[data-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pre = document.getElementById(btn.dataset.target);
+      const note = btn.nextElementSibling;
+      const done = ok => { note.textContent = ok ? 'Copied' : 'Selected, press Ctrl+C'; setTimeout(() => { note.textContent = ''; }, 2500); };
+      const select = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pre.textContent).then(() => done(true), () => { select(); done(false); });
+      } else { select(); done(false); }
+    });
+  });
+})();
+</script>
