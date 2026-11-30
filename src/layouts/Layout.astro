@@ -6,23 +6,17 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
-  /**
-   * Use the monthly design (light/retro, swapped on the 1st of each month).
-   * Pages that keep the original dark design (/method, /mythos) pass false.
-   */
-  monthlyTheme?: boolean;
 }
 
 const {
   title = 'Martin Makaveev',
   description = 'Personal portfolio of Martin Makaveev.',
   noindex = false,
-  monthlyTheme = true,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth" data-theme={monthlyTheme ? 'light' : undefined}>
+<html lang="en" class="scroll-smooth" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,49 +28,40 @@ const {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-theme-icon="svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    {monthlyTheme && (
-      <script is:inline>
-        // Monthly design swap. No server needed: each visitor's browser picks the
-        // design from today's date, so it changes on the 1st of every month.
-        // Jan, Mar, May, Jul, Sep, Nov → light; Feb, Apr, Jun, Aug, Oct, Dec → retro.
-        // Preview the other one with ?theme=light or ?theme=retro (kept for the
-        // rest of the visit); ?theme=auto goes back to this month's design.
-        (function () {
-          var themes = ['light', 'retro'];
-          var theme = themes[new Date().getMonth() % 2];
-          try {
-            var asked = new URLSearchParams(location.search).get('theme');
-            if (asked === 'auto') sessionStorage.removeItem('theme-override');
-            else if (themes.indexOf(asked) > -1) sessionStorage.setItem('theme-override', asked);
-            var saved = sessionStorage.getItem('theme-override');
-            if (themes.indexOf(saved) > -1) theme = saved;
-          } catch (e) {}
-          document.documentElement.setAttribute('data-theme', theme);
+    <script is:inline>
+      // Monthly design swap. No server needed: each visitor's browser picks the
+      // design from today's date, so it changes on the 1st of every month.
+      // Jan, Mar, May, Jul, Sep, Nov → light; Feb, Apr, Jun, Aug, Oct, Dec → retro.
+      // Preview the other one with ?theme=light or ?theme=retro (kept for the
+      // rest of the visit); ?theme=auto goes back to this month's design.
+      (function () {
+        var themes = ['light', 'retro'];
+        var theme = themes[new Date().getMonth() % 2];
+        try {
+          var asked = new URLSearchParams(location.search).get('theme');
+          if (asked === 'auto') sessionStorage.removeItem('theme-override');
+          else if (themes.indexOf(asked) > -1) sessionStorage.setItem('theme-override', asked);
+          var saved = sessionStorage.getItem('theme-override');
+          if (themes.indexOf(saved) > -1) theme = saved;
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', theme);
 
-          // The tab icon follows the design: M_ prompt in retro months
-          if (theme === 'retro') {
-            var icons = document.querySelectorAll('link[data-theme-icon]');
-            for (var i = 0; i < icons.length; i++) {
-              icons[i].href = icons[i].getAttribute('data-theme-icon') === 'svg' ? '/favicon-retro.svg' : '/favicon-retro-32.png';
-            }
+        // The tab icon follows the design: M_ prompt in retro months
+        if (theme === 'retro') {
+          var icons = document.querySelectorAll('link[data-theme-icon]');
+          for (var i = 0; i < icons.length; i++) {
+            icons[i].href = icons[i].getAttribute('data-theme-icon') === 'svg' ? '/favicon-retro.svg' : '/favicon-retro-32.png';
           }
-        })();
-      </script>
-    )}
+        }
+      })();
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    {monthlyTheme ? (
-      <link
-        href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    ) : (
-      <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet"
-      />
-    )}
+    <link
+      href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
     <title>{title}</title>
 

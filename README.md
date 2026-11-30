@@ -24,8 +24,7 @@ visit), and `?theme=auto` to go back to this month's design.
 Colours, fonts and radii are CSS variables in `src/styles/global.css`, redefined
 under `[data-theme='light']` and `[data-theme='retro']`, so the Tailwind classes follow
 the active design. Markup that only one design uses carries `light-only` or
-`retro-only`. `/method` and `/mythos` keep the original dark design
-(`monthlyTheme={false}`).
+`retro-only`.
 
 ## Resume page
 
@@ -67,16 +66,3 @@ data, so each change shows up in both.
 npm run build    # outputs to dist/
 npm run preview  # preview the production build
 ```
-
-## Supabase-backed pages
-
-A couple of unlisted pages use [Supabase](https://supabase.com) as a
-backend, called directly from the browser (no server needed, so it still
-works on static GitHub Pages hosting). Setup notes are kept out of this
-public README — see local notes if you have them, or ask.
-
-Both need `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` set in `.env`
-locally and as repository secrets for the deploy workflow (same pattern as
-`PUBLIC_GA_MEASUREMENT_ID`), plus their respective SQL setup script run once
-in the Supabase SQL editor. The `supabase-keepalive.yml` workflow pings the
-database every 3 days so the free-tier project doesn't auto-pause.

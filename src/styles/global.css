@@ -3,12 +3,11 @@
 /*
   Design tokens.
 
-  The values in @theme are the original dark design. Pages that don't opt in to
-  the monthly theme (/method, /mythos) keep it. Pages that do get
-  data-theme="light" or data-theme="retro" on <html> (set in Layout.astro), and
-  the blocks further down override the same variables, so every Tailwind
-  utility (bg-background, text-text-primary, border-border, ...) follows the
-  active design.
+  The values in @theme are the original dark design and only act as defaults:
+  every page gets data-theme="light" or data-theme="retro" on <html> (set in
+  Layout.astro), and the blocks further down override the same variables, so
+  every Tailwind utility (bg-background, text-text-primary, border-border, ...)
+  follows the active design.
 */
 @theme {
   /* Colors */
@@ -26,9 +25,6 @@
   --color-accent-ink: #ffffff;
   --color-button: #d10b0b;
   --color-button-ink: #ffffff;
-  --color-red-guards: #d10b0b;
-  --color-red-guards-dim: #8f0505;
-  --color-red-guards-glow: #ff2a2a;
 
   /* Fonts */
   --font-sans: 'Inter', 'DM Sans', system-ui, sans-serif;
@@ -358,22 +354,6 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-accent);
-}
-
-/* Section label shared utility (original design; still used by /method) */
-.section-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  line-height: 1.15;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: #d10b0b;
-}
-
-/* Red left-border section heading (original design) */
-.section-heading {
-  border-left: 3px solid #d10b0b;
-  padding-left: 1rem;
 }
 
 /* ── Modal dialog ──────────────────────────────────────────────────────────── */
