@@ -1,7 +1,10 @@
 /**
- * Maps stack labels from content to Simple Icons slugs.
- * @see https://simpleicons.org — CDN: https://cdn.simpleicons.org/{slug}
+ * Maps stack labels from content to Simple Icons slugs. The icons are inlined
+ * as SVG at build time from the simple-icons package, in the text colour.
+ * @see https://simpleicons.org
  */
+import * as simpleIcons from 'simple-icons';
+
 const ALIASES: Record<string, string> = {
   // Languages
   typescript: 'typescript',
@@ -79,10 +82,15 @@ const ALIASES: Record<string, string> = {
   threejs: 'threedotjs',
   arduino: 'arduino',
   esp32: 'espressif',
-};
+  'fusion 360': 'autodesk',
 
-/** Slugs that are mostly black; use white on dark backgrounds. */
-const LIGHT_ON_DARK = new Set(['github', 'nextdotjs', 'vercel', 'threedotjs']);
+  // Data / AI
+  influxdb: 'influxdb',
+  'influxdb 3': 'influxdb',
+  gemini: 'googlegemini',
+  'gemini api': 'googlegemini',
+  pytest: 'pytest',
+};
 
 function normalizeKey(label: string): string {
   return label.trim().toLowerCase();
@@ -97,8 +105,15 @@ export function getSimpleIconSlug(tech: string): string | null {
   return null;
 }
 
-export function getSimpleIconSrc(slug: string): string {
-  const base = `https://cdn.simpleicons.org/${slug}`;
-  if (LIGHT_ON_DARK.has(slug)) return `${base}/ffffff`;
-  return base;
+export interface StackIcon {
+  title: string;
+  path: string;
+}
+
+/** The icon for a stack label, or null when Simple Icons has none. */
+export function getStackIcon(tech: string): StackIcon | null {
+  const slug = getSimpleIconSlug(tech);
+  if (!slug) return null;
+  const key = `si${slug[0].toUpperCase()}${slug.slice(1)}`;
+  return ((simpleIcons as Record<string, unknown>)[key] as StackIcon | undefined) ?? null;
 }

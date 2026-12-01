@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import ProjectCard from './ProjectCard.astro';
-import ProjectModal from './ProjectModal.astro';
 
 const projects = await getCollection('projects');
 const visibleProjects = projects.filter((p) => p.data.visible);
@@ -54,7 +53,7 @@ const rest = sorted.filter((p) => p !== featured);
             </p>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mt-auto pt-2">
               <a href={featuredShowcase.href} class="btn btn-secondary">Open the 3D model</a>
-              <a href={`/projects/${featured.id}`} class="link-accent inline-flex items-center min-h-11 text-[0.9375rem] font-medium">Read the case study</a>
+              <a href={`/projects/${featured.id}/`} class="link-accent inline-flex items-center min-h-11 text-[0.9375rem] font-medium">Read the case study</a>
             </div>
           </div>
         </div>
@@ -77,43 +76,9 @@ const rest = sorted.filter((p) => p !== featured);
   </div>
 </section>
 
-<!-- Modals rendered at section level (outside the grid) -->
-{rest.map((project) => (
-  <ProjectModal project={project} />
-))}
-
 <style>
   /* Light design: text on the left, image on the right */
   :global([data-theme='light']) .featured-body {
     flex-direction: row-reverse;
   }
 </style>
-
-<script>
-  // Open modal when clicking anywhere on a card
-  document.querySelectorAll<HTMLElement>('[data-open-modal]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      // Don't open modal if the Full Page link was clicked
-      if ((e.target as Element).closest('[data-full-page]')) return;
-      const id = el.getAttribute('data-open-modal');
-      const dialog = document.getElementById(id!) as HTMLDialogElement | null;
-      dialog?.showModal();
-    });
-  });
-
-  // Close via × button
-  document.querySelectorAll<HTMLButtonElement>('[data-close-modal]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const dialog = btn.closest('dialog') as HTMLDialogElement | null;
-      dialog?.close();
-    });
-  });
-
-  // Close when clicking the backdrop (the dialog element itself, outside the inner panel)
-  document.querySelectorAll('dialog.modal-dialog').forEach((el) => {
-    const dialog = el as HTMLDialogElement;
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
-    });
-  });
-</script>
