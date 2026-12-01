@@ -12,4 +12,4 @@ I'm looking for a Summer 2027 internship.
 
 ---
 
-<sub>This repo is the code for that site. The resume layouts are adapted from [Letter](https://github.com/riceball-tw/letter) by riceball-tw (MIT).</sub>
+<sub>This repo is the code for that site.</sub>

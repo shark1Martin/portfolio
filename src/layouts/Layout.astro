@@ -39,37 +39,68 @@ const imageUrl = new URL(image, Astro.site);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Tab icon: MM monogram by default; the theme script below swaps in the
-         M_ prompt during retro months. -->
+    <!-- Tab icon: MM monogram in the light design; the theme script below swaps
+         in the M_ prompt for the retro design. -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" data-theme-icon="png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-theme-icon="svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <script is:inline>
-      // Monthly design swap. No server needed: each visitor's browser picks the
-      // design from today's date, so it changes on the 1st of every month.
-      // Jan, Mar, May, Jul, Sep, Nov → light; Feb, Apr, Jun, Aug, Oct, Dec → retro.
-      // Preview the other one with ?theme=light or ?theme=retro (kept for the
-      // rest of the visit); ?theme=auto goes back to this month's design.
+      // Two designs: light, and retro (dark). Visitors get the one that matches
+      // their device's light/dark setting until they pick one with the toggle in
+      // the nav, which is remembered. ?theme=light or ?theme=retro in a link picks
+      // one too; ?theme=auto goes back to the device setting.
       (function () {
         var themes = ['light', 'retro'];
-        var theme = themes[new Date().getMonth() % 2];
-        try {
-          var asked = new URLSearchParams(location.search).get('theme');
-          if (asked === 'auto') sessionStorage.removeItem('theme-override');
-          else if (themes.indexOf(asked) > -1) sessionStorage.setItem('theme-override', asked);
-          var saved = sessionStorage.getItem('theme-override');
-          if (themes.indexOf(saved) > -1) theme = saved;
-        } catch (e) {}
-        document.documentElement.setAttribute('data-theme', theme);
+        var key = 'theme';
+        var dark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
-        // The tab icon follows the design: M_ prompt in retro months
-        if (theme === 'retro') {
-          var icons = document.querySelectorAll('link[data-theme-icon]');
-          for (var i = 0; i < icons.length; i++) {
-            icons[i].href = icons[i].getAttribute('data-theme-icon') === 'svg' ? '/favicon-retro.svg' : '/favicon-retro-32.png';
+        function picked() {
+          try {
+            var t = localStorage.getItem(key);
+            return themes.indexOf(t) > -1 ? t : null;
+          } catch (e) {
+            return null;
           }
         }
+        function fromDevice() {
+          return dark && dark.matches ? 'retro' : 'light';
+        }
+        function apply(theme) {
+          document.documentElement.setAttribute('data-theme', theme);
+          var icons = document.querySelectorAll('link[data-theme-icon]');
+          for (var i = 0; i < icons.length; i++) {
+            var svg = icons[i].getAttribute('data-theme-icon') === 'svg';
+            icons[i].href = theme === 'retro'
+              ? (svg ? '/favicon-retro.svg' : '/favicon-retro-32.png')
+              : (svg ? '/favicon.svg' : '/favicon-32.png');
+          }
+        }
+
+        try {
+          var asked = new URLSearchParams(location.search).get('theme');
+          if (asked === 'auto') localStorage.removeItem(key);
+          else if (themes.indexOf(asked) > -1) localStorage.setItem(key, asked);
+        } catch (e) {}
+        apply(picked() || fromDevice());
+
+        // Follow the device setting live, unless the visitor picked a design
+        if (dark && dark.addEventListener) {
+          dark.addEventListener('change', function () {
+            if (!picked()) apply(fromDevice());
+          });
+        }
+
+        // Any [data-theme-toggle] button switches design and remembers it
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest && e.target.closest('[data-theme-toggle]');
+          if (!btn) return;
+          var next = document.documentElement.getAttribute('data-theme') === 'retro' ? 'light' : 'retro';
+          try {
+            localStorage.setItem(key, next);
+          } catch (err) {}
+          apply(next);
+        });
       })();
     </script>
 

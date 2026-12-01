@@ -69,6 +69,7 @@ const ALIASES: Record<string, string> = {
   aws: 'amazonaws',
   azure: 'microsoftazure',
   gcp: 'googlecloud',
+  'google cloud': 'googlecloud',
   firebase: 'firebase',
   vercel: 'vercel',
   nginx: 'nginx',

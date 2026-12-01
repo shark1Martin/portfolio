@@ -75,9 +75,12 @@ const links = [
 <footer class="border-t border-border print:hidden">
   <div class="max-w-6xl mx-auto px-6 sm:px-8 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[0.8125rem] text-text-muted">
     <p class="m-0">
-      The design changes on the 1st of every month.
-      <a href="?theme=retro" class="light-only link-accent ml-1">See the retro version</a>
-      <a href="?theme=light" class="retro-only link-accent ml-1">see the light version</a>
+      <span class="light-only">Prefer dark?</span>
+      <span class="retro-only">Prefer light?</span>
+      <button type="button" data-theme-toggle class="link-accent ml-1 cursor-pointer">
+        <span class="light-only">Switch to the retro design</span>
+        <span class="retro-only">Switch to the light design</span>
+      </button>
     </p>
     <p class="m-0">© {new Date().getFullYear()} Martin Makaveev · Built with Astro</p>
   </div>

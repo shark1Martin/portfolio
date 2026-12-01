@@ -22,10 +22,7 @@ const splitLabel = (text: string) => {
     <h1 class="pr-name">{resume.name}</h1>
     <p class="pr-contact">
       {resume.links.map((link, i) => (
-        <>
-          {i > 0 && <span class="pr-pipe" aria-hidden="true">|</span>}
-          <a href={link.url}>{link.label}</a>
-        </>
+        <>{i > 0 && <span class="pr-pipe" aria-hidden="true">|</span>}<a href={link.url}>{link.label}</a></>
       ))}
     </p>
   </header>

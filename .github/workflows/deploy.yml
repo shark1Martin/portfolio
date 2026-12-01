@@ -43,6 +43,9 @@ jobs:
           PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.PUBLIC_GA_MEASUREMENT_ID }}
         run: npx astro build --site "${{ steps.pages.outputs.origin }}" --base "${{ steps.pages.outputs.base_path }}"
 
+      - name: Print resume.pdf
+        run: node scripts/build-resume-pdf.mjs
+
       - name: Check internal links
         run: npm run check:links
 
