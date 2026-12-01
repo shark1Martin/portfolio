@@ -71,11 +71,11 @@ export const resume = {
       time: 'Sep 2025 – Present',
       bullets: [
         "Wrote the DAQ stack's health-monitoring service in Python. Every 60 seconds it records InfluxDB's uptime, restarts, disk usage and write latency, plus the data scanner's throughput and errors.",
-        'Built an AI Slack bot for car data: members ask in plain English, Google Gemini writes a Python query-and-plot script against InfluxDB 3, and it runs in an isolated Docker sandbox.',
+        'Built an AI Slack bot for car data: members ask in plain English, Cohere writes a Python query-and-plot script against InfluxDB 3, and it runs in its own Docker sandbox container, retrying with the error if it fails.',
         "Set up the car's wireless CAN telemetry link with the DAQ team, attaching the antenna to the ECU and running a laptop base station with its own antenna.",
         "Pulled CAN data decoded with the team's DBC file and visualized it in Grafana dashboards.",
       ],
-      techs: ['Python', 'InfluxDB 3', 'Google Gemini', 'Docker', 'CAN', 'Grafana'],
+      techs: ['Python', 'InfluxDB 3', 'Cohere', 'Docker', 'CAN', 'Grafana'],
       printLimit: 3,
     },
     {
@@ -97,7 +97,7 @@ export const resume = {
   projects: [
     {
       title: 'AI Desktop Assistant',
-      stack: 'Python, FastAPI, pytest, Claude & Gemini APIs',
+      stack: 'Python, Gemini API, FastAPI, Playwright, pytest',
       time: 'May 2026 – Oct 2026',
       bullets: [
         'Built a Windows desktop agent that completes tasks from plain-English requests (typing, clicking, PowerShell, files, browser automation) and verifies the result before reporting back.',

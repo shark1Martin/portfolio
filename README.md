@@ -1,68 +1,15 @@
-# Portfolio
+# Martin Makaveev
 
-Personal portfolio site with two designs that swap on the 1st of every month.
+Hey, I'm Martin. I study software engineering at Western University.
 
-## Stack
+Right now I'm a co-op at the IESO, the operator of Ontario's power grid, where I automate power-system test analysis in Python. Outside of work I'm the assistant lead for data acquisition software on Western Formula Racing.
 
-- [Astro](https://astro.build) — static site framework
-- [Tailwind CSS](https://tailwindcss.com) — utility-first styling
-- Fonts from Google Fonts: Inter + Space Grotesk (light design), IBM Plex Sans + IBM Plex Mono (retro design)
+On the side I'm building a 1:5 scale GT3 RS wing with working DRS for my desk. Away from screens I train Muay Thai and play pickleball.
 
-## Monthly designs
+I'm looking for a Summer 2027 internship.
 
-The site has two designs built from the same content:
+[martinmakaveev.com](https://martinmakaveev.com) · [LinkedIn](https://linkedin.com/in/mmakaveev) · [mmakaveev123@gmail.com](mailto:mmakaveev123@gmail.com)
 
-- **Light**: white, Space Grotesk headings, rounded cards, red accent.
-- **Retro**: dark, monospace, terminal-style log panel, amber accent.
+---
 
-A small inline script in `src/layouts/Layout.astro` picks one from the visitor's date
-(Jan, Mar, May, Jul, Sep, Nov → light; the other months → retro) and sets
-`data-theme` on `<html>` before the page paints. No server or rebuild is needed.
-Add `?theme=light` or `?theme=retro` to preview either one (kept for the rest of the
-visit), and `?theme=auto` to go back to this month's design.
-
-Colours, fonts and radii are CSS variables in `src/styles/global.css`, redefined
-under `[data-theme='light']` and `[data-theme='retro']`, so the Tailwind classes follow
-the active design. Markup that only one design uses carries `light-only` or
-`retro-only`.
-
-## Resume page
-
-`/resume` shows the resume in a Modern or Traditional layout, with a print / save-as-PDF
-button. Link to a layout directly with `/resume?layout=traditional`. The content is in
-`src/data/resume.ts`. The layouts and tab switcher are adapted from
-[Letter](https://github.com/riceball-tw/letter) by riceball-tw (MIT License, see
-`src/components/resume/LETTER-LICENSE.txt`).
-
-## Getting Started
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:4321](http://localhost:4321).
-
-## Customizing Content
-
-All content lives directly in the component files — no CMS, no config files to hunt down.
-
-| Section    | File                                        |
-| ---------- | ------------------------------------------- |
-| Hero       | `src/components/Hero.astro`                 |
-| Projects   | `src/content/projects/*.md` (one per project) |
-| Experience | `src/components/Experience.astro`           |
-| Club Work  | `src/components/ClubWork.astro`             |
-| Contact    | `src/components/Contact.astro`              |
-| Nav        | `src/components/Nav.astro`                  |
-| Resume     | `src/data/resume.ts`                        |
-
-Each component has a clearly marked data block at the top. Both designs read the same
-data, so each change shows up in both.
-
-## Build
-
-```bash
-npm run build    # outputs to dist/
-npm run preview  # preview the production build
-```
+<sub>This repo is the code for that site. The resume layouts are adapted from [Letter](https://github.com/riceball-tw/letter) by riceball-tw (MIT).</sub>
