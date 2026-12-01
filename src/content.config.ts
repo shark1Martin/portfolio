@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 const projects = defineCollection({
@@ -9,8 +10,8 @@ const projects = defineCollection({
     stack: z.array(z.string()),
     // Where and how it was built, shown after the year, e.g. "OS course project · team of 4"
     context: z.string(),
-    github: z.string().url().optional(),
-    demo: z.string().url().optional(),
+    github: z.url().optional(),
+    demo: z.url().optional(),
     year: z.string().optional(),
     // Featured: eligible for the big card at the top (needs a showcase image)
     featured: z.boolean().default(false),

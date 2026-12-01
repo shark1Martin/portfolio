@@ -1,5 +1,6 @@
-// Resume content for /resume. The on-screen layouts (Modern and Traditional) and the
-// one-page PDF (PrintResume, used by "Save as PDF") all read from here, so edit it once.
+// Resume content for /resume. The on-screen layouts (Modern and Traditional), the
+// one-page PDF (PrintResume, used by "Save as PDF") and the homepage's Experience
+// section all read from here, so edit it once.
 //
 // The PDF must stay on one US Letter page. `printLimit` keeps only the first N bullets
 // of an entry in the PDF (the screen shows them all), so put the strongest bullets first.
@@ -22,6 +23,8 @@ export interface ResumeEntry {
   techs?: string[];
   /** Bullets to keep in the one-page PDF (default: all) */
   printLimit?: number;
+  /** Homepage only: a link shown under the entry */
+  page?: { href: string; label: string };
 }
 
 export interface ResumeProject {
@@ -59,6 +62,7 @@ export const resume = {
         'Led a four-person team and regularly presented the app to managers and senior managers through rollout.',
         "Rebuilt the IESO's public Technical Feasibility Study application as one dynamic PDF in Acrobat JavaScript, replacing three static forms.",
         "Building a Python tool (pandas, NumPy, matplotlib) to replace the team's Excel/VBA workflow for TSAT generator excitation and governor test results, automating assessment-criteria checks.",
+        "Wrote architecture decision records weighing complexity, cost and scalability, including ruling out in-app video upload because of Power Apps' 10 MB attachment limit.",
       ],
       techs: ['Power Apps', 'SharePoint', 'Power Automate', 'Microsoft Teams', 'Acrobat JavaScript', 'Python', 'pandas'],
       printLimit: 4,
@@ -77,6 +81,7 @@ export const resume = {
       ],
       techs: ['Python', 'InfluxDB 3', 'Cohere', 'Docker', 'CAN', 'Grafana'],
       printLimit: 3,
+      page: { href: '/projects/formula-racing-telemetry/', label: 'How the Slack bot and health monitor work' },
     },
     {
       title: 'Information Services Intern, Enterprise Integration',

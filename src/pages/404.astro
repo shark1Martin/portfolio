@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+---
+
+<Layout title="Page not found — Martin Makaveev" description="This page doesn't exist." noindex>
+  <Nav />
+  <main class="min-h-screen pt-16">
+    <div class="max-w-3xl mx-auto px-6 py-32 flex flex-col gap-6">
+      <p class="eyebrow m-0">
+        <span class="light-only">404</span>
+        <span class="retro-only font-mono">ERR 404</span>
+      </p>
+      <h1 class="m-0 font-display font-semibold tracking-tight text-text-primary text-4xl sm:text-5xl">
+        <span class="light-only">This page doesn't exist.</span>
+        <span class="retro-only font-mono">No such file or directory.</span>
+      </h1>
+      <p class="m-0 text-lg text-text-secondary leading-relaxed">
+        The link may be old, or the page may have moved.
+      </p>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="/" class="btn btn-primary">Go to the homepage</a>
+        <a href="/#projects" class="btn btn-secondary">See my work</a>
+        <a href="/resume/" class="btn btn-secondary">Resume</a>
+      </div>
+    </div>
+  </main>
+</Layout>

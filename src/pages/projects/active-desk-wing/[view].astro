@@ -52,6 +52,8 @@ export function getStaticPaths() {
 
 const { view, tabs } = Astro.props;
 const BASE = '/projects/active-desk-wing';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(`${BASE}/thumbs/${view.slug}.jpg`, Astro.site);
 
 const src: string = view.src;
 
@@ -67,6 +69,14 @@ const body = src.slice(cut);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={view.description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Martin Makaveev" />
+    <meta property="og:title" content={`${view.title} — Martin Makaveev`} />
+    <meta property="og:description" content={view.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

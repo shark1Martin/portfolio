@@ -6,12 +6,24 @@ import Projects from '../components/Projects.astro';
 import Experience from '../components/Experience.astro';
 import ClubWork from '../components/ClubWork.astro';
 import Contact from '../components/Contact.astro';
+
+// Structured data so search engines know who the site is about
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Martin Makaveev',
+  url: 'https://martinmakaveev.com/',
+  jobTitle: 'Software Engineering Student',
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Western University' },
+  sameAs: ['https://github.com/shark1Martin', 'https://linkedin.com/in/mmakaveev'],
+};
 ---
 
 <Layout
   title="Martin Makaveev"
-  description="Personal portfolio of Martin Makaveev — builder, designer, engineer."
+  description="Martin Makaveev, software engineering student at Western University. I build data tools for race cars and the power grid. Seeking Summer 2027 internships."
 >
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(person)} />
   <Nav />
   <main>
     <Hero />
