@@ -2,7 +2,7 @@
 name: "Project Beta"
 description: "A short description shown on the project card. Keep this to 1–2 sentences."
 stack: ["Python", "FastAPI", "PostgreSQL"]
-status: "In Progress"
+context: "Template"
 github: "https://github.com/yourusername/project-beta"
 year: "2025"
 featured: false

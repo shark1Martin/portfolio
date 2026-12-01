@@ -2,7 +2,7 @@
 name: "Formula Racing Telemetry Tools"
 description: "Software for Western Formula Racing's car-data server: a Slack bot that answers plain-English questions about the car's data with charts, and a service that monitors the server's health."
 stack: ["Python", "Cohere API", "Slack API", "Docker", "InfluxDB 3"]
-status: "Shipped"
+context: "Formula SAE team · assistant lead"
 github: "https://github.com/Western-Formula-Racing/data-acquisition"
 year: "2025–26"
 featured: false

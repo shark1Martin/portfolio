@@ -79,9 +79,7 @@
   --radius-card: 16px;
   --radius-btn: 999px;
   --modal-backdrop: rgba(17, 19, 24, 0.55);
-  --status-shipped: #15803d;
   --status-progress: #b45309;
-  --status-completed: #1d4ed8;
 }
 
 [data-theme='retro'] {
@@ -106,9 +104,7 @@
   --radius-card: 0px;
   --radius-btn: 0px;
   --modal-backdrop: rgba(0, 0, 0, 0.8);
-  --status-shipped: #39d98a;
   --status-progress: #ffb000;
-  --status-completed: #5ad1e6;
 }
 
 /* Markup that only one design uses */
@@ -286,14 +282,12 @@
     text-transform: lowercase;
   }
 
-  /* Project status */
+  /* "Current" badge in Experience */
   .status {
     font-size: 0.8125rem;
     color: var(--color-text-muted);
   }
-  .status[data-status='Shipped'] { color: var(--status-shipped, inherit); }
   .status[data-status='In Progress'] { color: var(--status-progress, inherit); }
-  .status[data-status='Completed'] { color: var(--status-completed, inherit); }
   [data-theme='retro'] .status {
     font-family: var(--font-mono);
     font-size: 0.75rem;

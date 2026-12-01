@@ -14,8 +14,6 @@ const featured = sorted.find((p) => p.data.featured && p.data.showcase?.some((s)
 const featuredShowcase = featured?.data.showcase?.find((s) => s.image);
 const rest = sorted.filter((p) => p !== featured);
 
-const lightStatus = (s: string) => s.charAt(0) + s.slice(1).toLowerCase(); // "In Progress" → "In progress"
-const retroStatus = (s: string) => `STATUS: ${s.toUpperCase().replace(/ /g, '_')}`;
 ---
 
 <section id="projects" class="bg-band border-t border-border">
@@ -33,7 +31,7 @@ const retroStatus = (s: string) => `STATUS: ${s.toUpperCase().replace(/ /g, '_')
       <article class="card">
         <div class="card-strip retro-only">
           <span>PROJECT_01{featured.data.year && ` · ${featured.data.year}`}</span>
-          <span class="status" data-status={featured.data.status}>{retroStatus(featured.data.status)}</span>
+          <span>{featured.data.context.toUpperCase()}</span>
         </div>
         <div class="featured-body flex flex-wrap">
           <img
@@ -47,7 +45,7 @@ const retroStatus = (s: string) => `STATUS: ${s.toUpperCase().replace(/ /g, '_')
           />
           <div class="flex-[1_1_23.75rem] min-w-0 p-8 sm:p-9 flex flex-col gap-4">
             <p class="light-only m-0 text-[0.8125rem] text-text-muted">
-              {featured.data.year && `${featured.data.year} · `}<span class="status" data-status={featured.data.status}>{lightStatus(featured.data.status)}</span>
+              {featured.data.year && `${featured.data.year} · `}{featured.data.context}
             </p>
             <h3 class="card-title text-[1.75rem]">{featured.data.name}</h3>
             <p class="m-0 text-base leading-relaxed text-text-secondary">{featured.data.description}</p>
@@ -71,7 +69,7 @@ const retroStatus = (s: string) => `STATUS: ${s.toUpperCase().replace(/ /g, '_')
           name={project.data.name}
           description={project.data.description}
           stack={project.data.stack}
-          status={project.data.status}
+          context={project.data.context}
           year={project.data.year}
         />
       ))}

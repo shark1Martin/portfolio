@@ -15,10 +15,7 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { name, description, stack, status, github, demo, year, showcase } = project.data;
-
-const lightStatus = status.charAt(0) + status.slice(1).toLowerCase(); // "In Progress" → "In progress"
-const retroStatus = `STATUS: ${status.toUpperCase().replace(/ /g, '_')}`;
+const { name, description, stack, context, github, demo, year, showcase } = project.data;
 ---
 
 <Layout title={`${name} — Martin Makaveev`} description={description}>
@@ -47,8 +44,8 @@ const retroStatus = `STATUS: ${status.toUpperCase().replace(/ /g, '_')}`;
       <!-- Project header -->
       <header class="mb-12 flex flex-col gap-6">
         <p class="m-0 text-[0.8125rem] text-text-muted">
-          <span class="light-only">{year && `${year} · `}<span class="status" data-status={status}>{lightStatus}</span></span>
-          <span class="retro-only font-mono tracking-[0.12em]">{year && `${year} · `}<span class="status" data-status={status}>{retroStatus}</span></span>
+          <span class="light-only">{year && `${year} · `}{context}</span>
+          <span class="retro-only font-mono tracking-[0.12em]">{year && `${year} · `}{context.toUpperCase()}</span>
         </p>
 
         <h1 class="m-0 font-display font-semibold tracking-tight text-text-primary text-4xl sm:text-5xl">

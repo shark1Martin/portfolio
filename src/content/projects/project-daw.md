@@ -3,7 +3,7 @@ name: "Music Producer DAW"
 description: "Built at Western's Hackathon 2025, this project is a Digital Audio Workstation (DAW) prototype, and I contributed to its design and implementation in TypeScript & Tailwind CSS."
 stack: ["TypeScript", "Tailwind CSS"]
 github: "https://github.com/aalmusa/music-producer-daw"
-status: "Completed"
+context: "Hackathon · team of 4"
 year: "2025"
 featured: false
 order: 6

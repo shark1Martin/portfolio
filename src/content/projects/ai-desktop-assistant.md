@@ -2,7 +2,7 @@
 name: "AI Desktop Assistant"
 description: "A Windows desktop agent that completes tasks from plain-English requests and verifies the result before reporting back."
 stack: ["Python", "Gemini API", "FastAPI", "Playwright", "pytest"]
-status: "Completed"
+context: "Personal project · solo"
 github: "https://github.com/shark1Martin/ai-overlay"
 year: "2026"
 featured: false

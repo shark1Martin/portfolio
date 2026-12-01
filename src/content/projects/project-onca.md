@@ -2,7 +2,7 @@
 name: "Project ONCA"
 description: "A B2B project that aims to provide an AI-powered call delegation system, so that business owners can focus on building rather than operating."
 stack: ["Python", "React", "Bland AI"]
-status: "In Progress"
+context: "Startup project · paused"
 year: "2025"
 featured: false
 visible: false

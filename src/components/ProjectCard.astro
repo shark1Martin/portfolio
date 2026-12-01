@@ -1,21 +1,17 @@
 ---
-export type ProjectStatus = 'Shipped' | 'Completed' | 'In Progress' | 'Concept';
-
 interface Props {
   id: string;
   index: number;
   name: string;
   description: string;
   stack: string[];
-  status: ProjectStatus;
+  context: string;
   year?: string;
 }
 
-const { id, index, name, description, stack, status, year } = Astro.props;
+const { id, index, name, description, stack, context, year } = Astro.props;
 
 const number = String(index).padStart(2, '0');
-const lightStatus = status.charAt(0) + status.slice(1).toLowerCase(); // "In Progress" → "In progress"
-const retroStatus = `STATUS: ${status.toUpperCase().replace(/ /g, '_')}`;
 ---
 
 <article
@@ -24,12 +20,12 @@ const retroStatus = `STATUS: ${status.toUpperCase().replace(/ /g, '_')}`;
 >
   <div class="card-strip retro-only">
     <span>PROJECT_{number}{year && ` · ${year}`}</span>
-    <span class="status" data-status={status}>{retroStatus}</span>
+    <span>{context.toUpperCase()}</span>
   </div>
 
   <div class="p-7 flex flex-col gap-3 flex-1">
     <p class="light-only m-0 text-[0.8125rem] text-text-muted">
-      {year && `${year} · `}<span class="status" data-status={status}>{lightStatus}</span>
+      {year && `${year} · `}{context}
     </p>
     <h3 class="card-title text-[1.375rem]">{name}</h3>
     <p class="m-0 text-[0.9375rem] leading-relaxed text-text-secondary flex-1">{description}</p>

@@ -53,14 +53,7 @@ export function getStaticPaths() {
 const { view, tabs } = Astro.props;
 const BASE = '/projects/active-desk-wing';
 
-// The design pages link to each other by their claude.ai addresses.
-const LINKS: Record<string, string> = {
-  'https://claude.ai/artifact/F3FTqeFdtPcq6eaqP1cxjg': `${BASE}/replica/`,
-  'https://claude.ai/artifact/XmvBg2Up847DoQsmExUk3T': `${BASE}/electronics/`,
-  'https://claude.ai/artifact/7ySPcZdXPYYszcAuVUevqY': `${BASE}/v1-mockup/`,
-};
-let src: string = view.src;
-for (const [from, to] of Object.entries(LINKS)) src = src.split(from).join(to);
+const src: string = view.src;
 
 const cut = src.indexOf('<div class="page">');
 if (cut < 0) throw new Error(`${view.slug}: no <div class="page"> in the page source`);

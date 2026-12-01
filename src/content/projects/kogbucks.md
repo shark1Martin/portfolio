@@ -2,7 +2,7 @@
 name: "Kogbucks Auction Platform"
 description: "A real-time auction platform built for an industry client's sales reps, with live bidding, balance holds and chat."
 stack: ["Angular", "TypeScript", "Firebase"]
-status: "Completed"
+context: "Course project · industry client"
 year: "2026"
 featured: false
 order: 4

@@ -7,7 +7,8 @@ const projects = defineCollection({
     name: z.string(),
     description: z.string(),
     stack: z.array(z.string()),
-    status: z.enum(['Shipped', 'Completed', 'In Progress', 'Concept']),
+    // Where and how it was built, shown after the year, e.g. "OS course project · team of 4"
+    context: z.string(),
     github: z.string().url().optional(),
     demo: z.string().url().optional(),
     year: z.string().optional(),
