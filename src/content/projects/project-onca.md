@@ -4,8 +4,8 @@ description: "A B2B project that aims to provide an AI-powered call delegation s
 stack: ["Python", "React", "Bland AI"]
 status: "In Progress"
 year: "2025"
-featured: true
-visible: true
+featured: false
+visible: false
 ---
 
 ## Overview

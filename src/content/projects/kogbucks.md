@@ -5,6 +5,7 @@ stack: ["Angular", "TypeScript", "Firebase"]
 status: "Completed"
 year: "2026"
 featured: false
+order: 4
 visible: true
 ---
 

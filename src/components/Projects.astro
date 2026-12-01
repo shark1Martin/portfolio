@@ -6,11 +6,8 @@ import ProjectModal from './ProjectModal.astro';
 const projects = await getCollection('projects');
 const visibleProjects = projects.filter((p) => p.data.visible);
 
-// Featured first, then by filename order
-const sorted = [
-  ...visibleProjects.filter((p) => p.data.featured),
-  ...visibleProjects.filter((p) => !p.data.featured),
-];
+// By `order` (lowest first); projects without one go last
+const sorted = [...visibleProjects].sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 
 // The big card: the first featured project that has a showcase image
 const featured = sorted.find((p) => p.data.featured && p.data.showcase?.some((s) => s.image));

@@ -6,6 +6,7 @@ status: "Completed"
 github: "https://github.com/shark1Martin/ai-overlay"
 year: "2026"
 featured: false
+order: 3
 visible: true
 ---
 

@@ -5,6 +5,7 @@ stack: ["Fusion 360", "Python", "C++", "ESP32", "three.js"]
 status: "In Progress"
 year: "2026"
 featured: true
+order: 1
 visible: true
 showcase:
   - title: "GT3 RS wing replica"

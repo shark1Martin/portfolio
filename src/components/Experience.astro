@@ -7,6 +7,7 @@ const experiences: {
   location?: string;
   bullets: string[];
   current?: boolean;
+  link?: { href: string; label: string };
 }[] = [
   {
     company: 'Independent Electricity System Operator (IESO)',
@@ -23,6 +24,20 @@ const experiences: {
     ],
   },
   {
+    company: 'Western Formula Racing (Formula SAE)',
+    role: 'Assistant Lead, DAQ Infrastructure & Software (promoted Jul 2026)',
+    period: 'Sep 2025 — Present',
+    location: 'London, Ontario',
+    current: true,
+    bullets: [
+      'Built an AI Slack bot for car data: members ask in plain English, Cohere writes a Python query-and-plot script against InfluxDB 3, and it runs in its own Docker sandbox container, retrying with the error if it fails.',
+      "Wrote the DAQ stack's health-monitoring service in Python. Every 60 seconds it records InfluxDB's uptime, restarts, disk usage and write latency, plus the data scanner's throughput and errors.",
+      "Set up the car's wireless CAN telemetry link with the DAQ team, attaching the antenna to the ECU and running a laptop base station with its own antenna.",
+      "Pulled CAN data decoded with the team's DBC file and visualized it in Grafana dashboards.",
+    ],
+    link: { href: '/projects/formula-racing-telemetry/', label: 'How the Slack bot and health monitor work' },
+  },
+  {
     company: 'Ontario Securities Commission',
     role: 'Information Services Intern, Enterprise Integration',
     period: 'May 2024 — Aug 2024',
@@ -33,25 +48,12 @@ const experiences: {
       'Delivered work in an Agile (Scrum/Kanban) process in Azure DevOps, testing APIs with Postman and verifying data with DBeaver.',
     ],
   },
-  {
-    company: 'City of Toronto',
-    role: 'Swimming Instructor & Lifeguard',
-    period: 'Jun 2022 — Aug 2023',
-    location: 'Toronto, Ontario',
-    bullets: [
-      'Supervised public pools as a certified National Lifeguard (NLS, CPR-C, First Aid), responding to incidents and enforcing safety procedures.',
-      "Taught swimming lessons to children and teens, adapting instruction to each student's level.",
-    ],
-  },
-  {
-    company: 'Legislative Assembly of Ontario',
-    role: 'Legislative Page',
-    period: 'Feb 2019 — Mar 2019',
-    location: 'Toronto, Ontario',
-    bullets: [
-      "Selected for the Legislative Assembly of Ontario's competitive Legislative Page Program; served members in the chamber at Queen's Park during sittings.",
-    ],
-  },
+];
+
+// Older, non-technical roles: one line each under "Earlier"
+const earlier = [
+  { role: 'Swimming Instructor & Lifeguard', company: 'City of Toronto', period: '2022 — 2023' },
+  { role: 'Legislative Page', company: 'Legislative Assembly of Ontario', period: '2019' },
 ];
 
 const currentSchool = {
@@ -103,10 +105,24 @@ const currentSchool = {
                 <li>{bullet}</li>
               ))}
             </ul>
+            {exp.link && (
+              <a href={exp.link.href} class="link-accent self-start text-[0.9375rem] font-medium">
+                {exp.link.label} <span aria-hidden="true">→</span>
+              </a>
+            )}
           </div>
         </li>
       ))}
     </ol>
+
+    <div class="grid md:grid-cols-[13rem_minmax(0,1fr)] gap-x-10 gap-y-3 -mt-10 pt-9 border-t border-border">
+      <p class="exp-meta m-0 text-sm text-text-muted">Earlier</p>
+      <ul class="m-0 p-0 list-none flex flex-col gap-2 text-[0.9375rem] text-text-secondary">
+        {earlier.map((e) => (
+          <li><span class="text-text-primary">{e.role}</span>, {e.company} · {e.period}</li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
 

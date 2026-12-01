@@ -5,7 +5,8 @@ stack: ["Python", "Cohere API", "Slack API", "Docker", "InfluxDB 3"]
 status: "Shipped"
 github: "https://github.com/Western-Formula-Racing/data-acquisition"
 year: "2025–26"
-featured: true
+featured: false
+order: 2
 visible: true
 ---
 

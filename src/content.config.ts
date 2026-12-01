@@ -11,7 +11,10 @@ const projects = defineCollection({
     github: z.string().url().optional(),
     demo: z.string().url().optional(),
     year: z.string().optional(),
+    // Featured: eligible for the big card at the top (needs a showcase image)
     featured: z.boolean().default(false),
+    // Position in the project list, lowest first. Projects without one go last.
+    order: z.number().optional(),
     visible: z.boolean().default(true),
     // Interactive pages shown as cards on the project's full page, in place of the media placeholder
     showcase: z
