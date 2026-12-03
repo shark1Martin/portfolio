@@ -6,7 +6,7 @@
   No summary, tech chips, links section or footer, and each entry keeps only its
   first `printLimit` bullets (see src/data/resume.ts) so it fits on one page.
 */
-import { resume } from '../../data/resume';
+import { resume, type ResumeProject } from '../../data/resume';
 
 const take = <T,>(items: T[], limit?: number) => (limit ? items.slice(0, limit) : items);
 
@@ -29,16 +29,18 @@ const splitLabel = (text: string) => {
 
   <section>
     <h2 class="pr-h2">Education</h2>
-    {resume.education.map((edu) => {
-      const course = splitLabel(edu.detail);
-      return (
-        <div class="pr-entry">
-          <div class="pr-row"><strong>{edu.org}</strong><span>{edu.location}</span></div>
-          <div class="pr-row"><em>{edu.title}</em><em>{edu.time}</em></div>
-          <p class="pr-line"><strong>{course.label}</strong> {course.rest}</p>
-        </div>
-      );
-    })}
+    {resume.education.map((edu) => (
+      <div class="pr-entry">
+        <div class="pr-row"><strong>{edu.org}</strong><span>{edu.location}</span></div>
+        <div class="pr-row"><em>{edu.title}</em><em>{edu.time}</em></div>
+        <p class="pr-line">
+          {edu.detail.split(' | ').map((part, i) => {
+            const { label, rest } = splitLabel(part);
+            return <>{i > 0 && <span class="pr-pipe" aria-hidden="true">|</span>}<strong>{label}</strong> {rest}</>;
+          })}
+        </p>
+      </div>
+    ))}
   </section>
 
   <section>
@@ -56,7 +58,7 @@ const splitLabel = (text: string) => {
 
   <section>
     <h2 class="pr-h2">Projects</h2>
-    {resume.projects.map((project) => (
+    {resume.projects.map((project: ResumeProject) => (
       <div class="pr-entry">
         <div class="pr-row">
           <span><strong>{project.title}</strong> <span class="pr-pipe">|</span> <em>{project.stack}</em></span>

@@ -57,12 +57,12 @@ export const resume = {
       location: 'Mississauga, ON',
       time: 'Jul 2026 – Present',
       bullets: [
-        'Designed and built an SME Knowledge Exchange platform from scratch (Power Apps, SharePoint Lists, Power Automate, Teams), now used across my engineering department to share expert knowledge.',
-        'Architected the data model, role-based screens, automated email flows and a duplicate-question merge, shipping a working MVP about two weeks after the first process map.',
-        'Led a four-person team and regularly presented the app to managers and senior managers through rollout.',
-        "Rebuilt the IESO's public Technical Feasibility Study application as one dynamic PDF in Acrobat JavaScript, replacing three static forms.",
-        "Building a Python tool (pandas, NumPy, matplotlib) to replace the team's Excel/VBA workflow for TSAT generator excitation and governor test results, automating assessment-criteria checks.",
-        "Wrote architecture decision records weighing complexity, cost and scalability, including ruling out in-app video upload because of Power Apps' 10 MB attachment limit.",
+        'Designed, built and tested an SME Knowledge Exchange platform as the sole developer (Power Apps, SharePoint, Power Automate, Teams), now used by 60 power system engineers with hundreds of questions answered.',
+        'Shipped the MVP in two weeks, then presented it to the team and senior managers ahead of rollout.',
+        "Building a Python tool (pandas, NumPy, matplotlib) to replace the team's Excel/VBA workflow for generator excitation and governor test results; projected to make each study 30% faster.",
+        "Rebuilt the IESO's public Technical Feasibility Study application as one dynamic PDF scripted in JavaScript, replacing three static forms, and wrote its applicant guide and developer manual.",
+        'Added a merge screen that combines duplicate questions and keeps every asker attached, so experts answer each topic once.',
+        "Ruled out in-app video upload because of Power Apps' 10 MB attachment limit and linked recordings from the Teams channel's files instead, so links outlive their authors.",
       ],
       techs: ['Power Apps', 'SharePoint', 'Power Automate', 'Microsoft Teams', 'Acrobat JavaScript', 'Python', 'pandas'],
       printLimit: 4,
@@ -74,13 +74,14 @@ export const resume = {
       location: 'London, ON',
       time: 'Sep 2025 – Present',
       bullets: [
-        "Wrote the DAQ stack's health-monitoring service in Python. Every 60 seconds it records InfluxDB's uptime, restarts, disk usage and write latency, plus the data scanner's throughput and errors.",
-        'Built an AI Slack bot for car data: members ask in plain English, Cohere writes a Python query-and-plot script against InfluxDB 3, and it runs in its own Docker sandbox container, retrying with the error if it fails.',
-        "Set up the car's wireless CAN telemetry link with the DAQ team, attaching the antenna to the ECU and running a laptop base station with its own antenna.",
-        "Pulled CAN data decoded with the team's DBC file and visualized it in Grafana dashboards.",
+        'Built an AI Slack bot that turns plain-English questions into InfluxDB 3 queries and charts, so engineers pull car data for their design documentation without writing SQL.',
+        "Ran the bot's LLM-written Python only inside an isolated Docker sandbox, never directly on the team's server.",
+        "Wrote the Python health-monitoring service that runs 24/7 on the team's telemetry server, checking the database and data pipeline every minute for downtime, restarts, disk and latency issues.",
+        "Helped set up the car's wireless CAN telemetry link and visualized DBC-decoded CAN data in Grafana dashboards.",
+        "Designed the health monitor's InfluxDB 3 metrics schema and added a FastAPI endpoint that feeds live stack health to the team website.",
       ],
-      techs: ['Python', 'InfluxDB 3', 'Cohere', 'Docker', 'CAN', 'Grafana'],
-      printLimit: 3,
+      techs: ['Python', 'InfluxDB 3', 'Docker', 'FastAPI', 'CAN', 'Grafana'],
+      printLimit: 4,
       page: { href: '/projects/formula-racing-telemetry/', label: 'How the Slack bot and health monitor work' },
     },
     {
@@ -90,8 +91,8 @@ export const resume = {
       location: 'Toronto, ON',
       time: 'May 2024 – Aug 2024',
       bullets: [
-        'Built event-driven integration components in Java (Spring Boot, Maven) on Azure Functions and Azure Service Bus, automating data exchange between internal OSC systems and the national SEDAR+ platform.',
-        'Designed JSON schemas matched to the target database structure, validating data in the cloud before storage.',
+        'Built event-driven integration components in Java (Spring Boot) on Azure Functions and Azure Service Bus, automating data exchange between internal OSC systems and the national SEDAR+ platform.',
+        'Designed JSON schemas matched to the target database structure to validate data in the cloud before storage.',
         'Delivered work in an Agile (Scrum/Kanban) process in Azure DevOps, testing APIs with Postman and verifying data with DBeaver.',
       ],
       techs: ['Java', 'Spring Boot', 'Azure Functions', 'Azure Service Bus', 'Azure DevOps', 'Postman'],
@@ -102,11 +103,11 @@ export const resume = {
   projects: [
     {
       title: 'AI Desktop Assistant',
-      stack: 'Python, Gemini API, FastAPI, Playwright, pytest',
+      stack: 'Python, FastAPI, pytest, Claude & Gemini APIs',
       time: 'May 2026 – Oct 2026',
       bullets: [
-        'Built a Windows desktop agent that completes tasks from plain-English requests (typing, clicking, PowerShell, files, browser automation) and verifies the result before reporting back.',
-        'Added a FastAPI web UI with live SSE streaming, an approval-gated routines engine and an end-to-end test suite.',
+        'Built a Windows desktop agent that carries out plain-English requests (typing, clicking, PowerShell, files, browser) with approval before every action, undo, and a check that the task worked.',
+        'Added a FastAPI web UI with live SSE streaming, approval-gated routines and an end-to-end pytest suite.',
       ],
     },
     {
@@ -114,28 +115,16 @@ export const resume = {
       stack: 'C, xv6-riscv',
       time: 'Mar 2026 – Apr 2026',
       bullets: [
-        'Implemented deadlock detection in the xv6-riscv kernel: before a process blocks on a sleeplock, the kernel walks the lock-ownership chain to catch cycles, exposed through a new system call.',
-        'Tested it with a no-deadlock baseline and a forced deadlock under load, with no false positives.',
-      ],
-      printLimit: 1,
-    },
-    {
-      title: 'Kogbucks Real-Time Auction Platform',
-      stack: 'Angular, TypeScript, Firebase',
-      time: 'Jan 2026 – Apr 2026',
-      bullets: [
-        "Built a real-time auction platform for an industry client's sales reps, with live bidding, balance holds and chat.",
+        'Added deadlock detection to the xv6-riscv kernel by walking the lock-ownership chain before a process blocks, verified with a baseline run and a forced deadlock under load with no false positives.',
       ],
     },
     {
-      title: 'Active Aero Desk Wing',
-      stack: 'Python (Fusion 360 API), Arduino C++, ESP32-C3, three.js',
-      time: 'Sep 2026 – Present',
+      title: 'Active Aero Desk Wing (prototype)',
+      stack: 'Fusion 360 Python API, Arduino C++, ESP32-C3',
+      time: 'Sep 2026 – Oct 2026',
       bullets: [
-        'Generated the full CAD of a 1:5 Porsche 992 GT3 RS rear wing from one parameter set with Python scripts, checked by a dry-run harness that stands in for the Fusion 360 API.',
-        'Wrote the ESP32-C3 servo firmware (eased motion, battery monitoring, test mode), mirrored in an interactive three.js model.',
+        'Designed a 1:5 Porsche 992 GT3 RS active rear wing: full CAD generated by Python scripts from 132 parameters, plus ESP32-C3 servo firmware tested in the Wokwi simulator.',
       ],
-      printLimit: 1,
     },
   ] satisfies ResumeProject[],
 
@@ -145,14 +134,13 @@ export const resume = {
       org: 'Western University',
       location: 'London, ON',
       time: 'Sep 2023 – Apr 2028 (expected)',
-      detail: 'Relevant coursework: Operating Systems, Computer Networks, Microprocessors & Microcomputers, Software Design',
+      detail: 'GPA: 3.7/4.0 | Relevant coursework: Operating Systems, Computer Networks, Microprocessors & Microcomputers',
     },
   ],
 
   skills: [
-    { label: 'Languages', items: 'Python, Java, C, C++, TypeScript/JavaScript, SQL' },
-    { label: 'Frameworks & tools', items: 'FastAPI, Spring Boot, React, Angular, pytest, Docker, Git, Azure Functions, Firebase/GCP' },
-    { label: 'Data', items: 'pandas, NumPy, matplotlib, InfluxDB 3, Grafana' },
-    { label: 'Vehicle & embedded', items: 'CAN telemetry, DBC files, ESP32, ARM Cortex-A9 (bare metal), xv6 kernel' },
+    { label: 'Languages', items: 'Python, Java, C, C++, JavaScript/TypeScript, SQL' },
+    { label: 'Frameworks & tools', items: 'pandas, NumPy, FastAPI, Spring Boot, pytest, Docker, Git, Azure Functions, Power Platform' },
+    { label: 'Data & vehicle', items: 'InfluxDB 3, Grafana, CAN telemetry with DBC decoding, ESP32/Arduino, Claude & Gemini APIs' },
   ],
 };
