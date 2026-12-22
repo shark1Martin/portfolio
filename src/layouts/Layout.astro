@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Analytics from '../components/Analytics.astro';
+import { RETRO_ENABLED } from '../lib/theme';
 
 interface Props {
   title?: string;
@@ -45,12 +46,15 @@ const imageUrl = new URL(image, Astro.site);
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-theme-icon="svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <script is:inline>
+    <script is:inline define:vars={{ retroEnabled: RETRO_ENABLED }}>
       // Two designs: light, and retro (dark). Visitors get the one that matches
       // their device's light/dark setting until they pick one with the toggle in
       // the nav, which is remembered. ?theme=light or ?theme=retro in a link picks
       // one too; ?theme=auto goes back to the device setting.
       (function () {
+        // Retro is off (src/lib/theme.ts): keep the light design set on <html>
+        if (!retroEnabled) return;
+
         var themes = ['light', 'retro'];
         var key = 'theme';
         var dark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;

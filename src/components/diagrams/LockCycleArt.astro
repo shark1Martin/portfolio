@@ -1,0 +1,30 @@
+---
+// Card and page picture for the kernel project: two processes, each waiting for the other's lock
+---
+
+<svg viewBox="0 0 480 270" role="img" aria-label="Process A holds lock 0 and waits for lock 1. Process B holds lock 1 and waits for lock 0, which makes a cycle." class="w-full h-full">
+  <g font-size="18" font-weight="600" text-anchor="middle" fill="var(--color-text-primary)">
+    <rect x="28" y="28" width="130" height="62" rx="31" fill="var(--color-surface)" stroke="var(--color-border-strong)" stroke-width="1.5" />
+    <text x="93" y="65">Process A</text>
+    <rect x="322" y="180" width="130" height="62" rx="31" fill="var(--color-surface)" stroke="var(--color-border-strong)" stroke-width="1.5" />
+    <text x="387" y="217">Process B</text>
+    <rect x="322" y="28" width="130" height="62" rx="8" fill="var(--color-surface-2)" stroke="var(--color-border-strong)" stroke-width="1.5" />
+    <text x="387" y="65">Lock 1</text>
+    <rect x="28" y="180" width="130" height="62" rx="8" fill="var(--color-surface-2)" stroke="var(--color-border-strong)" stroke-width="1.5" />
+    <text x="93" y="217">Lock 0</text>
+  </g>
+  <g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="var(--color-accent)" stroke-dasharray="6 6" d="M166 59h140" />
+    <path stroke="var(--color-accent)" d="m306 52 8 7-8 7" />
+    <path stroke="var(--color-text-muted)" d="M387 98v74m-7-8 7 8 7-8" />
+    <path stroke="var(--color-accent)" stroke-dasharray="6 6" d="M314 211H174" />
+    <path stroke="var(--color-accent)" d="m174 204-8 7 8 7" />
+    <path stroke="var(--color-text-muted)" d="M93 172V98m-7 8 7-8 7 8" />
+  </g>
+  <g font-size="14" fill="var(--color-text-muted)">
+    <text x="240" y="48" text-anchor="middle">waits for</text>
+    <text x="240" y="232" text-anchor="middle">waits for</text>
+    <text x="374" y="139" text-anchor="end">held by</text>
+    <text x="106" y="139">held by</text>
+  </g>
+</svg>

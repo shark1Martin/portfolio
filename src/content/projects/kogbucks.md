@@ -5,7 +5,7 @@ stack: ["Angular", "TypeScript", "Firebase", "Google Cloud"]
 context: "Course project · industry client · team of 5"
 year: "2026"
 featured: false
-order: 4
+order: 6
 visible: true
 ---
 

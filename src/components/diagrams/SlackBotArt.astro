@@ -1,0 +1,24 @@
+---
+// Card picture for the telemetry project: how a question becomes a chart
+const boxes = [
+  { x: 24, y: 34, label: 'Slack question', note: '!agent …' },
+  { x: 256, y: 34, label: 'Generated Python', note: 'written by an LLM' },
+  { x: 256, y: 154, label: 'Docker sandbox', note: '30-second limit' },
+  { x: 24, y: 154, label: 'Chart in Slack', note: 'no query to write' },
+];
+---
+
+<svg viewBox="0 0 480 270" role="img" aria-label="A Slack question becomes generated Python, which runs in a Docker sandbox and returns a chart to Slack" class="w-full h-full">
+  {boxes.map((b, i) => (
+    <g>
+      <rect x={b.x} y={b.y} width="200" height="82" rx="12" fill="var(--color-surface)" stroke={i === 2 ? 'var(--color-accent)' : 'var(--color-border-strong)'} stroke-width="1.5" />
+      <text x={b.x + 100} y={b.y + 37} text-anchor="middle" font-size="18" font-weight="600" fill="var(--color-text-primary)">{b.label}</text>
+      <text x={b.x + 100} y={b.y + 60} text-anchor="middle" font-size="14" fill="var(--color-text-muted)">{b.note}</text>
+    </g>
+  ))}
+  <g fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M230 75h20m-6-6 6 6-6 6" />
+    <path d="M356 122v26m-6-6 6 6 6-6" />
+    <path d="M250 195h-20m6-6-6 6 6 6" />
+  </g>
+</svg>

@@ -3,6 +3,8 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import StackBadge from '../../components/StackBadge.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -15,7 +17,7 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { name, description, stack, context, github, demo, year, showcase } = project.data;
+const { name, description, stack, context, github, demo, year, showcase, image, art, flow } = project.data;
 ---
 
 <Layout title={`${name} — Martin Makaveev`} description={description}>
@@ -79,6 +81,20 @@ const { name, description, stack, context, github, demo, year, showcase } = proj
       </header>
 
       <div class="h-px bg-border mb-12"></div>
+
+      {image && (
+        <figure class="m-0 mb-12 flex flex-col gap-4">
+          <img src={image.src} width={image.width} height={image.height} alt={image.alt} class="card w-full h-auto block" />
+          {image.caption && <figcaption class="text-sm text-text-muted">{image.caption}</figcaption>}
+        </figure>
+      )}
+
+      {/* The drawn picture, unless a fuller diagram of the same thing follows */}
+      {art && !flow && (
+        <div class="card bg-band max-w-lg mx-auto mb-12"><ProjectArt art={art} /></div>
+      )}
+
+      {flow && <FlowDiagram lanes={flow.lanes} caption={flow.caption} />}
 
       <!-- Interactive pages (frontmatter `showcase`) -->
       {showcase && showcase.length > 0 && (

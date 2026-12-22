@@ -8,7 +8,7 @@ const experiences = resume.experience.map((job) => ({
   period: job.time,
   location: job.location,
   current: job.time.includes('Present'),
-  bullets: job.bullets,
+  bullets: job.bullets.slice(0, job.homeLimit),
   link: job.page,
 }));
 
@@ -24,6 +24,9 @@ const earlier = [
   { role: 'Swimming Instructor & Lifeguard', company: 'City of Toronto', period: '2022 — 2023' },
   { role: 'Legislative Page', company: 'Legislative Assembly of Ontario', period: '2019' },
 ];
+
+// One line; the old full Clubs section is still in ClubWork.astro
+const clubs = 'Orientation leader (Soph), 2024 — 2025 · Muay Thai and pickleball clubs';
 
 // ────────────────────────────────────────────────────────────────────────────
 ---
@@ -86,7 +89,13 @@ const earlier = [
           <li><span class="text-text-primary">{e.role}</span>, {e.company} · {e.period}</li>
         ))}
       </ul>
+      <p class="exp-meta m-0 text-sm text-text-muted">Clubs</p>
+      <p class="m-0 text-[0.9375rem] text-text-secondary">{clubs}</p>
     </div>
+
+    <a href="/resume/" class="link-accent self-start text-[0.9375rem] font-medium">
+      Full resume <span aria-hidden="true">→</span>
+    </a>
   </div>
 </section>
 

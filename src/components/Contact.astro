@@ -1,4 +1,6 @@
 ---
+import { RETRO_ENABLED } from '../lib/theme';
+
 // ── Fill in your contact links ────────────────────────────────────────────
 const email = 'mmakaveev123@gmail.com';
 const github = 'https://github.com/shark1Martin';
@@ -30,7 +32,7 @@ const links = [
 <section id="contact" class="border-t border-border">
   <div class="max-w-6xl mx-auto px-6 sm:px-8 py-24 flex flex-col gap-10">
     <div class="section-head">
-      <span class="section-index">04</span>
+      <span class="section-index">03</span>
       <h2 class="section-title">
         <span class="light-only">Get in touch</span>
         <span class="retro-only">Contact</span>
@@ -74,14 +76,14 @@ const links = [
 <!-- Footer -->
 <footer class="border-t border-border print:hidden">
   <div class="max-w-6xl mx-auto px-6 sm:px-8 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[0.8125rem] text-text-muted">
-    <p class="m-0">
+    {RETRO_ENABLED && (<p class="m-0">
       <span class="light-only">Prefer dark?</span>
       <span class="retro-only">Prefer light?</span>
       <button type="button" data-theme-toggle class="link-accent ml-1 cursor-pointer">
         <span class="light-only">Switch to the retro design</span>
         <span class="retro-only">Switch to the light design</span>
       </button>
-    </p>
+    </p>)}
     <p class="m-0">© {new Date().getFullYear()} Martin Makaveev · Built with Astro</p>
   </div>
 </footer>

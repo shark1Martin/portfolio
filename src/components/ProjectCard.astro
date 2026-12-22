@@ -1,4 +1,6 @@
 ---
+import ProjectArt from './ProjectArt.astro';
+
 interface Props {
   id: string;
   index: number;
@@ -7,9 +9,11 @@ interface Props {
   stack: string[];
   context: string;
   year?: string;
+  image?: string;
+  art?: 'slack-bot' | 'lock-cycle';
 }
 
-const { id, index, name, description, stack, context, year } = Astro.props;
+const { id, index, name, description, stack, context, year, image, art } = Astro.props;
 
 const number = String(index).padStart(2, '0');
 ---
@@ -19,6 +23,14 @@ const number = String(index).padStart(2, '0');
     <span>PROJECT_{number}{year && ` · ${year}`}</span>
     <span>{context.toUpperCase()}</span>
   </div>
+
+  {(image || art) && (
+    <div aria-hidden="true" class="aspect-[16/9] overflow-hidden border-b border-border bg-band">
+      {image
+        ? <img src={image} alt="" width="1600" height="900" loading="lazy" decoding="async" class="w-full h-full object-cover block" />
+        : art && <ProjectArt art={art} />}
+    </div>
+  )}
 
   <div class="p-7 flex flex-col gap-3 flex-1">
     <p class="light-only m-0 text-[0.8125rem] text-text-muted">

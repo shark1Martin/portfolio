@@ -1,0 +1,13 @@
+---
+// Drawn pictures for projects without a screenshot, picked by `art` in the frontmatter
+import SlackBotArt from './diagrams/SlackBotArt.astro';
+import LockCycleArt from './diagrams/LockCycleArt.astro';
+
+interface Props {
+  art: 'slack-bot' | 'lock-cycle';
+}
+const { art } = Astro.props;
+---
+
+{art === 'slack-bot' && <SlackBotArt />}
+{art === 'lock-cycle' && <LockCycleArt />}

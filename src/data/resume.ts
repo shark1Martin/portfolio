@@ -23,6 +23,8 @@ export interface ResumeEntry {
   techs?: string[];
   /** Bullets to keep in the one-page PDF (default: all) */
   printLimit?: number;
+  /** Homepage only: show the first N bullets (default: all) */
+  homeLimit?: number;
   /** Homepage only: a link shown under the entry */
   page?: { href: string; label: string };
 }
@@ -66,6 +68,7 @@ export const resume = {
       ],
       techs: ['Power Apps', 'SharePoint', 'Power Automate', 'Microsoft Teams', 'Acrobat JavaScript', 'Python', 'pandas'],
       printLimit: 4,
+      homeLimit: 3,
     },
     {
       title: 'Assistant Lead, DAQ Infrastructure & Software',
@@ -82,6 +85,7 @@ export const resume = {
       ],
       techs: ['Python', 'InfluxDB 3', 'Docker', 'FastAPI', 'CAN', 'Grafana'],
       printLimit: 4,
+      homeLimit: 3,
       page: { href: '/projects/formula-racing-telemetry/', label: 'How the Slack bot and health monitor work' },
     },
     {
@@ -97,6 +101,7 @@ export const resume = {
       ],
       techs: ['Java', 'Spring Boot', 'Azure Functions', 'Azure Service Bus', 'Azure DevOps', 'Postman'],
       printLimit: 2,
+      homeLimit: 2,
     },
   ] satisfies ResumeEntry[],
 

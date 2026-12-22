@@ -6,7 +6,7 @@ github: "https://github.com/aalmusa/music-producer-daw"
 context: "Hackathon · team of 4"
 year: "2025"
 featured: false
-order: 6
+order: 7
 visible: true
 ---
 

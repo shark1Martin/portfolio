@@ -67,6 +67,8 @@ const ALIASES: Record<string, string> = {
   docker: 'docker',
   kubernetes: 'kubernetes',
   aws: 'amazonaws',
+  terraform: 'terraform',
+  'github actions': 'githubactions',
   azure: 'microsoftazure',
   gcp: 'googlecloud',
   'google cloud': 'googlecloud',
@@ -90,6 +92,7 @@ const ALIASES: Record<string, string> = {
   'influxdb 3': 'influxdb',
   gemini: 'googlegemini',
   'gemini api': 'googlegemini',
+  'claude api': 'claude',
   pytest: 'pytest',
 };
 

@@ -8,8 +8,16 @@ const visibleProjects = projects.filter((p) => p.data.visible);
 // By `order` (lowest first); projects without one go last
 const sorted = [...visibleProjects].sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 
-// The big card: the first featured project that has a showcase image
-const featured = sorted.find((p) => p.data.featured && p.data.showcase?.some((s) => s.image));
+type Project = (typeof sorted)[number];
+
+// A project's card picture: its screenshot, else its first showcase image
+function pictureOf(project: Project) {
+  const { image, showcase } = project.data;
+  return image?.card ?? image?.src ?? showcase?.find((s) => s.image)?.image;
+}
+
+// The big card: the first featured project that has a picture
+const featured = sorted.find((p) => p.data.featured && pictureOf(p));
 const featuredShowcase = featured?.data.showcase?.find((s) => s.image);
 const rest = sorted.filter((p) => p !== featured);
 
@@ -26,7 +34,7 @@ const rest = sorted.filter((p) => p !== featured);
       <span class="section-rule" aria-hidden="true"></span>
     </div>
 
-    {featured && featuredShowcase && (
+    {featured && (
       <article class="card">
         <div class="card-strip retro-only">
           <span>PROJECT_01{featured.data.year && ` · ${featured.data.year}`}</span>
@@ -34,13 +42,13 @@ const rest = sorted.filter((p) => p !== featured);
         </div>
         <div class="featured-body flex flex-wrap">
           <img
-            src={featuredShowcase.image}
-            alt={`${featured.data.name}: ${featuredShowcase.title}`}
+            src={pictureOf(featured)}
+            alt={featured.data.image?.alt ?? `${featured.data.name}: ${featuredShowcase?.title}`}
             width="1600"
             height="900"
             loading="lazy"
             decoding="async"
-            class="flex-[1_1_27.5rem] min-w-0 w-full aspect-[16/10] object-cover block bg-surface-2"
+            class="flex-[1_1_27.5rem] min-w-0 w-full aspect-[16/11] object-cover object-top block bg-surface-2"
           />
           <div class="flex-[1_1_23.75rem] min-w-0 p-8 sm:p-9 flex flex-col gap-4">
             <p class="light-only m-0 text-[0.8125rem] text-text-muted">
@@ -52,7 +60,7 @@ const rest = sorted.filter((p) => p !== featured);
               <span class="retro-only">STACK </span><span class="stack-items"><span class="light-only">{featured.data.stack.join(' · ')}</span><span class="retro-only">{featured.data.stack.join(' / ')}</span></span>
             </p>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mt-auto pt-2">
-              <a href={featuredShowcase.href} class="btn btn-secondary">Open the 3D model</a>
+              {featuredShowcase && <a href={featuredShowcase.href} class="btn btn-secondary">Open the 3D model</a>}
               <a href={`/projects/${featured.id}/`} class="link-accent inline-flex items-center min-h-11 text-[0.9375rem] font-medium">Read the case study</a>
             </div>
           </div>
@@ -70,6 +78,8 @@ const rest = sorted.filter((p) => p !== featured);
           stack={project.data.stack}
           context={project.data.context}
           year={project.data.year}
+          image={pictureOf(project)}
+          art={project.data.art}
         />
       ))}
     </div>

@@ -4,8 +4,8 @@ description: "A 1:5 replica of the Porsche 992 GT3 RS rear wing with active DRS,
 stack: ["Fusion 360", "Python", "C++", "ESP32", "three.js"]
 context: "Personal project · prototype"
 year: "2026"
-featured: true
-order: 1
+featured: false
+order: 2
 visible: true
 showcase:
   - title: "GT3 RS wing replica"

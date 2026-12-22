@@ -6,8 +6,22 @@ context: "Formula SAE team · assistant lead"
 github: "https://github.com/Western-Formula-Racing/data-acquisition"
 year: "2025–26"
 featured: false
-order: 2
+order: 3
 visible: true
+art: slack-bot
+flow:
+  caption: "How the Slack bot answers a question. The generated script never runs on the server itself, only in the sandbox."
+  lanes:
+    - title: "One question, start to finish"
+      steps:
+        - label: "Slack"
+          note: "A teammate asks in plain English"
+        - label: "Code generator"
+          note: "Cohere writes a Python script"
+        - label: "Sandbox"
+          note: "Runs it with time and output limits; errors go back for a retry"
+        - label: "Slack"
+          note: "The answer, with charts"
 ---
 
 ## Overview

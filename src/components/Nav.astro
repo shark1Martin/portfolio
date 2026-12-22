@@ -1,9 +1,10 @@
 ---
+import { RETRO_ENABLED } from '../lib/theme';
+
 // Links start with "/" so they also work from project pages and /resume.
 const navLinks = [
   { label: 'Projects', href: '/#projects' },
   { label: 'Experience', href: '/#experience' },
-  { label: 'Clubs', href: '/#club-work' },
   { label: 'Contact', href: '/#contact' },
 ];
 ---
@@ -33,6 +34,7 @@ const navLinks = [
             </a>
           </li>
         ))}
+        {RETRO_ENABLED && (
         <li>
           <button
             type="button"
@@ -49,6 +51,7 @@ const navLinks = [
             </span>
           </button>
         </li>
+        )}
         <li class="ml-3">
           <a href="/resume/" class="link-accent flex items-center min-h-11 text-[0.9375rem] font-medium">Resume</a>
         </li>
@@ -85,12 +88,14 @@ const navLinks = [
             </a>
           </li>
         ))}
+        {RETRO_ENABLED && (
         <li>
           <button type="button" data-theme-toggle class="block py-2.5 text-right text-text-secondary hover:text-text-primary transition-colors cursor-pointer">
             <span class="light-only">Switch to the retro design</span>
             <span class="retro-only">Switch to the light design</span>
           </button>
         </li>
+        )}
         <li>
           <a href="/resume/" class="link-accent block py-2.5 text-right font-medium">Resume</a>
         </li>

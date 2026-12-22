@@ -1,0 +1,69 @@
+---
+// Rows of steps joined by arrows. Boxes wrap and stack on small screens.
+// The content comes from a project's `flow` frontmatter.
+interface Props {
+  lanes: { title: string; steps: { label: string; note?: string }[] }[];
+  caption?: string;
+}
+const { lanes, caption } = Astro.props;
+---
+
+<figure class="m-0 mb-12 flex flex-col gap-4">
+  <div class="card bg-band p-5 sm:p-7 flex flex-col gap-7">
+    {lanes.map((lane) => (
+      <div class="flex flex-col gap-3">
+        <p class="m-0 text-sm font-medium text-text-primary">{lane.title}</p>
+        <ol class="flow m-0 p-0 list-none">
+          {lane.steps.map((step) => (
+            <li>
+              <span class="text-sm font-medium text-text-primary">{step.label}</span>
+              {step.note && <span class="text-[0.8125rem] leading-snug text-text-muted">{step.note}</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </div>
+  {caption && <figcaption class="text-sm text-text-muted">{caption}</figcaption>}
+</figure>
+
+<style>
+  .flow {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .flow li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 0.875rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: calc(var(--radius-card) * 0.625);
+  }
+  .flow li:not(:last-child)::after {
+    content: '↓';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    height: 1.75rem;
+    line-height: 1.75rem;
+    transform: translateX(-50%);
+    color: var(--color-accent-text);
+  }
+  @media (min-width: 40rem) {
+    .flow {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    .flow li:not(:last-child)::after {
+      content: '→';
+      left: 100%;
+      top: 50%;
+      width: 1.75rem;
+      text-align: center;
+      transform: translateY(-50%);
+    }
+  }
+</style>
