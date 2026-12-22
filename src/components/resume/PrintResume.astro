@@ -6,7 +6,7 @@
   No summary, tech chips, links section or footer, and each entry keeps only its
   first `printLimit` bullets (see src/data/resume.ts) so it fits on one page.
 */
-import { resume, type ResumeProject } from '../../data/resume';
+import { boldParts, resume, type ResumeProject } from '../../data/resume';
 
 const take = <T,>(items: T[], limit?: number) => (limit ? items.slice(0, limit) : items);
 
@@ -22,7 +22,7 @@ const splitLabel = (text: string) => {
     <h1 class="pr-name">{resume.name}</h1>
     <p class="pr-contact">
       {resume.links.map((link, i) => (
-        <>{i > 0 && <span class="pr-pipe" aria-hidden="true">|</span>}<a href={link.url}>{link.label}</a></>
+        <>{i > 0 && <span class="pr-pipe" aria-hidden="true">|</span>}<wbr /><a href={link.url}>{link.label}</a></>
       ))}
     </p>
   </header>
@@ -50,7 +50,7 @@ const splitLabel = (text: string) => {
         <div class="pr-row"><strong>{job.org}</strong><span>{job.location}</span></div>
         <div class="pr-row"><em>{job.title}</em><em>{job.time}</em></div>
         <ul class="pr-list">
-          {take(job.bullets, job.printLimit).map((b) => <li>{b}</li>)}
+          {take(job.bullets, job.printLimit).map((b) => <li>{boldParts(b).map((part, i) => (i % 2 ? <strong>{part}</strong> : part))}</li>)}
         </ul>
       </div>
     ))}
@@ -62,10 +62,10 @@ const splitLabel = (text: string) => {
       <div class="pr-entry">
         <div class="pr-row">
           <span><strong>{project.title}</strong> <span class="pr-pipe">|</span> <em>{project.stack}</em></span>
-          <span>{project.time}</span>
+          {project.time && <span>{project.time}</span>}
         </div>
         <ul class="pr-list">
-          {take(project.bullets, project.printLimit).map((b) => <li>{b}</li>)}
+          {take(project.bullets, project.printLimit).map((b) => <li>{boldParts(b).map((part, i) => (i % 2 ? <strong>{part}</strong> : part))}</li>)}
         </ul>
       </div>
     ))}
@@ -82,16 +82,16 @@ const splitLabel = (text: string) => {
 <style>
   .pr {
     color: #000;
-    /* Carlito (loaded from Google Fonts) has Calibri's exact metrics, so the page
-       breaks the same way on every computer */
-    font-family: Carlito, Calibri, Arial, sans-serif;
-    font-size: 10.5pt;
+    /* Same font as the Word resume; loaded from Google Fonts */
+    font-family: 'STIX Two Text', 'Times New Roman', serif;
+    font-size: 10pt;
     line-height: 1.22;
   }
 
   .pr a {
     color: inherit;
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 1.5pt;
   }
 
   .pr-head {
@@ -100,7 +100,8 @@ const splitLabel = (text: string) => {
 
   .pr-name {
     margin: 0 0 1pt;
-    font-size: 20pt;
+    font-size: 23pt;
+    font-variant: small-caps;
     font-weight: 700;
     line-height: 1.15;
   }
@@ -118,10 +119,9 @@ const splitLabel = (text: string) => {
     margin: 7pt 0 3pt;
     padding-bottom: 1pt;
     border-bottom: 0.75pt solid #000;
-    font-size: 11.5pt;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 13pt;
+    font-weight: 400;
+    font-variant: small-caps;
   }
 
   .pr-entry + .pr-entry {
@@ -135,7 +135,7 @@ const splitLabel = (text: string) => {
     gap: 12pt;
   }
 
-  .pr-row > :last-child {
+  .pr-row > :last-child:not(:first-child) {
     flex-shrink: 0;
     text-align: right;
   }

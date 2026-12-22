@@ -1,6 +1,6 @@
 ---
 // Jobs and the school come from src/data/resume.ts, shared with the resume page.
-import { resume } from '../data/resume';
+import { boldParts, resume } from '../data/resume';
 
 const experiences = resume.experience.map((job) => ({
   company: job.org,
@@ -8,7 +8,7 @@ const experiences = resume.experience.map((job) => ({
   period: job.time,
   location: job.location,
   current: job.time.includes('Present'),
-  bullets: job.bullets.slice(0, job.homeLimit),
+  bullets: job.bullets.slice(0, job.homeLimit).map((b) => boldParts(b).join('')),
   link: job.page,
 }));
 

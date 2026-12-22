@@ -2,6 +2,8 @@
 // one-page PDF (PrintResume, used by "Save as PDF") and the homepage's Experience
 // section all read from here, so edit it once.
 //
+// **Double asterisks** make a phrase bold on the resume; the homepage drops them.
+//
 // The PDF must stay on one US Letter page. `printLimit` keeps only the first N bullets
 // of an entry in the PDF (the screen shows them all), so put the strongest bullets first.
 // After adding content, check the PDF still fits on one page.
@@ -32,11 +34,15 @@ export interface ResumeEntry {
 export interface ResumeProject {
   title: string;
   stack: string;
-  time: string;
+  /** Left out of the resume when missing */
+  time?: string;
   bullets: string[];
   /** Bullets to keep in the one-page PDF (default: all) */
   printLimit?: number;
 }
+
+/** Splits "plain **bold** plain" into parts; odd positions are the bold ones */
+export const boldParts = (text: string) => text.split('**');
 
 export const resume = {
   name: 'Martin Makaveev',
@@ -59,33 +65,24 @@ export const resume = {
       location: 'Mississauga, ON',
       time: 'Jul 2026 – Present',
       bullets: [
-        'Designed, built and tested an SME Knowledge Exchange platform as the sole developer (Power Apps, SharePoint, Power Automate, Teams), now used by 60 power system engineers with hundreds of questions answered.',
-        'Shipped the MVP in two weeks, then presented it to the team and senior managers ahead of rollout.',
-        "Building a Python tool (pandas, NumPy, matplotlib) to replace the team's Excel/VBA workflow for generator excitation and governor test results; projected to make each study 30% faster.",
-        "Rebuilt the IESO's public Technical Feasibility Study application as one dynamic PDF scripted in JavaScript, replacing three static forms, and wrote its applicant guide and developer manual.",
-        'Added a merge screen that combines duplicate questions and keeps every asker attached, so experts answer each topic once.',
-        "Ruled out in-app video upload because of Power Apps' 10 MB attachment limit and linked recordings from the Teams channel's files instead, so links outlive their authors.",
+        'Built an SME Knowledge Exchange platform as the sole developer (Power Apps, SharePoint, Power Automate), with an MVP in two weeks; **now used by 60 power system engineers**, with hundreds of questions answered.',
+        "Building a Python tool (pandas, NumPy, matplotlib) to replace the team's Excel/VBA workflow for generator excitation and governor test results; **projected to make each study 30% faster**.",
+        "Rebuilt the IESO's public Technical Feasibility Study application in JavaScript, **replacing three static forms with one dynamic PDF**, and wrote its applicant guide and developer manual.",
       ],
       techs: ['Power Apps', 'SharePoint', 'Power Automate', 'Microsoft Teams', 'Acrobat JavaScript', 'Python', 'pandas'],
-      printLimit: 4,
-      homeLimit: 3,
     },
     {
       title: 'Assistant Lead, DAQ Infrastructure & Software',
-      org: 'Western Formula Racing (Formula SAE / Formula Hybrid + Electric)',
+      org: 'Western Formula Racing',
       orgLink: 'https://westernformularacing.org',
       location: 'London, ON',
       time: 'Sep 2025 – Present',
       bullets: [
-        'Built an AI Slack bot that turns plain-English questions into InfluxDB 3 queries and charts, so engineers pull car data for their design documentation without writing SQL.',
-        "Ran the bot's LLM-written Python only inside an isolated Docker sandbox, never directly on the team's server.",
-        "Wrote the Python health-monitoring service that runs 24/7 on the team's telemetry server, checking the database and data pipeline every minute for downtime, restarts, disk and latency issues.",
-        "Helped set up the car's wireless CAN telemetry link and visualized DBC-decoded CAN data in Grafana dashboards.",
-        "Designed the health monitor's InfluxDB 3 metrics schema and added a FastAPI endpoint that feeds live stack health to the team website.",
+        'Built a Slack bot that answers plain-English questions with InfluxDB 3 queries and charts, running LLM-written Python in an isolated Docker sandbox; **engineers pull car data without writing SQL**.',
+        "Wrote the Python service that monitors the team's telemetry server, **checking the database and data pipeline every minute, 24/7**, for downtime, restarts, disk and latency issues.",
+        "Helped set up the car's **wireless CAN telemetry link** and visualized DBC-decoded CAN data in Grafana dashboards.",
       ],
       techs: ['Python', 'InfluxDB 3', 'Docker', 'FastAPI', 'CAN', 'Grafana'],
-      printLimit: 4,
-      homeLimit: 3,
       page: { href: '/projects/formula-racing-telemetry/', label: 'How the Slack bot and health monitor work' },
     },
     {
@@ -95,40 +92,36 @@ export const resume = {
       location: 'Toronto, ON',
       time: 'May 2024 – Aug 2024',
       bullets: [
-        'Built event-driven integration components in Java (Spring Boot) on Azure Functions and Azure Service Bus, automating data exchange between internal OSC systems and the national SEDAR+ platform.',
-        'Designed JSON schemas matched to the target database structure to validate data in the cloud before storage.',
-        'Delivered work in an Agile (Scrum/Kanban) process in Azure DevOps, testing APIs with Postman and verifying data with DBeaver.',
+        'Built event-driven integration components in Java (Spring Boot) on Azure Functions and Azure Service Bus, **automating data exchange** between internal OSC systems and the national SEDAR+ platform.',
+        'Designed JSON schemas matched to the target database structure to **validate data in the cloud before storage**.',
       ],
       techs: ['Java', 'Spring Boot', 'Azure Functions', 'Azure Service Bus', 'Azure DevOps', 'Postman'],
-      printLimit: 2,
-      homeLimit: 2,
     },
-  ] satisfies ResumeEntry[],
+  ] satisfies ResumeEntry[] as ResumeEntry[],
 
   projects: [
     {
+      title: 'huntr',
+      stack: 'Python, AWS Lambda, DynamoDB, Terraform, React, GitHub Actions',
+      bullets: [
+        'Built a serverless job-posting monitor that **reads 484 company job boards four times a day**, filters by term, field and region, and emails only new internships, for **under $1 a month** in AWS costs.',
+        '**Cut a timed full check from 230 to 135 seconds** by narrowing slow searches and starting the slowest boards first; fixed an out-of-memory crash that only happened in Lambda.',
+        'Set up CI/CD that runs **about 350 automated tests**, then deploys with Terraform on merge using short-lived AWS credentials instead of stored keys.',
+      ],
+    },
+    {
       title: 'AI Desktop Assistant',
       stack: 'Python, FastAPI, pytest, Claude & Gemini APIs',
-      time: 'May 2026 – Oct 2026',
       bullets: [
-        'Built a Windows desktop agent that carries out plain-English requests (typing, clicking, PowerShell, files, browser) with approval before every action, undo, and a check that the task worked.',
-        'Added a FastAPI web UI with live SSE streaming, approval-gated routines and an end-to-end pytest suite.',
+        'Built a Windows agent that does computer tasks from plain-English requests; it previews file changes for approval, checks its own work and **can undo a run in one click**.',
+        'Wrote an LLM fallback chain that **switches providers mid-task** when one hits its quota, keeping the conversation.',
       ],
     },
     {
       title: 'Kernel Deadlock Detection',
       stack: 'C, xv6-riscv',
-      time: 'Mar 2026 – Apr 2026',
       bullets: [
-        'Added deadlock detection to the xv6-riscv kernel by walking the lock-ownership chain before a process blocks, verified with a baseline run and a forced deadlock under load with no false positives.',
-      ],
-    },
-    {
-      title: 'Active Aero Desk Wing (prototype)',
-      stack: 'Fusion 360 Python API, Arduino C++, ESP32-C3',
-      time: 'Sep 2026 – Oct 2026',
-      bullets: [
-        'Designed a 1:5 Porsche 992 GT3 RS active rear wing: full CAD generated by Python scripts from 132 parameters, plus ESP32-C3 servo firmware tested in the Wokwi simulator.',
+        'Added deadlock detection to the xv6-riscv kernel in a team of four, walking the lock-ownership chain before a process blocks; **catches a forced two-process deadlock**.',
       ],
     },
   ] satisfies ResumeProject[],
@@ -138,14 +131,14 @@ export const resume = {
       title: 'Bachelor of Engineering Science, Software Engineering',
       org: 'Western University',
       location: 'London, ON',
-      time: 'Sep 2023 – Apr 2028 (expected)',
-      detail: 'GPA: 3.7/4.0 | Relevant coursework: Operating Systems, Computer Networks, Microprocessors & Microcomputers',
+      time: 'Sep 2023 – Apr 2028',
+      detail: 'Relevant coursework: Operating Systems, Computer Networks, Microprocessors & Microcomputers',
     },
   ],
 
   skills: [
     { label: 'Languages', items: 'Python, Java, C, C++, JavaScript/TypeScript, SQL' },
-    { label: 'Frameworks & tools', items: 'pandas, NumPy, FastAPI, Spring Boot, pytest, Docker, Git, Azure Functions, Power Platform' },
-    { label: 'Data & vehicle', items: 'InfluxDB 3, Grafana, CAN telemetry with DBC decoding, ESP32/Arduino, Claude & Gemini APIs' },
+    { label: 'Frameworks', items: 'pandas, NumPy, FastAPI, Spring Boot, React, Angular, pytest' },
+    { label: 'Developer Tools', items: 'Git, Docker, AWS, Azure Functions, Terraform, GitHub Actions, InfluxDB 3, Grafana, Claude & Gemini APIs' },
   ],
 };
